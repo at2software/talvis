@@ -1,0 +1,63 @@
+<settings-chapter [sections]="sections">
+    <div settingsSection="invoices">
+        <div class="card mb-3">
+            <div class="card-header" i18n="@@i18n.common.units">units</div>
+            <div class="card-body">
+                <input-settings-group id="INVOICE_HOURLY_WAGE" [suffix]="currency()" i18n="@@i18n.common.hourlyWage">hourly wage</input-settings-group>
+                <input-settings-group id="INVOICE_HPD" [suffix]="hours()" i18n="@@i18n.invoice.workHoursPerDay">work hours per day</input-settings-group>
+                <input-settings-group id="INVOICE_HOUR_UNIT" i18n="@@i18n.invoice.defaultUnitHours">default unit: hours</input-settings-group>
+                <input-settings-group id="INVOICE_DAY_UNIT" i18n="@@i18n.invoice.defaultUnitDays">default unit: days</input-settings-group>
+                <input-settings-group id="INVOICE_PERC_UNIT" i18n="@@i18n.invoice.defaultUnitPercent">default unit: percent</input-settings-group>
+                <input-settings-group id="INVOICE_DEFAULT_VAT" i18n="@@i18n.invoice.defaultVatRate">default VAT rate</input-settings-group>
+            </div>
+        </div>
+    </div>
+
+    <div settingsSection="numbers">
+        <div class="card mb-3" roles="invoicing">
+            <div class="card-header" i18n="@@i18n.common.invoiceNumber">invoice number</div>
+            <div class="card-body">
+                <input-settings-group id="INVOICE_NO_PREFIX" i18n="@@i18n.common.prefix">prefix</input-settings-group>
+                <input-settings-group id="INVOICE_NO_SUFFIX" i18n="@@i18n.common.suffix">suffix</input-settings-group>
+                <input-settings-group id="INVOICE_NO_DIGITS" i18n="@@i18n.common.numberOfDigits">number of digits</input-settings-group>
+                <input-settings-group id="INVOICE_NO_CURRENT" i18n="@@i18n.common.currentNumber">current number</input-settings-group>
+            </div>
+        </div>
+        <div class="card mb-3" roles="project_manager">
+            <div class="card-header" i18n="@@i18n.project.quoteNumber">quote number</div>
+            <div class="card-body">
+                <input-settings-group id="QUOTE_NO_PREFIX" i18n="@@i18n.common.prefix">prefix</input-settings-group>
+                <input-settings-group id="QUOTE_NO_SUFFIX" i18n="@@i18n.common.suffix">suffix</input-settings-group>
+                <input-settings-group id="QUOTE_NO_DIGITS" i18n="@@i18n.common.numberOfDigits">number of digits</input-settings-group>
+                <input-settings-group id="QUOTE_NO_CURRENT" i18n="@@i18n.common.currentNumber">current number</input-settings-group>
+                <input-settings-group id="QUOTE_VALIDITY_DURATION" [suffix]="days()" [tokens]="['quote-validity', 'quote-valid-until']" i18n="@@i18n.project.quoteValidFor">quote valid for</input-settings-group>
+            </div>
+        </div>
+    </div>
+
+    <div settingsSection="dunning">
+        <div class="card mb-3">
+            <div class="card-header" i18n="@@i18n.invoice.dueDateHandling">due date handling</div>
+            <div class="card-body">
+                <input-settings-group id="INVOICE_PAYMENT_DURATION" [suffix]="days()" [tokens]="['payment-duration', 'day+due']" i18n="@@i18n.invoice.paymentDueAfter">payment due after</input-settings-group>
+                <input-settings-group id="INVOICE_GRACE_PERIOD" [suffix]="days()" i18n="@@i18n.invoice.gracePeriod">grace period</input-settings-group>
+                <input-settings-group id="INVOICE_OVERDRAFT_INTEREST" [suffix]="percent()" [tokens]="['overdraft-interest']" i18n="@@i18n.common.overdraftInterest">overdraft interest</input-settings-group>
+                <input-settings-group id="INVOICE_REMINDER_FEE" [suffix]="currency()" [tokens]="['reminder-fee']" i18n="@@i18n.invoice.reminderFee">reminder fee</input-settings-group>
+                <p class="text-muted small mb-0"><span i18n="@@i18n.invoice.overdraftInterestInfo">information on overdraft interest:</span> <a href="https://basiszinssatz.de/" target="_blank" rel="noopener">basiszinssatz.de</a></p>
+            </div>
+        </div>
+    </div>
+
+    <settings-payment-plans settingsSection="payment-plans"></settings-payment-plans>
+
+    <div settingsSection="accounting">
+        <div class="card mb-3">
+            <div class="card-header" i18n="@@i18n.invoice.accounting">accounting</div>
+            <div class="card-body">
+                <p class="text-muted small mb-3" i18n="@@i18n.invoice.accountingMailHint">Invoices and cancellations are sent as e-invoice PDFs to the receipt inbox of your accounting software, e.g. DATEV Unternehmen Online, Lexware Office or sevDesk.</p>
+                <input-settings-group id="ACCOUNTING_MAIL" i18n="@@i18n.invoice.accountingMail">receipt inbox</input-settings-group>
+                <input-switch-group key="ACCOUNTING_MAIL_ON_SEND" [global]="true" i18n="@@i18n.invoice.accountingMailOnSend">also send to accounting when mailing an invoice to the customer</input-switch-group>
+            </div>
+        </div>
+    </div>
+</settings-chapter>

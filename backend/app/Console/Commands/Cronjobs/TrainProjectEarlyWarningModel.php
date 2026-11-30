@@ -2,13 +2,16 @@
 
 namespace App\Console\Commands\Cronjobs;
 
+use App\Console\Attributes\AdminCommand;
 use App\Console\Commands\Concerns\PersistsMlReliability;
 use App\Console\Commands\Concerns\PrintsFeatureDistributions;
+use App\Enums\CommandGroup;
 use App\ML\ProjectCheckpointDataset;
 use App\ML\ProjectEarlyWarningModel;
 use Illuminate\Console\Command;
 use Illuminate\Support\Collection;
 
+#[AdminCommand(CommandGroup::MachineLearning)]
 class TrainProjectEarlyWarningModel extends Command {
     use PersistsMlReliability;
     use PrintsFeatureDistributions;

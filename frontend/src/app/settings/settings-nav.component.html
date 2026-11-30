@@ -5,13 +5,13 @@
     </div>
     <h1 i18n="@@i18n.common.settings">settings</h1>
     <ul class="nav">
-        <header-link-item routerLink="." title="general" i18n-title="@@i18n.common.general"></header-link-item>
-        <header-link-item routerLink="invoices" title="invoices" roles="invoicing" i18n-title="@@i18n.common.invoices"></header-link-item>
-        <header-link-item routerLink="projects" title="projects" roles="user" i18n-title="@@i18n.common.projects"></header-link-item>
-        <header-link-item routerLink="roles" title="users" [exact]="false" roles="admin" i18n-title="@@i18n.common.users"></header-link-item>
-        <header-link-item routerLink="vault" title="connectors" roles="admin" i18n-title="@@i18n.common.connectors"></header-link-item>
-        <header-link-item routerLink="pdf" title="PDF template" roles="admin" i18n-title="@@i18n.settings.pdf.title"></header-link-item>
-        <header-link-item routerLink="commands" title="commands" roles="admin" i18n-title="@@i18n.settings.commands"></header-link-item>
-        <header-link-item routerLink="deletion-log" title="deletion log" roles="admin" i18n-title="@@i18n.settings.deletionLog"></header-link-item>
+        <header-link-item routerLink="organization" [exact]="false" title="organization" i18n-title="@@i18n.common.organization"></header-link-item>
+        <header-link-item routerLink="users" [exact]="false" title="users" roles="admin" i18n-title="@@i18n.common.users"></header-link-item>
+        <header-link-item routerLink="projects" [exact]="false" title="projects" roles="project_manager" i18n-title="@@i18n.common.projects"></header-link-item>
+        <header-link-item routerLink="finance" [exact]="false" title="finance" roles="invoicing|project_manager" i18n-title="@@i18n.settings.finance"></header-link-item>
+        <header-link-item routerLink="templates" [exact]="false" title="templates" i18n-title="@@i18n.settings.templates"></header-link-item>
+        <header-link-item routerLink="pdf" [exact]="false" title="PDF template" roles="admin" i18n-title="@@i18n.settings.pdf.title"></header-link-item>
+        <header-link-item routerLink="integrations" [exact]="false" title="integrations" roles="admin" i18n-title="@@i18n.settings.integrations"></header-link-item>
+        <header-link-item routerLink="system" [exact]="false" title="system" roles="admin" i18n-title="@@i18n.settings.system"></header-link-item>
     </ul>
 </app-header>

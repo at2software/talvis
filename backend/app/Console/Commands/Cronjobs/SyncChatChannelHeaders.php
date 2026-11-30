@@ -2,11 +2,15 @@
 
 namespace App\Console\Commands\Cronjobs;
 
+use App\Console\Attributes\AdminCommand;
+use App\Enums\CommandGroup;
+use App\Enums\CommandRun;
 use App\Http\Controllers\PluginMattermostController;
 use App\Models\Project;
 use Illuminate\Console\Command;
 use Throwable;
 
+#[AdminCommand(CommandGroup::Sync, CommandRun::Confirm)]
 class SyncChatChannelHeaders extends Command {
     protected $signature   = 'cron:chat-channel-headers';
     protected $description = 'Keep the Mattermost channel header of every running project in sync with its TALVIS links';

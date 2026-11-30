@@ -2,11 +2,15 @@
 
 namespace App\Console\Commands\Cronjobs;
 
+use App\Console\Attributes\AdminCommand;
+use App\Enums\CommandGroup;
+use App\Enums\CommandRun;
 use App\Models\UptimeMonitor as UptimeMonitorModel;
 use App\Services\UptimeCheckService;
 use App\Services\UptimeNotificationService;
 use Illuminate\Console\Command;
 
+#[AdminCommand(CommandGroup::Recompute, CommandRun::Direct)]
 class UptimeMonitor extends Command {
     protected $signature   = 'cron:uptime-monitor {--cleanup-days= : Cleanup checks older than X days}';
     protected $description = 'Check all active uptime monitors (runs every 5 minutes)';

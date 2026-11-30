@@ -2,6 +2,9 @@
 
 namespace App\Console\Commands;
 
+use App\Console\Attributes\AdminCommand;
+use App\Enums\CommandGroup;
+use App\Enums\CommandRun;
 use App\Mail\FrameworkMajorVersionUpdate;
 use App\Models\Framework;
 use App\Models\Param;
@@ -9,6 +12,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 
+#[AdminCommand(CommandGroup::Recompute, CommandRun::Direct)]
 class FetchLatestFrameworkVersions extends Command {
     /**
      * @var string

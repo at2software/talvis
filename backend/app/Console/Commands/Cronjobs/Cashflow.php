@@ -2,6 +2,9 @@
 
 namespace App\Console\Commands\Cronjobs;
 
+use App\Console\Attributes\AdminCommand;
+use App\Enums\CommandGroup;
+use App\Enums\CommandRun;
 use App\Helpers\NLog;
 use App\Http\Controllers\WidgetController;
 use App\Models\Company;
@@ -13,6 +16,7 @@ use App\Models\Project;
 use Illuminate\Console\Command;
 use Symfony\Component\Console\Output\ConsoleOutput;
 
+#[AdminCommand(CommandGroup::Billing, CommandRun::Direct)]
 class Cashflow extends Command {
     protected $saveToDb = true;
     protected $output;

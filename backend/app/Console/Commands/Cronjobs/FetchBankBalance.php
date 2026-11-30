@@ -2,12 +2,16 @@
 
 namespace App\Console\Commands\Cronjobs;
 
+use App\Console\Attributes\AdminCommand;
+use App\Enums\CommandGroup;
+use App\Enums\CommandRun;
 use App\Helpers\NLog;
 use App\Http\Controllers\PluginFintsController;
 use App\Models\Param;
 use App\Models\Vault;
 use Illuminate\Console\Command;
 
+#[AdminCommand(CommandGroup::Billing, CommandRun::Direct)]
 class FetchBankBalance extends Command {
     protected $signature   = 'cron:fetch-bank-balance';
     protected $description = 'Fetch and record the bank balance (daily)';

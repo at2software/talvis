@@ -2,12 +2,16 @@
 
 namespace App\Console\Commands\Cronjobs;
 
+use App\Console\Attributes\AdminCommand;
+use App\Enums\CommandGroup;
+use App\Enums\CommandRun;
 use App\Mail\ProjectWorkThresholdAlert;
 use App\Models\Param;
 use App\Models\Project;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Mail;
 
+#[AdminCommand(CommandGroup::Sync, CommandRun::Confirm)]
 class CheckProjectWorkThresholds extends Command {
     protected $signature   = 'cron:check-project-work-thresholds';
     protected $description = 'Send email alerts to project managers when hours invested exceed configured thresholds';

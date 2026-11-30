@@ -10,6 +10,16 @@
                     <input class="form-check-input" type="checkbox" role="switch" value="1" (change)="reload()" [ngModel]="onlyUnpaid()" (ngModelChange)="onlyUnpaid.set($event)" id="cbRevenue" />
                     <label class="form-check-label capitalize-first" for="cbRevenue" i18n="@@i18n.invoice.onlyUnpaid">only unpaid</label>
                 </div>
+                <div class="form-check form-switch mb-3">
+                    <input class="form-check-input" type="checkbox" role="switch" value="1" (change)="reload()" [ngModel]="onlyUnsent()" (ngModelChange)="onlyUnsent.set($event)" id="cbUnsent" />
+                    <label class="form-check-label capitalize-first" for="cbUnsent" i18n="@@i18n.invoice.onlyUnsent">only unsent (mail)</label>
+                </div>
+                @if (global.setting('ACCOUNTING_MAIL')) {
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" role="switch" value="1" (change)="reload()" [ngModel]="onlyNotSentToAccounting()" (ngModelChange)="onlyNotSentToAccounting.set($event)" id="cbAccounting" />
+                        <label class="form-check-label capitalize-first" for="cbAccounting" i18n="@@i18n.invoice.onlyNotSentToAccounting">only not sent to accounting</label>
+                    </div>
+                }
                 <div class="input-group mb-3">
                     <span class="input-group-text capitalize-first" id="basic-addon1" i18n="@@i18n.common.created_at">created at</span>
                     <input type="text" class="form-control" ngxDaterangepickerMd [ngModel]="selCreated()" (ngModelChange)="selCreated.set($event)" [alwaysShowCalendars]="true" (datesUpdated)="reload()" [showCustomRangeLabel]="true" [ranges]="ranges" [showClearButton]="true" [locale]="{applyLabel: 'ok', format: 'DD.MM.YYYY'}" placeholder="custom date range" i18n-placeholder="@@i18n.common.customDateRange" />
@@ -38,6 +48,21 @@
                         <span class="flex-fill text-truncate" i18n="@@i18n.common.invoices">invoices</span>
                         <div class="card-header-actions text-nowrap">
                             <i (click)="openSepaDirectDebit()" (keyup.enter)="openSepaDirectDebit()" tabindex="0" class="text-primary pointer" ngbTooltip="SEPA direct debit" i18n-ngbTooltip="@@i18n.sepa.directDebit">account_balance</i>
+                            <div ngbDropdown placement="bottom-end" class="d-inline-block ms-2">
+                                @if (archiveLoading()) {
+                                    <i class="text-muted">hourglass_empty</i>
+                                } @else {
+                                    <i ngbDropdownToggle class="text-primary pointer dropdown-toggle-simple" tabindex="0" ngbTooltip="invoice archive (ZIP)" i18n-ngbTooltip="@@i18n.invoices.downloadArchive">folder_zip</i>
+                                }
+                                <div ngbDropdownMenu>
+                                    @for (period of archivePeriods(); track period.label) {
+                                        <button ngbDropdownItem class="hstack gap-3" (click)="downloadArchive(period)">
+                                            <span class="flex-fill">{{ period.label }}</span>
+                                            <span class="text-muted small">{{ period.range }}</span>
+                                        </button>
+                                    }
+                                </div>
+                            </div>
                         </div>
                     </div>
                 }

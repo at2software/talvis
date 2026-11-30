@@ -2,10 +2,13 @@
 
 namespace App\Console\Commands\Cronjobs;
 
+use App\Console\Attributes\AdminCommand;
+use App\Enums\CommandGroup;
 use App\Models\WebhookDelivery;
 use App\Services\SafeUrlGuard;
 use Illuminate\Console\Command;
 
+#[AdminCommand(CommandGroup::Sync)]
 class DeliverWebhooks extends Command {
     protected $signature   = 'cron:deliver-webhooks {--limit=100}';
     protected $description = 'Send due outgoing webhook deliveries and schedule retries (every minute)';

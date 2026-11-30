@@ -1,0 +1,24 @@
+:host ::ng-deep {
+    input-settings-group .input-group > .input-group-text:first-child,
+    .card-body > .input-group > .input-group-text:first-child {
+        width: 14rem;
+        flex-shrink: 0;
+        white-space: normal;
+        text-align: start;
+    }
+
+    .card-body > input-settings-group:last-child .input-group {
+        margin-bottom: 0 !important;
+    }
+
+    .card-body + .card-body {
+        border-top: var(--bs-card-border-width) solid var(--bs-card-border-color);
+    }
+}
+
+@media (max-width: 575.98px) {
+    :host ::ng-deep input-settings-group .input-group > .input-group-text:first-child,
+    :host ::ng-deep .card-body > .input-group > .input-group-text:first-child {
+        width: auto;
+    }
+}

@@ -92,6 +92,12 @@ class Document extends BaseModel {
         $replaces['warranty-duration'] = self::cascadingParam('PROJECT_WARRANTY_DURATION', $project, Project::DEFAULT_WARRANTY_YEARS);
         $replaces['warranty-until']    = $project?->warranty_until?->format('d.m.Y') ?? '';
 
+        $QUOTE_VALIDITY                 = self::getQuoteValidity($project);
+        $replaces['quote-validity']     = $QUOTE_VALIDITY;
+        $replaces['quote-valid-until']  = date('d.m.Y', strtotime('+'.$QUOTE_VALIDITY.' days'));
+        $replaces['reminder-fee']       = number_format((float)Param::get('INVOICE_REMINDER_FEE')->value, 2, ',', '.').' €';
+        $replaces['overdraft-interest'] = number_format((float)Param::get('INVOICE_OVERDRAFT_INTEREST')->value, 2, ',', '.');
+
         if ($contact) {
             if ($contact instanceof CompanyContact) {
                 $replaces['r']              = $contact->is_male() ? 'r' : '';

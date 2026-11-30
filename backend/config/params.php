@@ -5,6 +5,8 @@ use App\Models\StringParam;
 use App\Models\TextParam;
 
 return [
+    'ACCOUNTING_MAIL'                      => ['type' => StringParam::class, 'history' => false],
+    'ACCOUNTING_MAIL_ON_SEND'              => ['type' => FloatParam::class, 'history' => false, 'default' => 0],
     'ASSIGNMENT_AVG_HPD'                   => ['type' => FloatParam::class, 'history' => true],
     'ASSIGNMENT_HOURS_PLANNED'             => ['type' => FloatParam::class, 'history' => true],
     'CALENDAR_FEED_TOKEN'                  => ['type' => StringParam::class, 'history' => false],
@@ -27,7 +29,6 @@ return [
     'CUSTOMER_NUMBER_PREFIX'               => ['type' => StringParam::class, 'history' => false],
     'CUSTOMER_NUMBER_SUFFIX'               => ['type' => StringParam::class, 'history' => false],
     'DASHBOARDS'                           => ['type' => TextParam::class, 'history' => false],
-    'DATEV_MAIL_OUTGOING'                  => ['type' => StringParam::class, 'history' => false],
     'HR_HOURS_12M'                         => ['type' => FloatParam::class, 'history' => true],
     'HR_HOURS_ALL'                         => ['type' => FloatParam::class, 'history' => true],
     'HR_HOURS_INVESTED'                    => ['type' => FloatParam::class, 'history' => true],

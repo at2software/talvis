@@ -8,6 +8,6 @@ export class SearchService extends TalvisHttpService<any> {
 
     search = (query: string, filters: object = {}) => this.post<Dictionary>('search', Object.assign(filters, { query: query }));
 
-    getCommands = () => this.get('commands');
-    executeCommand = (command: string, args: object = {}) => this.post('commands/execute', { command, arguments: args });
+    getCommands = () => this.get('commands', null, Object);
+    executeCommand = (command: string) => this.post('commands/execute', { command });
 }

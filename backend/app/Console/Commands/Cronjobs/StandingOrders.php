@@ -2,14 +2,18 @@
 
 namespace App\Console\Commands\Cronjobs;
 
+use App\Console\Attributes\AdminCommand;
+use App\Enums\CommandGroup;
+use App\Enums\CommandRun;
 use App\Enums\InvoiceItemType;
 use App\Models\InvoiceItem;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Storage;
 
+#[AdminCommand(CommandGroup::Billing, CommandRun::Confirm)]
 class StandingOrders extends Command {
     protected $signature   = 'cron:standing-orders';
-    protected $description = 'Command description';
+    protected $description = 'Book due standing-order items and move them to their next recurrence date';
     protected $output;
 
     private function logToFile($message) {

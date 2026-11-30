@@ -2,6 +2,9 @@
 
 namespace App\Console\Commands\Cronjobs;
 
+use App\Console\Attributes\AdminCommand;
+use App\Enums\CommandGroup;
+use App\Enums\CommandRun;
 use App\Jobs\ChatSendMessageJob;
 use App\Models\User;
 use App\Models\Vault;
@@ -9,6 +12,7 @@ use App\Services\MicrosoftGraph;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
 
+#[AdminCommand(CommandGroup::Sync, CommandRun::Confirm)]
 class WarnMicrosoft365SecretExpiry extends Command {
     private const WARN_DAYS = [30, 14, 7, 3, 1];
 

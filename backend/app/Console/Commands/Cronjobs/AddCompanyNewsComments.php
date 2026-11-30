@@ -2,6 +2,9 @@
 
 namespace App\Console\Commands\Cronjobs;
 
+use App\Console\Attributes\AdminCommand;
+use App\Enums\CommandGroup;
+use App\Enums\CommandRun;
 use App\Enums\CommentType;
 use App\Helpers\Bundesanzeiger;
 use App\Helpers\HandelsRegister;
@@ -11,6 +14,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
+#[AdminCommand(CommandGroup::Sync, CommandRun::Confirm)]
 class AddCompanyNewsComments extends Command {
     /**
      * @var string

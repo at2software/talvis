@@ -21,7 +21,7 @@
   <a href="LICENSE"><img alt="License: AGPL v3" src="https://img.shields.io/badge/license-AGPL%20v3-00C9A7"></a>
   <a href="https://github.com/at2software/talvis/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/at2software/talvis?color=00C9A7"></a>
   <a href="https://github.com/at2software/talvis/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/at2software/talvis?color=00C9A7"></a>
-  <img alt="Docker ready" src="https://img.shields.io/badge/docker-ready-00C9A7">
+  <a href="https://github.com/at2software/talvis/pkgs/container/talvis"><img alt="Container image: ghcr.io/at2software/talvis" src="https://img.shields.io/badge/ghcr.io-at2software%2Ftalvis-00C9A7?logo=docker&amp;logoColor=white"></a>
 </p>
 
 ![TALVIS product tour: dashboard, planner, customers, invoices and automation](docs/media/demo-tour.gif)
@@ -41,12 +41,13 @@ All screenshots and recordings in this README show demo data of a fictional comp
 
 ## Quick start
 
-You need [Docker](https://docs.docker.com/get-docker/) 24+ with Compose v2 and about 4 GB of RAM.
+You need [Docker](https://docs.docker.com/get-docker/) 24+ with Compose v2. The prebuilt image runs on `amd64` and `arm64` (including Raspberry Pi 4/5) — nothing is compiled on your machine.
 
 ```bash
-# download and extract the latest release from
-# https://github.com/at2software/talvis/releases, then:
-cp .env.example .env      # set ADMIN_EMAIL, ADMIN_PASSWORD and the database passwords
+mkdir talvis && cd talvis
+curl -fsSLO https://raw.githubusercontent.com/at2software/talvis/main/docker-compose.yml
+curl -fsSL  https://raw.githubusercontent.com/at2software/talvis/main/.env.example -o .env
+# edit .env: set ADMIN_EMAIL, ADMIN_PASSWORD and the database passwords
 docker compose up -d
 ```
 
@@ -62,7 +63,7 @@ Open <http://localhost:3200>, sign in with the admin account from `.env`, and le
 |---|---|
 | **CRM** | Company and contact management, company network with typed relationships and key accounts, revenue analytics |
 | **Projects** | Gantt planning, milestone planner with inbox, team and Outlook/iCal calendars and daily workload, tasks, team assignments, budget tracking |
-| **Invoicing** | PDF generation, ZUGFeRD/Factur-X, recurring billing, SEPA direct debit (pain.008), DATEV export, cash flow |
+| **Invoicing** | PDF generation, ZUGFeRD/Factur-X, recurring billing, SEPA direct debit (pain.008), accounting inbox for DATEV, Lexware Office or sevDesk, period archive export, cash flow |
 | **Time Tracking** | Focus sessions, break management, workload heatmaps, billable hours |
 | **HR** | Vacation, sick leave, travel expenses, team capacity analytics |
 | **Marketing** | Prospect pipeline, outreach queue with call, email and LinkedIn touchpoints, campaign management, Sankey funnel charts |
@@ -141,31 +142,37 @@ talvis/
 ├── frontend/          Angular SPA (TypeScript)
 ├── backend/           Laravel API (PHP)
 ├── docker/            Docker build files
-│   ├── Dockerfile     Multi-stage build (Node → Angular, Composer → PHP)
+│   ├── Dockerfile     Multi-stage build of the published image (Node → Angular, Composer → PHP)
+│   ├── Dockerfile.dev Development image with ng serve and live reload
 │   ├── entrypoint.sh  Container startup (migrations, seeding, caching)
 │   ├── nginx.conf     Reverse proxy config (port 3200 → Angular + backend)
 │   └── supervisord.conf  PHP-FPM, nginx, queue worker, scheduler, Reverb
-└── docker-compose.yml Quick-start with MariaDB included
+├── docker-compose.yml        Runs the published image with MariaDB
+├── docker-compose.build.yml  Override: build the image from this checkout instead
+└── docker-compose.dev.yml    Development stack with live reload
 ```
 
 ---
 
 ## Running with Docker
 
-The quickest way to get TALVIS running is with Docker Compose. This builds the application from source and starts it together with a MariaDB database.
+The quickest way to get TALVIS running is with Docker Compose. It pulls the prebuilt image `ghcr.io/at2software/talvis` (amd64 and arm64) and starts it together with a MariaDB database — nothing is built on your machine.
 
 ### Prerequisites
 
 - [Docker Desktop](https://docs.docker.com/get-docker/) (Windows / macOS) or Docker Engine + Docker Compose (Linux)
 - Docker ≥ 24, Docker Compose ≥ 2
-- ~4 GB RAM available to Docker
+- ~1 GB RAM for TALVIS and MariaDB (about 300 MB in use at idle); building from source needs ~4 GB
 - Ports **3200** and **8000** free on the host (configurable)
 - Docker Desktop must be **running** before any `docker` command (Windows/macOS: start it from the Start Menu / Applications and wait for the taskbar icon to stop animating)
 
 ### 1. Configure
 
+Get `docker-compose.yml` and `.env.example` — either clone this repository or download just the two files:
+
 ```bash
-cp .env.example .env
+curl -fsSLO https://raw.githubusercontent.com/at2software/talvis/main/docker-compose.yml
+curl -fsSL  https://raw.githubusercontent.com/at2software/talvis/main/.env.example -o .env
 ```
 
 Open `.env` and set at minimum:
@@ -180,15 +187,15 @@ Open `.env` and set at minimum:
 > **Important:** Change all default passwords before exposing TALVIS to a network.
 > `DB_USERNAME` must not be `root` — MariaDB reserves that name.
 
-### 2. Build and start
-
-The first run builds the Docker image from source (Angular + PHP). This takes a few minutes.
+### 2. Start
 
 ```bash
 docker compose up -d
 ```
 
-Subsequent starts use the cached image and are instant.
+The first start downloads the image (about 140 MB), creates the database and seeds the admin account. Once the image is downloaded, TALVIS answers on port 3200 within about 15 seconds on a fresh database.
+
+To pin a version instead of `latest`, set `TALVIS_VERSION=1.8.0` (or `1.8` for patch updates only) in `.env`.
 
 ### 3. Open in browser
 
@@ -198,6 +205,15 @@ Subsequent starts use the cached image and are instant.
 | Backend API | http://localhost:8000 |
 
 Log in with the `ADMIN_EMAIL` / `ADMIN_PASSWORD` you set in `.env`. A setup wizard then asks for your company, invoicing and working-time details and creates your own owner account, which replaces the initial admin.
+
+### Updating
+
+```bash
+docker compose pull
+docker compose up -d
+```
+
+Migrations run automatically on start. The application key is kept on the `storage_data` volume, so encrypted settings (integration credentials, webhook secrets) survive the update. To manage it yourself, set `APP_KEY` in `.env`.
 
 ### Upgrading from NEXUS (1.3.x and earlier)
 
@@ -223,9 +239,15 @@ docker compose down -v
 
 ---
 
-## Building the Docker Image manually
+## Building from source
 
-If you want to build and tag the image yourself (e.g. for a private registry):
+To run your own changes, build the image from a checkout of this repository instead of pulling it. This takes several minutes and ~4 GB of RAM:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
+```
+
+To build and tag the image yourself (e.g. for a private registry):
 
 ```bash
 docker build -f docker/Dockerfile -t talvis:latest .
@@ -271,6 +293,12 @@ Leave `APP_AUTH=token` (the default) for simple token-based auth without Keycloa
 ---
 
 ## Development setup
+
+With Docker, `docker-compose.dev.yml` mounts `backend/` and `frontend/` into the container and serves the frontend with `ng serve` and live reload on port 3200:
+
+```bash
+docker compose -f docker-compose.dev.yml up -d
+```
 
 For local development without Docker, run frontend and backend separately:
 

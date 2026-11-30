@@ -2,8 +2,11 @@
 
 namespace App\Console\Commands\Cronjobs;
 
+use App\Console\Attributes\AdminCommand;
+use App\Enums\CommandGroup;
 use Illuminate\Console\Command;
 
+#[AdminCommand(CommandGroup::MachineLearning)]
 class TrainAllModels extends Command {
     protected $signature   = 'ml:train-all {--dry-run : Pass --dry-run through to every model}';
     protected $description = 'Train every Rubix ML model in this app (runs each ml:train-* command in sequence)';

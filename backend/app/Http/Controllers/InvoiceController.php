@@ -3,11 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Actions\CreateSepaDirectDebitAction;
+use App\Actions\ExportInvoicesArchiveAction;
 use App\Actions\UndoInvoiceAction;
 use App\Http\Requests\Invoice\StoreSepaDirectDebitRequest;
 use App\Models\File;
 use App\Models\Invoice;
-use App\Models\Param;
 use App\Services\CashFlowService;
 use App\Services\InvoiceStatisticsService;
 use App\Services\LiquidityService;
@@ -15,8 +15,6 @@ use App\Traits\HasParams;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Mail\Mailables\Attachment;
-use Illuminate\Support\Facades\Mail;
 
 class InvoiceController extends Controller {
     public function _index(Request $r) {
@@ -26,6 +24,12 @@ class InvoiceController extends Controller {
         }
         if (@$r->input('onlyPaid') == 'true') {
             $query = $query->whereNotNull('paid_at');
+        }
+        if (@$r->input('onlyUnsent') == 'true') {
+            $query = $query->where('sent', 0);
+        }
+        if (@$r->input('onlyNotSentToAccounting') == 'true') {
+            $query = $query->whereNotSentToAccounting();
         }
         // $query->whereNull('cancellation_invoice_id');
         $query->with('cancelledBy', 'cancelles');
@@ -89,28 +93,11 @@ class InvoiceController extends Controller {
         }
         return $_->sendReminder();
     }
-    public function sendToDatev(Invoice $_) {
+    public function sendToAccounting(Invoice $_) {
         if (config('app.talvis_debug')) {
             return $_;
         }
-        abort_unless($_->hasPdf(), 409, 'Invoice has no PDF to send');
-        Invoice::disablePropagation();
-        try {
-            if ($mailTo = Param::get('DATEV_MAIL_OUTGOING')->value) {
-                Mail::send([], [], fn ($message) => $message->to($mailTo)
-                    ->subject($_->name)
-                    ->text($_->name)
-                    ->attach(Attachment::fromStorage($_->file_dir))
-                );
-
-                $_->setFlag(Invoice::FLAG_SENT_TO_DATEV);
-                $_->save();
-                return $_;
-            }
-        } finally {
-            Invoice::enablePropagation();
-        }
-        return $_;
+        return $_->sendToAccounting();
     }
     public function indexSepaDirectDebits() {
         return Invoice::whereOpen()
@@ -140,6 +127,21 @@ class InvoiceController extends Controller {
         $collectionDate = Carbon::createFromFormat('Y-m-d', $request->validated('collection_date'))->startOfDay();
         $xml            = $action->execute($invoices, $collectionDate);
         return response($xml)->withHeaders(File::headers('SEPA-Lastschrift-'.$collectionDate->format('Y-m-d').'.xml', 'application/xml'));
+    }
+    public function exportArchive(Request $request, ExportInvoicesArchiveAction $action) {
+        $period = $request->validate([
+            'from' => ['required', 'date_format:Y-m-d'],
+            'to'   => ['required', 'date_format:Y-m-d', 'after_or_equal:from'],
+        ]);
+        $from = Carbon::createFromFormat('Y-m-d', $period['from']);
+        $to   = Carbon::createFromFormat('Y-m-d', $period['to']);
+        $path = $action->execute($from, $to);
+        try {
+            $archive = file_get_contents($path);
+        } finally {
+            @unlink($path);
+        }
+        return response($archive)->withHeaders(File::headers('Rechnungen_'.$from->format('Y-m-d').'_'.$to->format('Y-m-d').'.zip', 'application/zip'));
     }
     public function showCashFlow() {
         return CashFlowService::getCashFlowData();

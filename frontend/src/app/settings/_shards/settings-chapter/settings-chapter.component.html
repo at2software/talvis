@@ -1,0 +1,18 @@
+<scrollbar>
+    <div class="row main">
+        <div class="col-md-3">
+            <div class="card sticky-side">
+                <div class="card-header" i18n="@@i18n.common.index">index</div>
+                <div class="list-group">
+                    @for (section of visibleSections(); track section.key) {
+                        <a class="list-group-item list-group-item-action" [routerLink]="section.key" routerLinkActive="active">{{ section.label }}</a>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="col-md-9">
+            <ng-content></ng-content>
+            <router-outlet></router-outlet>
+        </div>
+    </div>
+</scrollbar>

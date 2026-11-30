@@ -2,10 +2,13 @@
 
 namespace App\Console\Commands\Cronjobs;
 
+use App\Console\Attributes\AdminCommand;
+use App\Enums\CommandGroup;
 use App\Helpers\NLog;
 use App\Models\User;
 use Illuminate\Console\Command;
 
+#[AdminCommand(CommandGroup::Recompute)]
 class TimetrackerResetIdle extends Command {
     const DIFF_MIN = 5;
 

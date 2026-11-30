@@ -18,6 +18,7 @@ import { InputGroupComponent } from './input-group.component';
 export class InputSettingsGroupComponent extends InputGroupComponent {
     id = input.required<string>();
     parent = input<Serializable | undefined>();
+    tokens = input<string[]>([]);
 
     #global = inject(GlobalService);
     #http = inject(TalvisHttp);

@@ -11,7 +11,7 @@ const AVG_WEEKS = 12;
 
 class InsertAssignmentPercentages extends Command {
     protected $signature   = 'db:insert-assignment-percentages';
-    protected $description = 'Command description';
+    protected $description = 'Overwrite planned and weekly hours of all assignments on running projects from their booked time';
 
     public function handle() {
         foreach (Project::with('assigned_users')->whereProgress(ProjectState::Running)->where('is_internal', false)->get() as $p) {

@@ -1,24 +1,29 @@
-<div class="container-fluid">
-    @if (loading()) {
-        <spinner class="py-4"></spinner>
-    } @else {
-        @let _categories = categories();
-        @for (category of _categories; track category) {
-            <div class="card mb-3">
-                <div class="card-header d-flex align-items-center gap-2">
-                    <span class="material-icons-outlined" style="font-size: 1.1rem">{{ categoryIcon(category) }}</span>
-                    <span>{{ category }}</span>
-                    <span class="badge bg-secondary ms-auto">{{ commands()[category].length }}</span>
-                </div>
-                <ul class="list-group list-group-flush">
-                    @for (command of commands()[category]; track $index) {
-                        <li class="list-group-item px-3 py-2">
-                            <div class="d-flex align-items-center gap-3">
-                                <code class="text-body flex-shrink-0 small">{{ command.name }}</code>
-                                <span class="text-muted small flex-fill">{{ command.description }}</span>
-                                @if (command.schedule) {
-                                    <span class="badge bg-dark border border-secondary text-muted small flex-shrink-0 notranslate">{{ command.schedule }}</span>
-                                }
+@if (loading()) {
+    <spinner class="py-4"></spinner>
+} @else {
+    @for (group of groups(); track group.key) {
+        <div class="card mb-3">
+            <div class="card-header d-flex align-items-center gap-2">
+                <i>{{ group.icon }}</i>
+                <span class="flex-fill">{{ group.label }}</span>
+                <span class="badge bg-dark">{{ group.commands.length }}</span>
+            </div>
+            <ul class="list-group list-group-flush">
+                @for (command of group.commands; track command.name) {
+                    <li class="list-group-item px-3 py-2">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="flex-fill">
+                                <div class="d-flex flex-wrap align-items-center gap-2">
+                                    <code class="small notranslate">{{ command.name }}</code>
+                                    @for (schedule of command.schedule; track $index) {
+                                        <span class="badge" [class]="schedule.tone">{{ schedule.label }}</span>
+                                    }
+                                </div>
+                                <div class="text-muted small">{{ command.description }}</div>
+                            </div>
+                            @if (command.run === 'never') {
+                                <span class="text-muted small flex-shrink-0" i18n-ngbTooltip="@@i18n.commands.consoleOnlyHint" ngbTooltip="not executable here; runs automatically or via artisan on the server" i18n="@@i18n.commands.consoleOnly">console only</span>
+                            } @else {
                                 <button type="button" class="btn btn-sm btn-plain text-primary flex-shrink-0" [disabled]="isExecuting(command.name)" (click)="executeCommand(command)">
                                     @if (isExecuting(command.name)) {
                                         <spinner [size]="20" [inline]="true"></spinner>
@@ -26,43 +31,36 @@
                                         <span i18n="@@i18n.common.execute">execute</span>
                                     }
                                 </button>
-                            </div>
-
-                            @if (getExecutionResult(command.name); as result) {
-                                <div class="alert py-2 px-3 mb-0 mt-2 small" [class.alert-success]="result.success" [class.alert-danger]="!result.success" role="alert">
-                                    <div class="d-flex align-items-start gap-2">
-                                        <div class="flex-fill">
-                                            @if (result.success) {
-                                                <span class="fw-semibold" i18n="@@i18n.commands.execution_successful">execution successful</span>
-                                                <span class="text-muted ms-2 notranslate">exit {{ result.exit_code }}</span>
-                                                @if (result.executed_at) {
-                                                    <span class="text-muted ms-1 notranslate">· {{ result.executed_at | date: 'short' }}</span>
-                                                }
-                                            } @else {
-                                                <span class="fw-semibold" i18n="@@i18n.commands.execution_failed">execution failed</span>
-                                                @if (result.error) {
-                                                    <span class="ms-2">{{ result.error }}</span>
-                                                }
-                                            }
-                                            @if (result.output) {
-                                                <pre class="mb-0 mt-1 font-monospace notranslate" style="font-size: 0.75rem; max-height: 200px; overflow-y: auto; white-space: pre-wrap">{{ result.output }}</pre>
-                                            }
-                                        </div>
-                                        <button type="button" class="btn-close flex-shrink-0" style="font-size: 0.7rem" (click)="clearResult(command.name)" aria-label="Close"></button>
-                                    </div>
-                                </div>
                             }
-                        </li>
-                    }
-                </ul>
-            </div>
-        }
+                        </div>
 
-        @if (_categories.length === 0) {
-            <div class="text-center py-5 text-muted">
-                <div class="mb-2" style="font-size: 3rem">code_off</div>
-                <p i18n="@@i18n.commands.no_commands">no commands available</p>
-            </div>
-        }
+                        @if (getExecutionResult(command.name); as result) {
+                            <div class="alert py-2 px-3 mb-0 mt-2 small" [class.alert-success]="result.success" [class.alert-danger]="!result.success" role="alert">
+                                <div class="d-flex align-items-start gap-2">
+                                    <div class="flex-fill">
+                                        @if (result.success) {
+                                            <span class="fw-semibold" i18n="@@i18n.commands.execution_successful">execution successful</span>
+                                            <span class="text-muted ms-2 notranslate">exit {{ result.exit_code }}</span>
+                                            @if (result.executed_at) {
+                                                <span class="text-muted ms-1 notranslate">· {{ result.executed_at | date: 'short' }}</span>
+                                            }
+                                        } @else {
+                                            <span class="fw-semibold" i18n="@@i18n.commands.execution_failed">execution failed</span>
+                                            @if (result.error) {
+                                                <span class="ms-2">{{ result.error }}</span>
+                                            }
+                                        }
+                                        @if (result.output) {
+                                            <pre class="mb-0 mt-1 font-monospace notranslate" style="font-size: 0.75rem; max-height: 200px; overflow-y: auto; white-space: pre-wrap">{{ result.output }}</pre>
+                                        }
+                                    </div>
+                                    <button type="button" class="btn-close flex-shrink-0" style="font-size: 0.7rem" (click)="clearResult(command.name)" aria-label="Close"></button>
+                                </div>
+                            </div>
+                        }
+                    </li>
+                }
+            </ul>
+        </div>
     }
-</div>
+}

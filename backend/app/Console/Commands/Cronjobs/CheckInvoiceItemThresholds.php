@@ -2,6 +2,9 @@
 
 namespace App\Console\Commands\Cronjobs;
 
+use App\Console\Attributes\AdminCommand;
+use App\Enums\CommandGroup;
+use App\Enums\CommandRun;
 use App\Enums\InvoiceItemType;
 use App\Mail\InvoiceItemWorkThresholdAlert;
 use App\Models\InvoiceItem;
@@ -11,6 +14,7 @@ use App\Models\User;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Mail;
 
+#[AdminCommand(CommandGroup::Sync, CommandRun::Confirm)]
 class CheckInvoiceItemThresholds extends Command {
     protected $signature   = 'cron:check-invoice-item-thresholds';
     protected $description = 'Send email alerts to project managers and booking users when a project feature exceeds configured budget thresholds';

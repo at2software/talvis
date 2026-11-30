@@ -580,6 +580,516 @@
         <target>ungespeicherte Änderungen</target>
       </segment>
     </unit>
+    <unit id="i18n.settings.regionAndLanguage">
+      <segment>
+        <source>region &amp; language</source>
+        <target>Region &amp; Sprache</target>
+      </segment>
+    </unit>
+    <unit id="i18n.settings.notifications">
+      <segment>
+        <source>notifications</source>
+        <target>Benachrichtigungen</target>
+      </segment>
+    </unit>
+    <unit id="i18n.settings.frameworkUpdates">
+      <segment>
+        <source>framework updates</source>
+        <target>Framework-Updates</target>
+      </segment>
+    </unit>
+    <unit id="i18n.settings.numberRanges">
+      <segment>
+        <source>number ranges</source>
+        <target>Nummernkreise</target>
+      </segment>
+    </unit>
+    <unit id="i18n.settings.dunning">
+      <segment>
+        <source>dunning</source>
+        <target>Mahnwesen</target>
+      </segment>
+    </unit>
+    <unit id="i18n.settings.invoice">
+      <segment>
+        <source>invoice</source>
+        <target>Rechnung</target>
+      </segment>
+    </unit>
+    <unit id="i18n.settings.firstReminder">
+      <segment>
+        <source>1st reminder</source>
+        <target>1. Mahnung</target>
+      </segment>
+    </unit>
+    <unit id="i18n.settings.secondReminder">
+      <segment>
+        <source>2nd reminder</source>
+        <target>2. Mahnung</target>
+      </segment>
+    </unit>
+    <unit id="i18n.settings.emails">
+      <segment>
+        <source>emails</source>
+        <target>E-Mails</target>
+      </segment>
+    </unit>
+    <unit id="i18n.settings.introText">
+      <segment>
+        <source>intro text — above the item table</source>
+        <target>Einleitungstext — über der Positionstabelle</target>
+      </segment>
+    </unit>
+    <unit id="i18n.settings.closingText">
+      <segment>
+        <source>closing text — below the item table</source>
+        <target>Schlusstext — unter der Positionstabelle</target>
+      </segment>
+    </unit>
+    <unit id="i18n.settings.missingCount">
+      <segment>
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ vault.missing!.length }}"/> missing</source>
+        <target><ph id="0" equiv="INTERPOLATION" disp="{{ vault.missing!.length }}"/> fehlen</target>
+      </segment>
+    </unit>
+    <unit id="i18n.settings.finance">
+      <segment>
+        <source>finance</source>
+        <target>Finanzen</target>
+      </segment>
+    </unit>
+    <unit id="i18n.settings.templates">
+      <segment>
+        <source>templates</source>
+        <target>Vorlagen</target>
+      </segment>
+    </unit>
+    <unit id="i18n.settings.integrations">
+      <segment>
+        <source>integrations</source>
+        <target>Integrationen</target>
+      </segment>
+    </unit>
+    <unit id="i18n.settings.system">
+      <segment>
+        <source>system</source>
+        <target>System</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.cronCashflow">
+      <segment>
+        <source>Recalculates the cashflow statistics and forecast.</source>
+        <target>Berechnet Cashflow-Statistik und -Prognose neu.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.cronFetchBankBalance">
+      <segment>
+        <source>Fetches the current balance from the bank account (FinTS) and records it.</source>
+        <target>Ruft den aktuellen Kontostand per FinTS ab und speichert ihn.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.statsRecalculateInvoice">
+      <segment>
+        <source>Recalculates 12-month revenue and payment figures for all customers.</source>
+        <target>Berechnet 12-Monats-Umsatz und Zahlungskennzahlen aller Kunden neu.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.cronStandingOrders">
+      <segment>
+        <source>Books due standing-order items and moves them to their next due date.</source>
+        <target>Bucht fällige Dauerauftragspositionen und setzt sie auf den nächsten Termin.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.cronLinearRegressionForecast">
+      <segment>
+        <source>Computes the revenue forecast for today and stores it in the forecast history.</source>
+        <target>Berechnet die Umsatzprognose für heute und speichert sie in der Prognose-Historie.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.cronSupportRegression">
+      <segment>
+        <source>Predicts the support revenue of every customer for the next 12 months and stores it on the customer.</source>
+        <target>Prognostiziert den Support-Umsatz jedes Kunden für 12 Monate und speichert ihn am Kunden.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.cronRefreshCustomerPredictions">
+      <segment>
+        <source>Refreshes the ML predictions for customer revenue, re-purchase interval and churn.</source>
+        <target>Aktualisiert die ML-Prognosen für Kundenumsatz, Wiederkaufintervall und Abwanderung.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.cronUpdateLeadProbability">
+      <segment>
+        <source>Refreshes the win probability of open quotes from the ML model.</source>
+        <target>Aktualisiert die Abschlusswahrscheinlichkeit offener Angebote aus dem ML-Modell.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.assignmentsComputeTimebasedAverages">
+      <segment>
+        <source>Recalculates average weekly hours of time-based assignments from the last three months.</source>
+        <target>Berechnet die Wochenstunden zeitbasierter Zuweisungen aus den letzten drei Monaten neu.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.assignmentsResetFinishedProjects">
+      <segment>
+        <source>Sets weekly hours to 0 for all assignments on finished projects.</source>
+        <target>Setzt die Wochenstunden aller Zuweisungen in abgeschlossenen Projekten auf 0.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.gitDetectFrameworks">
+      <segment>
+        <source>Detects frameworks and versions of all linked git repositories.</source>
+        <target>Erkennt Frameworks und Versionen aller verknüpften Git-Repositories.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.gitFetchLatestFrameworkVersions">
+      <segment>
+        <source>Fetches the latest stable version of every known framework.</source>
+        <target>Ruft die aktuelle stabile Version jedes bekannten Frameworks ab.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.cronUptimeMonitor">
+      <segment>
+        <source>Checks all active uptime monitors now.</source>
+        <target>Prüft alle aktiven Uptime-Monitore sofort.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.cronMonthlyStats">
+      <segment>
+        <source>Recalculates the monthly estimation bias of all active users.</source>
+        <target>Berechnet den monatlichen Schätzfehler aller aktiven Benutzer neu.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.timetrackerResetIdle">
+      <segment>
+        <source>Clears the current focus of users who have not reported activity for 5 minutes.</source>
+        <target>Beendet den aktuellen Fokus von Benutzern, die seit 5 Minuten inaktiv sind.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.cronCheckProjectWorkThresholds">
+      <segment>
+        <source>Emails project managers whose projects crossed a configured effort threshold.</source>
+        <target>Mailt Projektleitern, deren Projekte eine Aufwandsschwelle überschritten haben.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.cronCheckInvoiceItemThresholds">
+      <segment>
+        <source>Emails project managers and bookers when a feature crossed its effort threshold.</source>
+        <target>Mailt Projektleitern und Buchenden, wenn ein Feature seine Aufwandsschwelle überschreitet.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.cronCheckProjectOverrunPredictions">
+      <segment>
+        <source>Refreshes predicted project overruns and emails project managers on new warnings.</source>
+        <target>Aktualisiert prognostizierte Projektüberzüge und mailt Projektleitern bei neuen Warnungen.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.cronM365Mirror">
+      <segment>
+        <source>Mirrors the TALVIS calendar and address book into the opted-in Microsoft 365 mailboxes.</source>
+        <target>Spiegelt TALVIS-Kalender und -Adressbuch in die freigeschalteten Microsoft-365-Postfächer.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.cronM365AutomaticReplies">
+      <segment>
+        <source>Schedules Outlook out-of-office replies for upcoming approved vacations.</source>
+        <target>Plant Outlook-Abwesenheitsnotizen für anstehende genehmigte Urlaube.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.cronM365SecretExpiry">
+      <segment>
+        <source>Reminds admins in chat before the Microsoft 365 client secret expires.</source>
+        <target>Erinnert Admins im Chat, bevor das Microsoft-365-Client-Secret abläuft.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.vacationUpdateStatus">
+      <segment>
+        <source>Updates the chat status of users at the start and end of their vacations.</source>
+        <target>Setzt den Chat-Status von Benutzern zu Urlaubsbeginn und -ende.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.cronChatChannelHeaders">
+      <segment>
+        <source>Updates the Mattermost channel header of every running project.</source>
+        <target>Aktualisiert den Mattermost-Kanal-Header jedes laufenden Projekts.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.cronMantisIssueEvents">
+      <segment>
+        <source>Posts new and changed Mantis issues of linked projects to their chat channels.</source>
+        <target>Postet neue und geänderte Mantis-Issues verknüpfter Projekte in deren Chat-Kanäle.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.webhooksAddMissing">
+      <segment>
+        <source>Creates missing TALVIS webhooks in the linked GitLab projects.</source>
+        <target>Legt fehlende TALVIS-Webhooks in den verknüpften GitLab-Projekten an.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.cronDeliverWebhooks">
+      <segment>
+        <source>Sends due outgoing webhooks and schedules retries.</source>
+        <target>Versendet fällige ausgehende Webhooks und plant Wiederholungen.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.cronGitlabAudits">
+      <segment>
+        <source>Re-runs the audit jobs of all audit projects in GitLab.</source>
+        <target>Startet die Audit-Jobs aller Audit-Projekte in GitLab neu.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.cronAddCompanyNewsComments">
+      <segment>
+        <source>Adds comments to customers from new Handelsregister and Bundesanzeiger publications.</source>
+        <target>Legt Kommentare an Kunden aus neuen Handelsregister- und Bundesanzeiger-Meldungen an.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.mlTrainAll">
+      <segment>
+        <source>Trains all ML models one after another. Takes several minutes.</source>
+        <target>Trainiert alle ML-Modelle nacheinander. Dauert mehrere Minuten.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.mlTrainCustomerChurn">
+      <segment>
+        <source>Trains the customer churn model.</source>
+        <target>Trainiert das Modell für Kundenabwanderung.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.mlTrainCustomerInterval">
+      <segment>
+        <source>Trains the customer re-purchase interval model.</source>
+        <target>Trainiert das Modell für das Wiederkaufintervall.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.mlTrainCustomerRevenue">
+      <segment>
+        <source>Trains the customer 12-month revenue model.</source>
+        <target>Trainiert das Modell für den 12-Monats-Kundenumsatz.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.mlTrainProjectEarlyWarning">
+      <segment>
+        <source>Trains the project overrun early-warning model.</source>
+        <target>Trainiert das Frühwarnmodell für Projektüberzüge.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.mlTrainProjectHours">
+      <segment>
+        <source>Trains the quote accuracy model.</source>
+        <target>Trainiert das Modell für die Angebotsgenauigkeit.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.mlTrainProjectQuoteAcceptance">
+      <segment>
+        <source>Trains the quote acceptance model.</source>
+        <target>Trainiert das Modell für die Angebotsannahme.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.mlTrainSupportLoad">
+      <segment>
+        <source>Trains the support load forecast model.</source>
+        <target>Trainiert das Prognosemodell für die Support-Last.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.appResetPrecomputedValues">
+      <segment>
+        <source>Resets and recalculates all precomputed values of all models. Very expensive.</source>
+        <target>Setzt alle vorberechneten Werte aller Models zurück und berechnet sie neu. Sehr aufwendig.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.dbInsertBasicRoles">
+      <segment>
+        <source>Setup: creates the base roles and, if not retired, the seed admin user.</source>
+        <target>Einrichtung: legt die Basisrollen und, falls nicht stillgelegt, den Seed-Admin an.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.dbInsertAssignmentPercentages">
+      <segment>
+        <source>Overwrites planned and weekly hours of all assignments on running projects. Destroys manual planning.</source>
+        <target>Überschreibt geplante und Wochenstunden aller Zuweisungen laufender Projekte. Zerstört manuelle Planung.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.fixCompanyRevenue12m">
+      <segment>
+        <source>One-off repair: recalculates the stored 12-month revenue history of all customers.</source>
+        <target>Einmal-Reparatur: berechnet die gespeicherte 12-Monats-Umsatzhistorie aller Kunden neu.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.statsBackfillForecastRevenue12">
+      <segment>
+        <source>One-off repair: fills gaps in the forecast revenue history.</source>
+        <target>Einmal-Reparatur: füllt Lücken in der Umsatzprognose-Historie.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.customersFixMissingNumbers">
+      <segment>
+        <source>One-off repair: assigns customer numbers to customers without one.</source>
+        <target>Einmal-Reparatur: vergibt Kundennummern an Kunden ohne Nummer.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.thumbnailsClean">
+      <segment>
+        <source>Deletes orphaned thumbnails and regenerates missing ones.</source>
+        <target>Löscht verwaiste Vorschaubilder und erzeugt fehlende neu.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.knownseqCleanupDrafts">
+      <segment>
+        <source>Deletes abandoned KnownSeq draft companies older than 24 hours.</source>
+        <target>Löscht verwaiste KnownSeq-Entwurfsfirmen, die älter als 24 Stunden sind.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.demoSeed">
+      <segment>
+        <source>Demo systems only: seeds a complete demo company. Can wipe the database.</source>
+        <target>Nur Demosysteme: legt eine komplette Demofirma an. Kann die Datenbank leeren.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.cronDailyDemoSeeder">
+      <segment>
+        <source>Demo systems only: simulates one day of activity in the demo company.</source>
+        <target>Nur Demosysteme: simuliert einen Tag Aktivität in der Demofirma.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.teamsAppPackage">
+      <segment>
+        <source>Builds the Microsoft Teams app package on the server.</source>
+        <target>Erzeugt das Microsoft-Teams-App-Paket auf dem Server.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.iconsPipelineBadges">
+      <segment>
+        <source>Developer tool: generates the pipeline badge images.</source>
+        <target>Entwicklerwerkzeug: erzeugt die Pipeline-Badge-Grafiken.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.appDownloadGit">
+      <segment>
+        <source>Developer test: downloads a git repository through the git plugin.</source>
+        <target>Entwicklertest: lädt ein Git-Repository über das Git-Plugin.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.appAnalyzeUrlImprint">
+      <segment>
+        <source>Analyzes a website imprint for company data. Needs a URL.</source>
+        <target>Analysiert das Impressum einer Website auf Firmendaten. Braucht eine URL.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.vatIdCheck">
+      <segment>
+        <source>Checks the VAT ID of a customer. Needs a customer.</source>
+        <target>Prüft die USt-IdNr. eines Kunden. Braucht einen Kunden.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.groupRecompute">
+      <segment>
+        <source>recalculate</source>
+        <target>Neu berechnen</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.groupBilling">
+      <segment>
+        <source>finance</source>
+        <target>Finanzen</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.groupSync">
+      <segment>
+        <source>notifications &amp; sync</source>
+        <target>Benachrichtigungen &amp; Sync</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.groupMachineLearning">
+      <segment>
+        <source>machine learning</source>
+        <target>Machine Learning</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.groupMaintenance">
+      <segment>
+        <source>maintenance &amp; setup</source>
+        <target>Wartung &amp; Einrichtung</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.everyMinute">
+      <segment>
+        <source>every minute</source>
+        <target>jede Minute</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.every5Minutes">
+      <segment>
+        <source>every 5 minutes</source>
+        <target>alle 5 Minuten</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.every10Minutes">
+      <segment>
+        <source>every 10 minutes</source>
+        <target>alle 10 Minuten</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.every30Minutes">
+      <segment>
+        <source>every 30 minutes</source>
+        <target>alle 30 Minuten</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.hourly">
+      <segment>
+        <source>hourly</source>
+        <target>stündlich</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.daily">
+      <segment>
+        <source>daily</source>
+        <target>täglich</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.weekly">
+      <segment>
+        <source>weekly</source>
+        <target>wöchentlich</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.monthly">
+      <segment>
+        <source>monthly</source>
+        <target>monatlich</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.consoleOnly">
+      <segment>
+        <source>console only</source>
+        <target>nur Konsole</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.consoleOnlyHint">
+      <segment>
+        <source>not executable here; runs automatically or via artisan on the server</source>
+        <target>hier nicht ausführbar; läuft automatisch oder per artisan auf dem Server</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.confirmTitle">
+      <segment>
+        <source>run command?</source>
+        <target>Befehl ausführen?</target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.dailyAt">
+      <segment>
+        <source>daily at <ph id="0" equiv="PH" disp="time"/></source>
+        <target>täglich um <ph id="0" equiv="PH" disp="time"/></target>
+      </segment>
+    </unit>
+    <unit id="i18n.commands.confirmMessage">
+      <segment>
+        <source><ph id="0" equiv="PH" disp="command.name"/> will run now. Effect: <ph id="1" equiv="PH_1" disp="description"/></source>
+        <target><ph id="0" equiv="PH" disp="command.name"/> wird jetzt ausgeführt. Wirkung: <ph id="1" equiv="PH_1" disp="description"/></target>
+      </segment>
+    </unit>
     <unit id="i18n.settings.pdf.title">
       <segment>
         <source>PDF template</source>
@@ -1405,7 +1915,7 @@
     <unit id="i18n.common.active">
       <segment>
         <source>active</source>
-        <target>active</target>
+        <target>aktiv</target>
       </segment>
     </unit>
     <unit id="i18n.common.requiresAttention">
@@ -2844,8 +3354,8 @@
     </unit>
     <unit id="i18n.project.warrantyDurationDesc">
       <segment>
-        <source>Time after a project is finished during which time can still be tracked on it. Available as the [warranty-duration] placeholder in quotes and invoices.</source>
-        <target>Zeitraum nach Projektabschluss, in dem weiterhin Zeiten auf das Projekt gebucht werden können. Als Platzhalter [warranty-duration] in Angeboten und Rechnungen verfügbar.</target>
+        <source>Time after a project is finished during which time can still be tracked on it.</source>
+        <target>Zeitraum nach Projektabschluss, in dem weiterhin Zeiten auf das Projekt gebucht werden können.</target>
       </segment>
     </unit>
     <unit id="i18n.placeholder.warrantyDuration">
@@ -4176,12 +4686,6 @@
       <segment>
         <source>after instalments</source>
         <target>nach Raten</target>
-      </segment>
-    </unit>
-    <unit id="i18n.invoice.uploadedToDatev">
-      <segment>
-        <source>uploaded to DATEV</source>
-        <target>an DATEV übermittelt</target>
       </segment>
     </unit>
     <unit id="i18n.invoice.sentViaEmail">
@@ -8425,12 +8929,6 @@
         <target>E-Mail-Text (SEPA-Lastschrift)</target>
       </segment>
     </unit>
-    <unit id="i18n.invoice.datev">
-      <segment>
-        <source>DATEV</source>
-        <target>DATEV</target>
-      </segment>
-    </unit>
     <unit id="i18n.invoice.invoiceCancellation">
       <segment>
         <source>invoice cancellation</source>
@@ -8531,18 +9029,6 @@
       <segment>
         <source>reminder text</source>
         <target>Text für Mahnung</target>
-      </segment>
-    </unit>
-    <unit id="i18n.invoice.mailAddresses">
-      <segment>
-        <source>mail addresses</source>
-        <target>E-Mail-Adressen</target>
-      </segment>
-    </unit>
-    <unit id="i18n.datev.outgoingInvoiceMail">
-      <segment>
-        <source>outgoing invoice mail</source>
-        <target>Ausgehende Rechnungs-E-Mail-Adresse</target>
       </segment>
     </unit>
     <unit id="i18n.invoice.cancellationTitle">
@@ -9083,12 +9569,6 @@
       <segment>
         <source>retract</source>
         <target>Zurückziehen</target>
-      </segment>
-    </unit>
-    <unit id="i18n.invoice.sendToDatev">
-      <segment>
-        <source>send to DATEV</source>
-        <target>an DATEV senden</target>
       </segment>
     </unit>
     <unit id="i18n.marketing.mark_as_required">
@@ -10325,6 +10805,30 @@
       <segment>
         <source>quote / invoice due date</source>
         <target>Fälligkeitsdatum des Angebots / der Rechnung</target>
+      </segment>
+    </unit>
+    <unit id="i18n.placeholder.quoteValidity">
+      <segment>
+        <source>quote validity in days (cascades: project → customer → default)</source>
+        <target>Angebotsgültigkeit in Tagen (kaskadiert: Projekt → Kunde → Standard)</target>
+      </segment>
+    </unit>
+    <unit id="i18n.placeholder.quoteValidUntil">
+      <segment>
+        <source>date until which the quote is valid</source>
+        <target>Datum, bis zu dem das Angebot gültig ist</target>
+      </segment>
+    </unit>
+    <unit id="i18n.placeholder.reminderFee">
+      <segment>
+        <source>reminder fee per dunning letter</source>
+        <target>Mahngebühr je Mahnung</target>
+      </segment>
+    </unit>
+    <unit id="i18n.placeholder.overdraftInterest">
+      <segment>
+        <source>annual overdraft interest rate in percent</source>
+        <target>jährlicher Verzugszins in Prozent</target>
       </segment>
     </unit>
     <unit id="i18n.placeholder.paymentDuration">
@@ -13213,8 +13717,8 @@
     </unit>
     <unit id="i18n.setup.hide">
       <segment>
-        <source>hide – you can show it again in settings &gt; general</source>
-        <target>ausblenden – unter Einstellungen &gt; Allgemein kannst du es wieder einblenden</target>
+        <source>hide – you can show it again in settings &gt; organization</source>
+        <target>ausblenden – unter Einstellungen &gt; Organisation kannst du es wieder einblenden</target>
       </segment>
     </unit>
     <unit id="i18n.setup.invoicing.days">
@@ -14979,6 +15483,108 @@
       <segment>
         <source>dark</source>
         <target>dunkel</target>
+      </segment>
+    </unit>
+    <unit id="i18n.invoice.sendToAccounting">
+      <segment>
+        <source>send to accounting</source>
+        <target>an Buchhaltung senden</target>
+      </segment>
+    </unit>
+    <unit id="i18n.invoice.sentToAccounting">
+      <segment>
+        <source>sent to accounting</source>
+        <target>an Buchhaltung übermittelt</target>
+      </segment>
+    </unit>
+    <unit id="i18n.invoice.onlyNotSentToAccounting">
+      <segment>
+        <source>only not sent to accounting</source>
+        <target>nur nicht an Buchhaltung übermittelte</target>
+      </segment>
+    </unit>
+    <unit id="i18n.invoice.accounting">
+      <segment>
+        <source>accounting</source>
+        <target>Buchhaltung</target>
+      </segment>
+    </unit>
+    <unit id="i18n.invoice.accountingMailHint">
+      <segment>
+        <source>Invoices and cancellations are sent as e-invoice PDFs to the receipt inbox of your accounting software, e.g. DATEV Unternehmen Online, Lexware Office or sevDesk.</source>
+        <target>Rechnungen und Stornos werden als E-Rechnungs-PDF an das Beleg-Postfach deiner Buchhaltungssoftware geschickt, z. B. DATEV Unternehmen Online, Lexware Office oder sevDesk.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.invoice.accountingMail">
+      <segment>
+        <source>receipt inbox</source>
+        <target>Beleg-Postfach</target>
+      </segment>
+    </unit>
+    <unit id="i18n.invoice.accountingMailOnSend">
+      <segment>
+        <source>also send to accounting when mailing an invoice to the customer</source>
+        <target>beim Mailversand an den Kunden auch an die Buchhaltung senden</target>
+      </segment>
+    </unit>
+    <unit id="i18n.invoices.confirmLopsRemoval">
+      <segment>
+        <source>Expenses of this category that are missing in the file will be deleted.</source>
+        <target>Ausgaben dieser Kategorie, die in der Datei fehlen, werden gelöscht.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.invoices.lopsNameColumn">
+      <segment>
+        <source>name column</source>
+        <target>Spalte Name</target>
+      </segment>
+    </unit>
+    <unit id="i18n.invoices.lopsAmountColumn">
+      <segment>
+        <source>amount column</source>
+        <target>Spalte Betrag</target>
+      </segment>
+    </unit>
+    <unit id="i18n.invoices.downloadArchive">
+      <segment>
+        <source>invoice archive (ZIP)</source>
+        <target>Rechnungsarchiv (ZIP)</target>
+      </segment>
+    </unit>
+    <unit id="i18n.invoices.archivePreviousMonth">
+      <segment>
+        <source>previous month</source>
+        <target>Vormonat</target>
+      </segment>
+    </unit>
+    <unit id="i18n.invoices.archiveCurrentMonth">
+      <segment>
+        <source>current month</source>
+        <target>aktueller Monat</target>
+      </segment>
+    </unit>
+    <unit id="i18n.invoices.archivePreviousQuarter">
+      <segment>
+        <source>previous quarter</source>
+        <target>Vorquartal</target>
+      </segment>
+    </unit>
+    <unit id="i18n.invoices.archivePreviousYear">
+      <segment>
+        <source>previous year</source>
+        <target>Vorjahr</target>
+      </segment>
+    </unit>
+    <unit id="i18n.invoices.archiveFilteredPeriod">
+      <segment>
+        <source>filtered period</source>
+        <target>gefilterter Zeitraum</target>
+      </segment>
+    </unit>
+    <unit id="i18n.invoice.onlyUnsent">
+      <segment>
+        <source>only unsent (mail)</source>
+        <target>nur nicht versendete (Mail)</target>
       </segment>
     </unit>
   </file>

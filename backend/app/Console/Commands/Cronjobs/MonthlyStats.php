@@ -2,11 +2,15 @@
 
 namespace App\Console\Commands\Cronjobs;
 
+use App\Console\Attributes\AdminCommand;
+use App\Enums\CommandGroup;
+use App\Enums\CommandRun;
 use App\Models\Company;
 use App\Models\User;
 use App\Services\FocusStatisticsService;
 use Illuminate\Console\Command;
 
+#[AdminCommand(CommandGroup::Recompute, CommandRun::Confirm)]
 class MonthlyStats extends Command {
     protected $signature   = 'cron:monthly-stats';
     protected $description = 'Calculate monthly prediction bias factors for all active users';

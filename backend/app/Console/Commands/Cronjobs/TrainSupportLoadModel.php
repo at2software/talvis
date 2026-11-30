@@ -2,12 +2,15 @@
 
 namespace App\Console\Commands\Cronjobs;
 
+use App\Console\Attributes\AdminCommand;
 use App\Console\Commands\Concerns\PersistsMlReliability;
 use App\Console\Commands\Concerns\PrintsFeatureDistributions;
+use App\Enums\CommandGroup;
 use App\ML\SupportLoadDataset;
 use App\ML\SupportLoadModel;
 use Illuminate\Console\Command;
 
+#[AdminCommand(CommandGroup::MachineLearning)]
 class TrainSupportLoadModel extends Command {
     use PersistsMlReliability;
     use PrintsFeatureDistributions;

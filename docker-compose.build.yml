@@ -1,0 +1,8 @@
+services:
+
+  talvis:
+    image: talvis:local
+    pull_policy: build
+    build:
+      context: .
+      dockerfile: docker/Dockerfile

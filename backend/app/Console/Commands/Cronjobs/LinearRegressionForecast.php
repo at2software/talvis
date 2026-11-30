@@ -2,10 +2,14 @@
 
 namespace App\Console\Commands\Cronjobs;
 
+use App\Console\Attributes\AdminCommand;
+use App\Enums\CommandGroup;
+use App\Enums\CommandRun;
 use App\Services\ForecastService;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
 
+#[AdminCommand(CommandGroup::Billing, CommandRun::Confirm)]
 class LinearRegressionForecast extends Command {
     protected $signature   = 'cron:linear-regression-forecast {--date= : Evaluation date (Y-m-d format, defaults to now)} {--store=true : Store results in parameters}';
     protected $description = 'Linear regression forecast to predict revenue based on historic variables';

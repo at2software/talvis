@@ -104,6 +104,7 @@ services:
       # Port 6001 (Reverb) is proxied through nginx at /app — no direct exposure needed
     environment:
       APP_URL:                   "${APP_URL:-http://localhost:3200/backend}"
+      APP_KEY:                   "${APP_KEY:-}"
       APP_AUTH:                  "${APP_AUTH:-token}"
       DB_HOST:                   db
       DB_PORT:                   3306

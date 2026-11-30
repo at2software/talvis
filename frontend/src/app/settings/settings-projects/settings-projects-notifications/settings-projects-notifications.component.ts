@@ -23,7 +23,6 @@ const parseThresholds = (param?: ParamValueDto): number[] => {
 export class SettingsProjectsNotificationsComponent {
     newThreshold = signal<number | null>(null);
     newItemThreshold = signal<number | null>(null);
-    readonly years = $localize`:@@i18n.common.years:years`;
     readonly hours = $localize`:@@i18n.foci.hoursPlaceholder:hours`;
 
     #http = inject(TalvisHttp);

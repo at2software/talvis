@@ -2,6 +2,9 @@
 
 namespace App\Console\Commands\Cronjobs;
 
+use App\Console\Attributes\AdminCommand;
+use App\Enums\CommandGroup;
+use App\Enums\CommandRun;
 use App\Http\Controllers\PluginMantisController;
 use App\Jobs\MantisIssueEventJob;
 use App\Models\PluginLink;
@@ -10,6 +13,7 @@ use Carbon\Carbon;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Cache;
 
+#[AdminCommand(CommandGroup::Sync, CommandRun::Confirm)]
 class PollMantisIssues extends Command {
     protected $signature   = 'cron:mantis-issue-events';
     protected $description = 'Post new, changed and commented Mantis issues of linked projects to their chat channels (every 5 minutes)';

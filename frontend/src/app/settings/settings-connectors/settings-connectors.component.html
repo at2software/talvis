@@ -8,11 +8,13 @@
                     <n class="display-6 mb-3">{{ vaultIcon(vault) }}</n>
                     <div class="card-title">{{ vault.name }}</div>
                     <div class="d-flex justify-content-center mt-2">
-                        <span class="badge" [class.bg-success]="vault.active" [class.bg-secondary]="!vault.active">
-                            {{ vault.active ? 'active' : 'inactive' }}
-                        </span>
+                        @if (vault.active) {
+                            <span class="badge bg-success" i18n="@@i18n.common.active">active</span>
+                        } @else {
+                            <span class="badge bg-secondary" i18n="@@i18n.common.inactive">inactive</span>
+                        }
                         @if (vault.active && vault.missing?.length) {
-                            <span class="badge bg-danger ms-1">{{ vault.missing!.length }} missing</span>
+                            <span class="badge bg-danger ms-1" i18n="@@i18n.settings.missingCount">{{ vault.missing!.length }} missing</span>
                         }
                     </div>
                     @if (vault.prefix === 'GITLAB' && pipelineJobs().length) {
@@ -28,8 +30,6 @@
         </div>
     }
 </div>
-
-<settings-webhooks class="d-block mt-3"></settings-webhooks>
 
 <ng-template #vaultModal let-modal>
     @let _cv = currentVault();

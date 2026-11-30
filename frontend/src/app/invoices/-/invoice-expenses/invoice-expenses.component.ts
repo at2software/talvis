@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ModalBaseService } from '@app/_modals/modal-base-service';
+import { ConfirmationService } from '@app/_modals/modal-confirm/confirmation.service';
 import { ExpenseCategory } from '@models/expense/expense-category.model';
 import { Expense } from '@models/expense/expense.model';
 import { ExpenseService } from '@models/expense/expense.service';
@@ -37,6 +38,7 @@ export class InvoiceExpensesComponent {
     #expenseService = inject(ExpenseService);
     #global = inject(GlobalService);
     #modalService = inject(ModalBaseService);
+    #confirm = inject(ConfirmationService);
 
     readonly #categoriesResource = modelListResource(() => this.#expenseService.indexCategories().pipe(tap((cats) => cats.forEach((_) => (_.var.visible = true)))));
     categories = linkedSignal(this.#categoriesResource.value);
@@ -79,8 +81,8 @@ export class InvoiceExpensesComponent {
         };
     });
 
-    readonly #lopsNameColumn = 1;
-    readonly #lopsCostColumn = 8;
+    lopsNameColumn = signal(1);
+    lopsAmountColumn = signal(8);
 
     constructor() {
         this.#global
@@ -132,44 +134,44 @@ export class InvoiceExpensesComponent {
     };
 
     getItems = () => {
-        const conv = (s: string) => parseFloat(s.replace('.', '').replace(',', '.'));
-        const headers = this.lopsHeaders();
-        const lopsItems = this.lopsItems();
-        if (headers) {
-            const names = lopsItems?.map((_) => _[this.#lopsNameColumn].trim().toLowerCase()) ?? [];
-            const m = this.expenses().filter((_) => names.findIndex((x) => x === _.name.trim().toLowerCase()) !== -1);
-            let lopsCategory: string | undefined = undefined;
-            m.forEach((_) => {
-                const index = names.findIndex((x) => x === _.name.trim().toLowerCase());
-                _.var.lops = conv(lopsItems![index][this.#lopsCostColumn]);
-                lopsCategory = _.category_id;
+        if (!this.lopsHeaders()) return this.#sortByNext(this.expenses());
+        const key = (name: string) => name.trim().toLowerCase();
+        const rows = this.#lopsRows();
+        const names = rows.map((_) => key(_.name));
+        const items = this.expenses().filter((_) => names.includes(key(_.name)));
+        let lopsCategory: string | undefined = undefined;
+        items.forEach((_) => {
+            _.var.lops = rows[names.indexOf(key(_.name))].amount;
+            lopsCategory = _.category_id;
+        });
+        rows.forEach((row) => {
+            if (items.some((_) => key(_.name) === key(row.name))) return;
+            const node = Expense.fromJson({
+                name: row.name,
+                price: -1,
+                repeat: InvoiceItemType.Monthly,
+                category_id: this.categories()[0].id,
+                invoice_item_id: null,
             });
-            names.forEach((_, i: number) => {
-                const index = m.findIndex((x) => x.name.trim().toLowerCase() === _);
-                if (index === -1) {
-                    const node = Expense.fromJson({
-                        name: lopsItems![i][this.#lopsNameColumn],
-                        price: -1,
-                        repeat: InvoiceItemType.Monthly,
-                        category_id: this.categories()[0].id,
-                        invoice_item_id: null,
-                    });
-                    node.var.lops = conv(lopsItems![i][this.#lopsCostColumn]);
-                    m.push(node);
-                }
+            node.var.lops = row.amount;
+            items.push(node);
+        });
+        if (lopsCategory) {
+            const deprecated = this.expenses().filter((_) => _.category_id == lopsCategory && !names.includes(key(_.name)));
+            deprecated.forEach((_) => {
+                _.var.lops = -1;
+                items.push(_);
             });
-            if (lopsCategory) {
-                const deprecated = this.expenses().filter((_) => _.category_id == lopsCategory && names.findIndex((x) => x === _.name.trim().toLowerCase()) === -1);
-                deprecated.forEach((_) => {
-                    _.var.lops = -1;
-                    m.push(_);
-                });
-            }
-            return this.#sortByNext(m);
-        } else {
-            return this.#sortByNext(this.expenses());
         }
+        return this.#sortByNext(items);
     };
+
+    #lopsRows = () =>
+        (this.lopsItems() ?? [])
+            .map((row) => ({ name: this.#lopsCell(row, this.lopsNameColumn()), amount: this.#lopsAmount(this.#lopsCell(row, this.lopsAmountColumn())) }))
+            .filter((_) => _.name.length && !isNaN(_.amount));
+    #lopsCell = (row: string[], column: number) => (row[column] ?? '').trim().replace(/^"(.*)"$/, '$1').trim();
+    #lopsAmount = (s: string) => parseFloat(s.replace(/\./g, '').replace(',', '.'));
 
     #sortByNext = (items: Expense[]) =>
         [...items].sort((a, b) => (a.daysUntilNext() ?? Infinity) - (b.daysUntilNext() ?? Infinity));
@@ -187,35 +189,52 @@ export class InvoiceExpensesComponent {
                 Toast.warn('invalid CSV file');
                 return;
             }
-            this.lopsHeaders.set(lines.shift()!.split(/;/));
-            const n: string[][] = [];
-            let realItem = true;
-            while (lines.length && realItem) {
-                const o = lines.shift()!.split(/;/);
-                if (o.length !== this.lopsHeaders()!.length) realItem = false;
-                if (o[this.#lopsNameColumn].trim().length === 0) realItem = false;
-                if (realItem) n.push(o);
+            const headers = lines.shift()!.split(/;/).map((_) => _.trim().replace(/^"(.*)"$/, '$1'));
+            const rows: string[][] = [];
+            for (const line of lines) {
+                const row = line.split(/;/);
+                if (row.length !== headers.length) break;
+                rows.push(row);
             }
-            this.lopsItems.set(n);
+            this.lopsNameColumn.set(Math.min(this.lopsNameColumn(), headers.length - 1));
+            this.lopsAmountColumn.set(Math.min(this.lopsAmountColumn(), headers.length - 1));
+            this.lopsHeaders.set(headers);
+            this.lopsItems.set(rows);
         };
-        reader.readAsText(files[0], 'ansi_x3.4-1968');
+        reader.readAsText(files[0], 'windows-1252');
     }
 
-    onLopsUpdate() {
+    async onLopsUpdate() {
         const items = this.getItems();
-        const observables: Observable<Expense>[] = [];
-        items.forEach((item) => {
+        if (items.some((_) => _.var.lops === -1)) {
+            try {
+                await this.#confirm.confirm({
+                    title: $localize`:@@i18n.common.attention:Attention`,
+                    message: $localize`:@@i18n.invoices.confirmLopsRemoval:Expenses of this category that are missing in the file will be deleted.`,
+                });
+            } catch {
+                return;
+            }
+        }
+        const observables: Observable<Expense>[] = items.map((item) => {
             if (item.price === -1) {
                 item.price = item.var.lops;
-                observables.push(item.store());
-            } else {
-                observables.push(item.var.lops === -1 ? item.delete() : item.update({ price: item.var.lops }));
+                return item.store();
             }
+            return item.var.lops === -1 ? item.delete() : item.update({ price: item.var.lops });
         });
+        if (!observables.length) {
+            this.cancelLops();
+            return;
+        }
         forkJoin(observables).subscribe(() => {
-            this.lopsHeaders.set(undefined);
-            this.lopsItems.set(undefined);
+            this.cancelLops();
             this.reload();
         });
+    }
+
+    cancelLops() {
+        this.lopsHeaders.set(undefined);
+        this.lopsItems.set(undefined);
     }
 }

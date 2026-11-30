@@ -2,11 +2,15 @@
 
 namespace App\Console\Commands\Cronjobs;
 
+use App\Console\Attributes\AdminCommand;
+use App\Enums\CommandGroup;
+use App\Enums\CommandRun;
 use App\Helpers\NLog;
 use App\Models\User;
 use App\Services\MicrosoftGraph;
 use Illuminate\Console\Command;
 
+#[AdminCommand(CommandGroup::Sync, CommandRun::Confirm)]
 class ScheduleOutlookAutomaticReplies extends Command {
     private const LOOKAHEAD_DAYS = 14;
 

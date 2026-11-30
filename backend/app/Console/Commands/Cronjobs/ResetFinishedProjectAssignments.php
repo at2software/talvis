@@ -2,6 +2,9 @@
 
 namespace App\Console\Commands\Cronjobs;
 
+use App\Console\Attributes\AdminCommand;
+use App\Enums\CommandGroup;
+use App\Enums\CommandRun;
 use App\Helpers\NLog;
 use App\Models\Assignment;
 use App\Models\Project;
@@ -9,6 +12,7 @@ use App\Models\ProjectState;
 use App\Models\User;
 use Illuminate\Console\Command;
 
+#[AdminCommand(CommandGroup::Recompute, CommandRun::Direct)]
 class ResetFinishedProjectAssignments extends Command {
     protected $signature   = 'assignments:reset-finished-projects';
     protected $description = 'Reset hours_weekly to 0 for assignments on finished projects';

@@ -26,6 +26,7 @@ export class InvoiceService extends TalvisHttpService<Invoice> {
     getMonthlySpiralRevenue = () => this.aget<TimeValuePointDto>('invoices/monthly-spiral-revenue');
     getLiquidity = () => this.get<LiquidityDto>('invoices/liquidity');
 
+    downloadArchive = (from: string, to: string, done?: () => unknown) => this.getFile('invoices/export', { from, to }, undefined, done);
     sepaDirectDebitCandidates = () => this.aget('invoices/sepa-direct-debits');
     downloadSepaDirectDebit = (invoices: Invoice[], collectionDate: string) =>
         this.postBlobResponse('invoices/sepa-direct-debits', { invoice_ids: invoices.map((_) => _.id), collection_date: collectionDate }).pipe(tap((r) => saveBlobResponse(r)));

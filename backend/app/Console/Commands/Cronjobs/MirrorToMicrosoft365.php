@@ -3,11 +3,15 @@
 namespace App\Console\Commands\Cronjobs;
 
 use App\Actions\User\MirrorToMicrosoft365Action;
+use App\Console\Attributes\AdminCommand;
+use App\Enums\CommandGroup;
+use App\Enums\CommandRun;
 use App\Helpers\NLog;
 use App\Models\User;
 use App\Services\MicrosoftGraph;
 use Illuminate\Console\Command;
 
+#[AdminCommand(CommandGroup::Sync, CommandRun::Confirm)]
 class MirrorToMicrosoft365 extends Command {
     protected $signature   = 'cron:m365-mirror';
     protected $description = 'Mirror the TALVIS calendar and address book into a "TALVIS" calendar and contact folder of each opted-in Microsoft 365 mailbox, and remove them again when switched off (every 30 minutes)';

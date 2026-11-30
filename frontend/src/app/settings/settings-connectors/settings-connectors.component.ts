@@ -8,7 +8,6 @@ import { Param } from '@models/param/param.model';
 import { Toast } from '@shards/toast/toast';
 import { NComponent } from '@shards/n/n.component';
 import { Dictionary } from '@constants/constants';
-import { SettingsWebhooksComponent } from '@app/settings/settings-webhooks/settings-webhooks.component';
 import { ModalBaseService } from '@app/_modals/modal-base-service';
 import { ModalM365SetupGuideComponent } from '@app/_modals/modal-m365-setup-guide/modal-m365-setup-guide.component';
 import { SpinnerComponent } from '@shards/spinner/spinner.component';
@@ -90,7 +89,7 @@ const DEFAULT_PIPELINE_JOBS: TPipelineJob[] = [
 
 @Component({
     selector: 'settings-connectors',
-    imports: [FormsModule, NgbDropdownModule, NgbTooltipModule, NComponent, SettingsWebhooksComponent, SpinnerComponent],
+    imports: [FormsModule, NgbDropdownModule, NgbTooltipModule, NComponent, SpinnerComponent],
     templateUrl: './settings-connectors.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })

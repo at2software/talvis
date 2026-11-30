@@ -9,5 +9,8 @@
         @if (suffix()) {
             <span class="input-group-text">{{ suffix() }}</span>
         }
+        @for (token of tokens(); track token) {
+            <span class="input-group-text placeholder-token" i18n-title="@@i18n.common.placeholders" title="placeholders"><code>[{{ token }}]</code></span>
+        }
     </div>
 }

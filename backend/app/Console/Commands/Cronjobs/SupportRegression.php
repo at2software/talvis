@@ -2,6 +2,9 @@
 
 namespace App\Console\Commands\Cronjobs;
 
+use App\Console\Attributes\AdminCommand;
+use App\Enums\CommandGroup;
+use App\Enums\CommandRun;
 use App\Models\Company;
 use App\Models\Focus;
 use App\Models\Param;
@@ -9,13 +12,14 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
+#[AdminCommand(CommandGroup::Billing, CommandRun::Confirm)]
 class SupportRegression extends Command {
     const MAX_SLOPE        = 0.05;
     const INPUT_MIN_MONTHS = 3;
     const INPUT_MAX_MONTHS = 24;
 
     protected $signature   = 'cron:support-regression';
-    protected $description = 'Command description';
+    protected $description = 'Predict the support revenue of every customer for the next 12 months from past time-based bookings';
     private $earliestDate;
     private $fnEarliest;
 

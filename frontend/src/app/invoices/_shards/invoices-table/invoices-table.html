@@ -68,8 +68,10 @@
             <td colspan="3" class="text-warning">{{ getCancelledByName(x) }}</td>
             }
             <td class="text-end text-nowrap">
-                @if (x.isUploadedToDatev()) {
-                <img alt="" src="./assets/images/icon.datev.png" i18n-ngbTooltip="@@i18n.invoice.uploadedToDatev" ngbTooltip="uploaded to DATEV" class="me-1" />
+                @if (x.isSentToAccounting()) {
+                <i class="text-muted me-1" i18n-ngbTooltip="@@i18n.invoice.sentToAccounting" ngbTooltip="sent to accounting">receipt_long</i>
+                } @else if (x.accounting_error) {
+                <i class="text-danger me-1" [ngbTooltip]="x.accounting_error">receipt_long</i>
                 } @if (x.isSepaCollected()) {
                 <i class="text-muted me-1" i18n-ngbTooltip="@@i18n.invoice.collectedViaSepa" ngbTooltip="collected via SEPA direct debit">account_balance</i>
                 } @if (x.sent===1) {

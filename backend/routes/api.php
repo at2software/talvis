@@ -121,7 +121,6 @@ Route::middleware('auth', 'release.session', 'cache.headers:no_cache;must_revali
     Route::prefix('commands')->controller(CommandController::class)->middleware('role:admin')->group(function () {
         Route::get('', 'index');
         Route::post('execute', 'execute');
-        Route::get('{command}', 'show');
     });
 
     Route::prefix('cors')->group(function () {
@@ -231,6 +230,7 @@ Route::middleware('auth', 'release.session', 'cache.headers:no_cache;must_revali
         Route::get('/monthly-spiral-revenue', [InvoiceController::class, 'indexMonthlySpiralRevenue']);
         Route::get('/sepa-direct-debits', [InvoiceController::class, 'indexSepaDirectDebits']);
         Route::post('/sepa-direct-debits', [InvoiceController::class, 'storeSepaDirectDebit']);
+        Route::get('/export', [InvoiceController::class, 'exportArchive']);
 
         Route::prefix('{_}')->controller(InvoiceController::class)->group(function () {
             Route::get('invoice-items', 'indexInvoiceItems');
@@ -239,7 +239,7 @@ Route::middleware('auth', 'release.session', 'cache.headers:no_cache;must_revali
             Route::post('send-mail', 'sendMail');
             Route::post('send-reminder', 'sendReminder');
             Route::put('update-values', 'updateValues');
-            Route::post('datev', 'sendToDatev');
+            Route::post('accounting', 'sendToAccounting');
             Route::put('undo', 'updateUndo');
         })->whereNumber('_');
     });

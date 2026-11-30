@@ -2,6 +2,9 @@
 
 namespace App\Console\Commands\Cronjobs;
 
+use App\Console\Attributes\AdminCommand;
+use App\Enums\CommandGroup;
+use App\Enums\CommandRun;
 use App\Mail\ProjectPredictedOverrunAlert;
 use App\ML\ProjectEarlyWarningModel;
 use App\Models\Param;
@@ -9,6 +12,7 @@ use App\Models\Project;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Mail;
 
+#[AdminCommand(CommandGroup::Sync, CommandRun::Confirm)]
 class CheckProjectOverrunPredictions extends Command {
     protected $signature   = 'cron:check-project-overrun-predictions';
     protected $description = 'Refresh Model 2 predictions (projects.ml_predicted_hours) for running projects, and alert project managers when a predicted overrun crosses a configured threshold';

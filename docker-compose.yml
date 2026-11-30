@@ -3,18 +3,14 @@ name: talvis
 services:
 
   talvis:
-    build:
-      context: .
-      dockerfile: docker/Dockerfile
-    image: talvis-dev:latest
+    image: ghcr.io/at2software/talvis:${TALVIS_VERSION:-latest}
     restart: unless-stopped
     ports:
       - "${FRONTEND_PORT:-3200}:3200"
       - "${BACKEND_PORT:-8000}:8000"
-      # Port 4200 (ng serve) is internal — accessed via nginx proxy on 3200
-      # Port 6001 (Reverb) is proxied through nginx at /app — no direct exposure needed
     environment:
-      APP_URL:                   "${APP_URL:-http://localhost:8000}"
+      APP_URL:                   "${APP_URL:-http://localhost:3200/backend}"
+      APP_KEY:                   "${APP_KEY:-}"
       APP_AUTH:                  "${APP_AUTH:-token}"
       CORS_ALLOWED_ORIGINS:      "${CORS_ALLOWED_ORIGINS:-}"
       TRUSTED_PROXIES:           "${TRUSTED_PROXIES:-}"
@@ -33,7 +29,7 @@ services:
       KEYCLOAK_REALM:            "${KEYCLOAK_REALM:-}"
       KEYCLOAK_CLIENT_ID:        "${KEYCLOAK_CLIENT_ID:-}"
       KEYCLOAK_REALM_PUBLIC_KEY: "${KEYCLOAK_REALM_PUBLIC_KEY:-}"
-      LOG_LEVEL:                 "${LOG_LEVEL:-debug}"
+      LOG_LEVEL:                 "${LOG_LEVEL:-error}"
       REVERB_APP_ID:             "${REVERB_APP_ID:-talvis}"
       REVERB_APP_KEY:            "${REVERB_APP_KEY:-talvis-key}"
       REVERB_APP_SECRET:         "${REVERB_APP_SECRET:-talvis-secret}"
@@ -41,14 +37,7 @@ services:
       REVERB_PORT:               "6001"
       REVERB_SCHEME:             "${REVERB_SCHEME:-http}"
     volumes:
-      - ./backend:/var/www/backend
-      - ./frontend:/var/www/frontend
-      - backend_vendor:/var/www/backend/vendor        # persists composer packages
-      - frontend_modules:/var/www/frontend/node_modules  # persists npm packages
       - storage_data:/var/www/backend/storage
-      - ./docker/nginx.dev.conf:/etc/nginx/nginx.conf
-      - ./docker/supervisord.dev.conf:/etc/supervisor/conf.d/supervisord.conf
-      - ./docker/ng-proxy.conf.json:/etc/talvis/ng-proxy.conf.json
     depends_on:
       db:
         condition: service_healthy
@@ -75,5 +64,3 @@ services:
 volumes:
   db_data:
   storage_data:
-  backend_vendor:
-  frontend_modules:

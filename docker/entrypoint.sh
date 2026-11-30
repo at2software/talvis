@@ -79,10 +79,20 @@ rm -f "$BACKEND/bootstrap/cache/config.php" \
 # ── Application key ───────────────────────────────────────────────────────────
 cd "$BACKEND"
 
-CURRENT_KEY=$(grep "^APP_KEY=" .env | cut -d= -f2)
+APP_KEY_FILE="$BACKEND/storage/app/.app_key"
+if [ -n "${APP_KEY:-}" ]; then
+    set_env APP_KEY "$APP_KEY"
+elif [ -s "$APP_KEY_FILE" ]; then
+    set_env APP_KEY "$(cat "$APP_KEY_FILE")"
+fi
+unset APP_KEY
+
+CURRENT_KEY=$(grep "^APP_KEY=" .env | cut -d= -f2-)
 if [ -z "$CURRENT_KEY" ]; then
     php artisan key:generate --force --quiet
 fi
+grep "^APP_KEY=" .env | cut -d= -f2- > "$APP_KEY_FILE"
+chmod 600 "$APP_KEY_FILE"
 
 # ── Migrations ────────────────────────────────────────────────────────────────
 # Run migrations; failures are logged but do not crash the container to avoid

@@ -2,12 +2,16 @@
 
 namespace App\Console\Commands\Cronjobs;
 
+use App\Console\Attributes\AdminCommand;
+use App\Enums\CommandGroup;
+use App\Enums\CommandRun;
 use App\ML\ProjectQuoteDataset;
 use App\ML\ProjectQuoteHistory;
 use App\ML\ProjectQuoteModel;
 use App\Models\Project;
 use Illuminate\Console\Command;
 
+#[AdminCommand(CommandGroup::Recompute, CommandRun::Direct)]
 class UpdateLeadProbability extends Command {
     protected $signature   = 'cron:update-lead-probability';
     protected $description = 'Refresh projects.lead_probability for open (Prepared) budget-based quotes from the ML quote-acceptance model';

@@ -2,6 +2,9 @@
 
 namespace App\Console\Commands;
 
+use App\Console\Attributes\AdminCommand;
+use App\Enums\CommandGroup;
+use App\Enums\CommandRun;
 use App\Enums\VacationState;
 use App\Helpers\NLog;
 use App\Http\Controllers\PluginChatController;
@@ -11,6 +14,7 @@ use App\Models\Vacation;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
 
+#[AdminCommand(CommandGroup::Sync, CommandRun::Confirm)]
 class UpdateVacationStatusCommand extends Command {
     /**
      * @var string

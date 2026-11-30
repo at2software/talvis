@@ -9,9 +9,18 @@
         </div>
     }
     @if (_lopsHeaders) {
-        <span class="badge bg-dark me-2">{{ _lopsHeaders!.length }} columns</span>
+        <select class="form-select form-select-sm w-auto me-1" (change)="lopsNameColumn.set(+$any($event.target).value)" i18n-ngbTooltip="@@i18n.invoices.lopsNameColumn" ngbTooltip="name column">
+            @for (header of _lopsHeaders; track $index) {
+                <option [value]="$index" [selected]="$index === lopsNameColumn()">{{ header }}</option>
+            }
+        </select>
+        <select class="form-select form-select-sm w-auto me-2" (change)="lopsAmountColumn.set(+$any($event.target).value)" i18n-ngbTooltip="@@i18n.invoices.lopsAmountColumn" ngbTooltip="amount column">
+            @for (header of _lopsHeaders; track $index) {
+                <option [value]="$index" [selected]="$index === lopsAmountColumn()">{{ header }}</option>
+            }
+        </select>
         <button class="btn btn-sm btn-plain text-primary me-1" (click)="onLopsUpdate()" i18n="@@i18n.invoices.updateLops">update LOPS</button>
-        <button class="btn btn-sm text-muted" (click)="lopsHeaders.set(undefined); lopsItems.set(undefined)" i18n="@@i18n.common.cancel">cancel</button>
+        <button class="btn btn-sm text-muted" (click)="cancelLops()" i18n="@@i18n.common.cancel">cancel</button>
     }
 </toolbar>
 

@@ -5,10 +5,8 @@ import { AvatarComponent } from '@shards/avatar/avatar.component';
 import { tracked } from '@constants/tracked';
 import { of, switchMap } from 'rxjs';
 import { modelResource } from '@models/http/model-resource';
-import { ScrollbarComponent } from '@app/app/scrollbar/scrollbar.component';
 import { InputSettingsGroupComponent } from '@shards/input-group/input-settings-group.component';
 import { SearchInputComponent } from '@shards/search-input/search-input.component';
-import { TextParamEditorComponent } from '@shards/text-param-editor/text-param-editor.component';
 import { Toast } from '@shards/toast/toast';
 import { typeahead } from '@constants/constants';
 import { Company } from '@models/company/company.model';
@@ -20,16 +18,20 @@ import { InputModalService } from '@app/_modals/modal-input/modal-input.service'
 import { GlobalService } from '@models/global.service';
 import * as Params from '@models/_core/params';
 import { ONBOARDING_HIDDEN } from '@models/setup/setup.service';
+import { SettingsChapterComponent } from '@app/settings/_shards/settings-chapter/settings-chapter.component';
+import { SettingsSection, SettingsSectionDirective } from '@app/settings/_shards/settings-chapter/settings-section';
 
 @Component({
-    selector: 'app-settings-general',
-    templateUrl: './settings-general.component.html',
-    styleUrl: './settings-general.component.scss',
-    imports: [ScrollbarComponent, InputSettingsGroupComponent, TextParamEditorComponent, SearchInputComponent, AvatarComponent, RouterLink, NgbTooltipModule],
+    selector: 'app-settings-organization',
+    templateUrl: './settings-organization.component.html',
+    imports: [SettingsChapterComponent, SettingsSectionDirective, InputSettingsGroupComponent, SearchInputComponent, AvatarComponent, RouterLink, NgbTooltipModule],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class SettingsGeneralComponent {
-    tab = signal(0);
+export class SettingsOrganizationComponent {
+    readonly sections: SettingsSection[] = [
+        { key: 'company', label: $localize`:@@i18n.common.companyInformation:company information` },
+        { key: 'region', label: $localize`:@@i18n.settings.regionAndLanguage:region & language` },
+    ];
     cLanguage = signal<{ key: string; name: string }[]>([]);
     cCountry = signal<{ key: string; name: string }[]>([]);
     cCurrency = signal<{ key: string; name: string }[]>([]);

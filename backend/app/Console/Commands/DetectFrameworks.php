@@ -2,11 +2,15 @@
 
 namespace App\Console\Commands;
 
+use App\Console\Attributes\AdminCommand;
+use App\Enums\CommandGroup;
+use App\Enums\CommandRun;
 use App\Http\Controllers\PluginGitController;
 use App\Models\Framework;
 use App\Models\PluginLink;
 use Illuminate\Console\Command;
 
+#[AdminCommand(CommandGroup::Recompute, CommandRun::Direct)]
 class DetectFrameworks extends Command {
     /**
      * @var string

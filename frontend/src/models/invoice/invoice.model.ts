@@ -21,7 +21,7 @@ import type { InvoiceSepaDto } from '@models/_core/api-response';
 export class Invoice extends Serializable implements HasInvoiceItems, IHasMarker {
     static API_PATH = (): string => 'invoices';
     static WEBSOCKET_KEY = (): string => 'Invoice';
-    static readonly FLAG_DATEV = 0x01;
+    static readonly FLAG_SENT_TO_ACCOUNTING = 0x01;
     static readonly FLAG_SEPA_COLLECTED = 0x02;
 
     override readonly getBadge = computed(() => this.is_overdue() ? ['bg-danger', 'overdue'] as Badge : undefined);
@@ -45,6 +45,8 @@ export class Invoice extends Serializable implements HasInvoiceItems, IHasMarker
     is_booked: boolean = false;
     stage: number = 0;
     sent: number = 0;
+    accounting_sent_at: string | null = null;
+    accounting_error: string | null = null;
     sepa?: InvoiceSepaDto;
 
     is_overdue = computed(() => dayjs(this.snapshot().remind_at).isBefore(dayjs()) && !this.snapshot().paid_at);
@@ -65,7 +67,7 @@ export class Invoice extends Serializable implements HasInvoiceItems, IHasMarker
 
     override frontendUrl = (): string => `/financial/${this.id}`;
     companyId = () => this.company_id;
-    isUploadedToDatev = (): boolean => this.hasFlag(Invoice.FLAG_DATEV);
+    isSentToAccounting = (): boolean => this.hasFlag(Invoice.FLAG_SENT_TO_ACCOUNTING);
     isSepaCollected = (): boolean => this.hasFlag(Invoice.FLAG_SEPA_COLLECTED) || !!this.sepa?.collected;
     isSepaCollectable = (): boolean => !!this.sepa && !this.sepa.issues.length;
     canSepaDirectDebit = (): boolean => !this.paid_at && !this.is_cancelled && !!(this.company?.has_direct_debit || this.company?.hasSepaMandate());
@@ -112,7 +114,7 @@ export class Invoice extends Serializable implements HasInvoiceItems, IHasMarker
     cancel = () => nx().service.post('invoices/' + this.id + '/cancel');
     undo = () => nx().service.put(`invoices/${this.id}/undo`);
     updateValues = () => nx().service.put(`invoices/${this.id}/update-values`);
-    sendToDatev = () => nx().service.post(`invoices/${this.id}/datev`).pipe(map((d) => this.fromJson(d as Dictionary)));
+    sendToAccounting = () => nx().service.post(`invoices/${this.id}/accounting`).pipe(map((d) => this.fromJson(d as Dictionary)));
     sendMail = () => nx().service.post(`invoices/${this.id}/send-mail`).pipe(map((d) => this.fromJson(d as Dictionary)));
     openSepaDirectDebit = async () => {
         const [{ ModalBaseService }, { ModalSepaDirectDebitComponent }] = await Promise.all([import('@app/_modals/modal-base-service'), import('@app/_modals/modal-sepa-direct-debit/modal-sepa-direct-debit.component')]);

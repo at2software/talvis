@@ -1,0 +1,115 @@
+<toolbar>
+    <toolbar-locale-selector [locale]="previewLocale()" (localeChange)="previewLocale.set($event)"></toolbar-locale-selector>
+</toolbar>
+
+<settings-chapter [sections]="sections">
+    <div settingsSection="quote">
+        <div class="card mb-3">
+            <div class="card-header" i18n="@@i18n.common.quote">quote</div>
+            <ng-container *ngTemplateOutlet="text; context: { $implicit: 'params/PROJECT_PREFIX', label: quoteIntro }"></ng-container>
+            <div class="card-body">
+                <div class="text-muted small fw-semibold" i18n="@@i18n.project.quotePriceTable">price table — generated from the project items</div>
+            </div>
+            <ng-container *ngTemplateOutlet="text; context: { $implicit: 'params/PROJECT_SUFFIX', label: quoteClosing }"></ng-container>
+            <ng-container *ngTemplateOutlet="text; context: { $implicit: 'params/PROJECT_LEGAL', label: quoteLegal }"></ng-container>
+        </div>
+    </div>
+
+    <div settingsSection="invoice">
+        <div class="card mb-3">
+            <div class="card-header" i18n="@@i18n.invoice.invoiceText">invoice text</div>
+            <ng-container *ngTemplateOutlet="text; context: { $implicit: 'params/INVOICE_PREFIX', label: intro }"></ng-container>
+            <ng-container *ngTemplateOutlet="text; context: { $implicit: 'params/INVOICE_SUFFIX', label: closing }"></ng-container>
+        </div>
+    </div>
+
+    <div settingsSection="reminder-1">
+        <div class="card mb-3">
+            <div class="card-header" i18n="@@i18n.invoice.dueReminder1Text">1st reminder text</div>
+            <ng-container *ngTemplateOutlet="text; context: { $implicit: 'params/INVOICE_M1_PREFIX', label: intro }"></ng-container>
+            <ng-container *ngTemplateOutlet="text; context: { $implicit: 'params/INVOICE_M1_SUFFIX', label: closing }"></ng-container>
+        </div>
+    </div>
+
+    <div settingsSection="reminder-2">
+        <div class="card mb-3">
+            <div class="card-header" i18n="@@i18n.invoice.dueReminder2Text">2nd reminder text</div>
+            <ng-container *ngTemplateOutlet="text; context: { $implicit: 'params/INVOICE_M2_PREFIX', label: intro }"></ng-container>
+            <ng-container *ngTemplateOutlet="text; context: { $implicit: 'params/INVOICE_M2_SUFFIX', label: closing }"></ng-container>
+        </div>
+    </div>
+
+    <div settingsSection="cancellation">
+        <div class="card mb-3">
+            <div class="card-header" i18n="@@i18n.invoice.invoiceCancellation">invoice cancellation</div>
+            <div class="card-body">
+                <input-settings-group id="INVOICE_CANCEL_TITLE" i18n="@@i18n.invoice.cancellationTitle">cancellation title</input-settings-group>
+            </div>
+            <ng-container *ngTemplateOutlet="text; context: { $implicit: 'params/INVOICE_CANCEL_PREFIX', label: intro }"></ng-container>
+            <ng-container *ngTemplateOutlet="text; context: { $implicit: 'params/INVOICE_CANCEL_SUFFIX', label: closing }"></ng-container>
+        </div>
+    </div>
+
+    <div settingsSection="emails">
+        <div roles="invoicing">
+            <div class="card mb-3">
+                <div class="card-header" i18n="@@i18n.invoice.emailText">email text</div>
+                <div class="card-body">
+                    <input-settings-group id="INVOICE_EMAIL_SUBJECT" i18n="@@i18n.common.subject">subject</input-settings-group>
+                </div>
+                <ng-container *ngTemplateOutlet="text; context: { $implicit: 'params/INVOICE_EMAIL_TEXT' }"></ng-container>
+            </div>
+            <div class="card mb-3">
+                <div class="card-header" i18n="@@i18n.invoice.emailTextSepa">email text (SEPA debit)</div>
+                <ng-container *ngTemplateOutlet="text; context: { $implicit: 'params/INVOICE_EMAIL_TEXT_SEPA' }"></ng-container>
+            </div>
+            <div class="card mb-3">
+                <div class="card-header" i18n="@@i18n.invoice.invoiceReminderMailText">reminder text</div>
+                <div class="card-body">
+                    <input-settings-group id="INVOICE_REMINDER_EMAIL_SUBJECT" i18n="@@i18n.common.subject">subject</input-settings-group>
+                </div>
+                <ng-container *ngTemplateOutlet="text; context: { $implicit: 'params/INVOICE_REMINDER_EMAIL_TEXT' }"></ng-container>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header" i18n="@@i18n.common.vacation">vacation</div>
+            <div class="card-body">
+                <input-settings-group id="VACATION_MAIL_SUBJECT" i18n="@@i18n.common.subject">subject</input-settings-group>
+            </div>
+            <ng-container *ngTemplateOutlet="text; context: { $implicit: 'params/VACATION_MAIL_APPROVED', label: approved, plain: true }"></ng-container>
+            <ng-container *ngTemplateOutlet="text; context: { $implicit: 'params/VACATION_MAIL_DENIED', label: denied, plain: true }"></ng-container>
+            <div class="card-footer small">
+                <div><code>[vacationDuration]</code> <span class="text-muted" i18n="@@i18n.profile.vacationDurationPlaceholderInfo">vacation duration (dd.mm.yyyy-dd.mm.yyyy)</span></div>
+                <div><code>[userName]</code> <span class="text-muted" i18n="@@i18n.profile.vacationUserNamePlaceholderInfo">name of the user that has sent the vacation request</span></div>
+                <div><code>[approverName]</code> <span class="text-muted" i18n="@@i18n.profile.vacationApproverNamePlaceholderInfo">name of the user that has approved the vacation request</span></div>
+                <div><code>[vacationLog]</code> <span class="text-muted" i18n="@@i18n.profile.vacationLogPlaceholderInfo">calculation of the deducted hours for the vacation request</span></div>
+                <div><code>[vacationDenyReason]</code> <span class="text-muted" i18n="@@i18n.profile.vacationDenyReasonPlaceholderInfo">reason given, why a vacation request has been denied</span></div>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header" i18n="@@i18n.common.sickNotes">sick notes</div>
+            <div class="card-body">
+                <p class="text-muted small mb-3" i18n="@@i18n.common.sickNoteEmailSettingsInfo">these settings allow for an easy email popup to inform HR about sicknesses, so they can process it.</p>
+                <input-settings-group id="SICKNOTE_EMAIL_RECEIPIENT" i18n="@@i18n.common.sickNoteEmailReceipient">email receipient</input-settings-group>
+                <input-settings-group id="SICKNOTE_EMAIL_SUBJECT" i18n="@@i18n.common.subject">subject</input-settings-group>
+            </div>
+            <ng-container *ngTemplateOutlet="text; context: { $implicit: 'params/SICKNOTE_EMAIL_TEXT', plain: true }"></ng-container>
+            <div class="card-footer small">
+                <code>[data]</code> <span class="text-muted" i18n="@@i18n.common.sickNoteDataPlaceholderInfo">the sick note information to be sent</span>
+            </div>
+        </div>
+    </div>
+</settings-chapter>
+
+<tab-placeholder-info></tab-placeholder-info>
+
+<ng-template #text let-key let-label="label" let-plain="plain">
+    <div class="card-body position-relative">
+        @if (label) {
+            <div class="text-muted small fw-semibold mb-2">{{ label }}</div>
+        }
+        <text-param-editor [key]="key" [previewLocale]="plain ? undefined : previewLocale()"></text-param-editor>
+    </div>
+</ng-template>

@@ -12,6 +12,8 @@ use App\Casts\PrecomputedAuth;
 use App\Enums\InvoiceItemType;
 use App\Jobs\SendInvoiceMailJob;
 use App\Jobs\SendInvoiceReminderJob;
+use App\Jobs\SendInvoiceToAccountingJob;
+use App\Mail\InvoiceAccountingMail;
 use App\Services\InvoiceItemEnhancementService;
 use App\Services\InvoicePdfService;
 use App\Support\Iban;
@@ -22,6 +24,8 @@ use horstoeko\zugferd\codelists\ZugferdInvoiceType;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 
 class Invoice extends BaseModel {
@@ -33,7 +37,7 @@ class Invoice extends BaseModel {
 
     const kNET                    = 'Nettowert';
     const kGROSS                  = 'Bruttowert';
-    const FLAG_SENT_TO_DATEV      = 1;
+    const FLAG_SENT_TO_ACCOUNTING = 1;
     const FLAG_SEPA_COLLECTED     = 2;
     const ITEMS_WITH_NUMBER       = [InvoiceItemType::Default, InvoiceItemType::Discount];
     const ITEMS_ADDING_TO_PROJECT = [InvoiceItemType::Default, InvoiceItemType::Discount];
@@ -47,15 +51,16 @@ class Invoice extends BaseModel {
 
     protected function casts(): array {
         return [
-            'net'             => PrecomputedAuth::class,
-            'gross'           => PrecomputedAuth::class,
-            'gross_remaining' => PrecomputedAuth::class,
-            'created_at'      => 'date',
-            'updated_at'      => 'date',
-            'paid_at'         => 'date',
-            'due_at'          => 'date',
-            'is_booked'       => 'boolean',
-            'is_cancelled'    => 'boolean',
+            'net'                => PrecomputedAuth::class,
+            'gross'              => PrecomputedAuth::class,
+            'gross_remaining'    => PrecomputedAuth::class,
+            'created_at'         => 'date',
+            'updated_at'         => 'date',
+            'paid_at'            => 'date',
+            'due_at'             => 'date',
+            'is_booked'          => 'boolean',
+            'is_cancelled'       => 'boolean',
+            'accounting_sent_at' => 'datetime',
         ];
     }
     public function precomputeNetAttribute() {
@@ -63,6 +68,9 @@ class Invoice extends BaseModel {
     }
     public function unmaskedNet(): float {
         return (float)(new Precomputed)->get($this, 'net', $this->getRawOriginal('net'), $this->getAttributes());
+    }
+    public function unmaskedGross(): float {
+        return (float)(new Precomputed)->get($this, 'gross', $this->getRawOriginal('gross'), $this->getAttributes());
     }
     public function unmaskedGrossRemaining(): float {
         return (float)(new Precomputed)->get($this, 'gross_remaining', $this->getRawOriginal('gross_remaining'), $this->getAttributes());
@@ -145,7 +153,38 @@ class Invoice extends BaseModel {
         $this->sent = 1;
         $this->save();
         SendInvoiceMailJob::dispatch($this);
+        if (Param::get('ACCOUNTING_MAIL_ON_SEND')->value && ! $this->getFlag(self::FLAG_SENT_TO_ACCOUNTING) && self::accountingMail()) {
+            rescue(fn () => Bus::dispatch(new SendInvoiceToAccountingJob($this)));
+        }
         return $this;
+    }
+    public function sendToAccounting(): static {
+        abort_unless($this->hasPdf(), 409, 'Invoice has no PDF to send');
+        abort_unless(self::accountingMail(), 422, 'No accounting mail address configured');
+        Bus::dispatch(new SendInvoiceToAccountingJob($this));
+        return $this->refresh();
+    }
+    public function deliverToAccounting(): void {
+        Mail::to(self::accountingMail())->send(new InvoiceAccountingMail($this));
+        $this->setFlag(self::FLAG_SENT_TO_ACCOUNTING);
+        $this->accounting_sent_at = now();
+        $this->accounting_error   = null;
+        $this->saveWithoutPropagation();
+    }
+    public function recordAccountingError(string $error): void {
+        $this->accounting_error = $error;
+        $this->saveWithoutPropagation();
+    }
+    private static function accountingMail(): ?string {
+        return Param::get('ACCOUNTING_MAIL')->value ?: null;
+    }
+    private function saveWithoutPropagation(): void {
+        static::disablePropagation();
+        try {
+            $this->save();
+        } finally {
+            static::enablePropagation();
+        }
     }
     public function sendReminder() {
         abort_unless($this->hasPdf(), 409, 'Invoice has no PDF to attach to the reminder');

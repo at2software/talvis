@@ -2,6 +2,9 @@
 
 namespace App\Console\Commands\Cronjobs;
 
+use App\Console\Attributes\AdminCommand;
+use App\Enums\CommandGroup;
+use App\Enums\CommandRun;
 use App\Helpers\NLog;
 use App\Models\Assignment;
 use App\Models\Company;
@@ -13,6 +16,7 @@ use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 use Illuminate\Console\Command;
 
+#[AdminCommand(CommandGroup::Recompute, CommandRun::Direct)]
 class ComputeTimeBasedAssignmentAverages extends Command {
     protected $signature   = 'assignments:compute-timebased-averages';
     protected $description = 'Compute average hours per day for time-based and internal project assignments, and company assignments based on last 3 months of focus data';

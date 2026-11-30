@@ -2,11 +2,15 @@
 
 namespace App\Console\Commands\Cronjobs;
 
+use App\Console\Attributes\AdminCommand;
+use App\Enums\CommandGroup;
+use App\Enums\CommandRun;
 use App\Helpers\NLog;
 use App\Http\Controllers\PluginGitController;
 use App\Models\PluginLink;
 use Illuminate\Console\Command;
 
+#[AdminCommand(CommandGroup::Sync, CommandRun::Confirm)]
 class AddMissingGitWebhooksCommand extends Command {
     protected $signature   = 'webhooks:add-missing {--fresh=}';
     protected $description = 'Adds missing Git webhooks to GitLab projects';

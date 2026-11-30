@@ -2,6 +2,7 @@
 
 namespace App\Builders;
 
+use App\Models\Invoice;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -20,6 +21,9 @@ class InvoiceBuilder extends BaseBuilder {
     }
     public function whereOpen() {
         return $this->whereUnpaid()->where('is_cancelled', false);
+    }
+    public function whereNotSentToAccounting() {
+        return $this->whereRaw('(invoices.flags & ?) = 0', [Invoice::FLAG_SENT_TO_ACCOUNTING]);
     }
     public function whereOverdue() {
         return $this->whereOpen()->where('due_at', '<', now());

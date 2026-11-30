@@ -2,6 +2,9 @@
 
 namespace App\Console\Commands\Cronjobs;
 
+use App\Console\Attributes\AdminCommand;
+use App\Enums\CommandGroup;
+use App\Enums\CommandRun;
 use App\ML\CustomerChurnModel;
 use App\ML\CustomerIntervalModel;
 use App\ML\CustomerRevenueModel;
@@ -27,6 +30,7 @@ use Illuminate\Console\Command;
  * Modeled on cron:check-project-overrun-predictions (CheckProjectOverrunPredictions) —
  * same "guard when the .rbx model is missing, refresh a value per entity" shape.
  */
+#[AdminCommand(CommandGroup::Recompute, CommandRun::Direct)]
 class RefreshCustomerPredictions extends Command {
     protected $signature   = 'cron:refresh-customer-predictions';
     protected $description = 'Refresh Model A (12m revenue), B (re-purchase interval) and C (churn probability) predictions for eligible customers, stored as per-company FloatParams';
