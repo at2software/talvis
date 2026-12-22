@@ -11,6 +11,7 @@ use App\Enums\Recurrence;
 use App\Helpers\NLog;
 use App\Queries\FociTimelineQuery;
 use App\Support\Iban;
+use App\Support\PhoneNumber;
 use App\Traits\CanMakeInvoiceTrait;
 use App\Traits\HasAssignmentsTrait;
 use App\Traits\HasAvatarProjection;
@@ -53,7 +54,11 @@ class Company extends BaseModel {
         'ME_TAX_ID'         => 'tax_id',
         'ME_VAT_ID'         => 'vat_id',
         'ME_COMPANY_OWNERS' => 'owners',
+        'ME_LEGAL_FORM'     => 'legal_form',
+        'ME_TRADE_NAME'     => 'trade_name',
     ];
+    public const SOLE_PROPRIETORSHIPS     = ['Einzelunternehmen', 'Freiberufler', 'e.K.', 'e.Kfr.', 'e.Kfm.'];
+    private const LEGAL_FORMS_NOT_IN_NAME = ['Einzelunternehmen', 'Freiberufler'];
 
     protected $fillable = ['vcard', 'created_at', 'updated_at', 'customer_number', 'company_id', 'contact_id', 'net', 'flags', 'vat_id', 'commercial_register', 'managing_director', 'invoice_email', 'is_deprecated', 'is_key_account', 'requires_po', 'has_nda', 'accepts_support', 'remarketing_interval', 'default_product_id', 'source_id', 'source_type'];
     protected $appends  = ['icon', 'class', 'path', 'name', 'needs_vat_handling', 'is_domestic', 'address', 'has_time_budget'];
@@ -82,6 +87,12 @@ class Company extends BaseModel {
     public static function myName(): string {
         return trim((string)(Param::get('ME_NAME')->value ?? '')) ?: trim((string)(self::me()?->name ?? ''));
     }
+    public static function isSmallBusiness(): bool {
+        return (bool)Param::get('INVOICE_SMALL_BUSINESS')->value;
+    }
+    public static function isSoleProprietorship(): bool {
+        return in_array(trim((string)Param::get('ME_LEGAL_FORM')->value), self::SOLE_PROPRIETORSHIPS, true);
+    }
     public static function senderData(): array {
         $vcard = self::me()?->vcard;
         $adr   = $vcard?->getFirstAttr('ADR') ?? [];
@@ -101,7 +112,7 @@ class Company extends BaseModel {
     public static function senderReadiness(): array {
         $data    = self::senderData();
         $missing = self::me() ? [] : ['company'];
-        foreach (['name', 'street', 'zip', 'city', 'country', 'email', 'iban'] as $field) {
+        foreach (['name', 'street', 'zip', 'city', 'country', 'email', 'phone', 'iban'] as $field) {
             if ($data[$field] === '') {
                 $missing[] = $field;
             }
@@ -115,7 +126,11 @@ class Company extends BaseModel {
         $clean   = fn ($_) => str_replace([';', "\r", "\n"], [',', '', ' '], trim((string)$_));
         $name    = $clean($data['name']);
         $suffix  = $clean($data['legal_form'] ?? '');
-        $name    = ($suffix === '' || str_ends_with($name, $suffix)) ? $name : "$name $suffix";
+        $former  = trim((string)Param::get('ME_LEGAL_FORM')->value);
+        if ($former !== '' && $former !== $suffix && str_ends_with($name, " $former")) {
+            $name = trim(substr($name, 0, -strlen($former)));
+        }
+        $name    = ($suffix === '' || in_array($suffix, self::LEGAL_FORMS_NOT_IN_NAME, true) || str_ends_with($name, $suffix)) ? $name : "$name $suffix";
         $company = self::me() ?? new self;
 
         $vcard = $company->vcard->remove(['FN', 'ORG', 'ADR', 'URL', 'EMAIL', 'TEL']);
@@ -243,17 +258,29 @@ class Company extends BaseModel {
             trim((string)($seller ?? self::me())?->vcard?->getCountryCode()),
             trim((string)$this->vcard?->getCountryCode()),
             $this->needs_vat_handling,
-            $this->vat_id
+            $this->vat_id,
+            self::isSmallBusiness()
         );
     }
-    public static function vatCategoryBetween(string $sellerCountry, string $buyerCountry, bool $buyerInVatTerritory, ?string $buyerVatId): string {
+    public function regularVatCategory(): string {
+        $category = $this->vatCategory();
+        return $category === 'E' ? 'S' : $category;
+    }
+    public static function vatCategoryBetween(string $sellerCountry, string $buyerCountry, bool $buyerInVatTerritory, ?string $buyerVatId, bool $sellerIsSmallBusiness = false): string {
         if (! $buyerInVatTerritory) {
             return 'O';
         }
         if (trim((string)$buyerVatId) === '' || $buyerCountry === '' || $buyerCountry === $sellerCountry) {
-            return 'S';
+            return $sellerIsSmallBusiness ? 'E' : 'S';
         }
         return 'AE';
+    }
+    public function vatRate(): float {
+        return $this->vatCategory() === 'S' ? (float)Param::get('INVOICE_DEFAULT_VAT')->value : 0.0;
+    }
+    public function correspondent(?Project $project = null): ?CompanyContact {
+        $addressee = $project?->addressee;
+        return $addressee?->company_id === $this->id ? $addressee : $this->defaultContact;
     }
     public function getIsDomesticAttribute(): bool {
         $countryCode = $this->vcard->getCountryCode();
@@ -361,6 +388,14 @@ class Company extends BaseModel {
             'notes'       => $data['notes'] ?? null,
             'occurred_at' => now(),
         ]);
+    }
+    public function appendMarketingSuppressions(): static {
+        $active = MarketingSuppression::activeEntries();
+        $this->setAttribute('marketing_suppressions', MarketingSuppression::forCompany($this, $active)->load(['company:id,vcard', 'file:id,name,mime'])->values());
+        if ($this->relationLoaded('employees')) {
+            $this->employees->each(fn (CompanyContact $_) => $_->setRelation('company', $this)->appendMarketingSuppressions($active));
+        }
+        return $this;
     }
     public function companyContacts() {
         return $this->hasMany(CompanyContact::class);
@@ -672,7 +707,7 @@ class Company extends BaseModel {
 
             if (preg_match('/^TEL[^:]*:(.+)$/i', $line, $matches)) {
                 $phoneNumber = trim($matches[1]);
-                $normalized  = VcardTrait::normalizePhoneNumber($phoneNumber);
+                $normalized  = PhoneNumber::normalize($phoneNumber);
 
                 $key = preg_replace('/[^\d]/', '', $normalized);
                 if (isset($seen['TEL'][$key])) {

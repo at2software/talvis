@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 
 class InvoiceItem extends BaseModel {
@@ -94,6 +95,7 @@ class InvoiceItem extends BaseModel {
     public function extIssuePluginLink() {
         return $this->belongsTo(PluginLink::class, 'ext_issue_plugin_link_id');
     }
+
     /**
      * Subscription item this item was spawned from by cron:standing-orders.
      * Deliberately not fillable, so copies (applyObject, duplicates) never inherit it.
@@ -101,6 +103,7 @@ class InvoiceItem extends BaseModel {
     public function recurrenceSource() {
         return $this->belongsTo(InvoiceItem::class, 'recurrence_source_id');
     }
+
     public function recurrenceSpawns() {
         return $this->hasMany(InvoiceItem::class, 'recurrence_source_id');
     }
@@ -249,6 +252,7 @@ class InvoiceItem extends BaseModel {
     public function isRepeating(): bool {
         return in_array($this->type, InvoiceItemType::Repeating, true);
     }
+
     /**
      * A subscription added to a project that is already running starts right away,
      * just like the ones activated when the project switches to progress=Running.
@@ -260,6 +264,19 @@ class InvoiceItem extends BaseModel {
         if ($this->project?->state?->progress === ProjectState::Running) {
             $this->next_recurrence_at = now();
         }
+    }
+
+    public static function withoutVat(iterable $items): Collection {
+        return collect($items)->map(function (InvoiceItem $item) {
+            if ((float)$item->vat_rate === 0.0) {
+                return $item;
+            }
+            if ($item->invoice_id) {
+                return $item->forceFill(['vat_rate' => 0, 'vat' => 0, 'gross' => $item->net]);
+            }
+            $item->update(['vat_rate' => 0]);
+            return $item->fresh();
+        });
     }
     public function estimatedDays(): float {
         return $this->assumedWorkload() / Param::get('INVOICE_HPD')->value;
@@ -305,6 +322,11 @@ class InvoiceItem extends BaseModel {
     }
     protected static function booted(): void {
         parent::booted();
+        static::saving(function (InvoiceItem $item) {
+            if (! $item->invoice_id && ! $item->product_id && Company::isSmallBusiness()) {
+                $item->vat_rate = 0;
+            }
+        });
         static::creating(fn (InvoiceItem $item) => $item->activateSubscriptionOfRunningProject());
         static::updating(function (InvoiceItem $item) {
             if ($item->isDirty('type') && ! in_array($item->getOriginal('type'), InvoiceItemType::Repeating, true)) {

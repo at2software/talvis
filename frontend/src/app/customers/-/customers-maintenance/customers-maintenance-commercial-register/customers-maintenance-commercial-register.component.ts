@@ -3,6 +3,7 @@ import { Company } from '@models/company/company.model';
 import { CompanyService } from '@models/company/company.service';
 import { modelListResource } from '@models/http/model-resource';
 import { AMTSGERICHTE } from '../amtsgerichte.data';
+import { CustomersMaintenanceFilterService } from '../customers-maintenance-filter.service';
 import { debounceTime, map, Observable, OperatorFunction } from 'rxjs';
 import { Nx } from '@app/nx/nx.directive';
 import { AvatarComponent } from '@shards/avatar/avatar.component';
@@ -28,7 +29,11 @@ export class CustomersMaintenanceCommercialRegisterComponent {
 
     #companyService = inject(CompanyService);
 
-    #companies = modelListResource(() => this.#companyService.maintenanceCommercialRegister());
+    #filter = inject(CustomersMaintenanceFilterService);
+    #companies = modelListResource(
+        () => this.#filter.revenueMonths(),
+        (months) => this.#companyService.maintenanceCommercialRegister(months),
+    );
     companies = linkedSignal<Company[], Company[]>({
         source: this.#companies.value,
         computation: (rows) => {

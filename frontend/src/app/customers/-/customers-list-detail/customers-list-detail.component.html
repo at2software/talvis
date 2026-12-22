@@ -1,0 +1,258 @@
+@let _list = list();
+@if (!_list) {
+    <spinner class="py-5"></spinner>
+} @else {
+    <div class="row g-3">
+        <div class="col-xl-4 col-lg-5">
+            <div class="card mb-3">
+                <div class="card-header">
+                    <span i18n="@@i18n.contactLists.list">list</span>
+                    <div class="card-header-actions">
+                        <button class="card-header-action btn text-danger" type="button" (click)="deleteList(_list)" i18n-ngbTooltip="@@i18n.common.delete" ngbTooltip="delete"><i>delete</i></button>
+                    </div>
+                </div>
+                <div class="card-body vstack gap-2">
+                    <input class="form-control" [ngModel]="name()" (ngModelChange)="name.set($event)" (blur)="saveMeta()" (keydown.enter)="saveMeta()" i18n-placeholder="@@i18n.common.name" placeholder="name" />
+                    <textarea class="form-control" rows="2" [ngModel]="description()" (ngModelChange)="description.set($event)" (blur)="saveMeta()" i18n-placeholder="@@i18n.common.description" placeholder="description"></textarea>
+                    <div class="form-check form-switch">
+                        <input id="perCompany" type="checkbox" class="form-check-input" [ngModel]="perCompany()" (ngModelChange)="perCompany.set($event); saveMeta()" />
+                        <label for="perCompany" class="form-check-label" i18n="@@i18n.contactLists.perCompany">only one address per company</label>
+                    </div>
+                    <div class="small text-muted" i18n="@@i18n.contactLists.perCompanyHelp">Picks the manually added contact, otherwise the default contact, the invoicing contact or a favorite.</div>
+                </div>
+            </div>
+
+            <div class="card mb-3">
+                <div class="card-header">
+                    <span i18n="@@i18n.contactLists.rules">rules</span>
+                    @if (!rulesLocked()) {
+                        <div class="card-header-actions" ngbDropdown placement="bottom-end">
+                            <button class="card-header-action btn text-primary dropdown-toggle-simple" type="button" ngbDropdownToggle i18n-ngbTooltip="@@i18n.contactLists.addRule" ngbTooltip="add rule"><i>add</i></button>
+                            <div ngbDropdownMenu>
+                                @for (ruleType of ruleTypes; track ruleType.type) {
+                                    @if (!ruleType.financial || isFinancial) {
+                                        <button ngbDropdownItem type="button" (click)="addRule(ruleType.type)">{{ ruleType.title }}</button>
+                                    }
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+                @if (rulesLocked()) {
+                    <div class="card-body small text-muted" i18n="@@i18n.contactLists.rulesLocked">This list filters by revenue. Only users with the financial role can change its rules.</div>
+                }
+                @let _rules = rules();
+                @if (!_rules.length) {
+                    <div class="card-body small text-muted" i18n="@@i18n.contactLists.noRules">No rules: the list only contains contacts you add manually. With rules, all contacts of matching active companies are included automatically and re-evaluated on every opening.</div>
+                }
+                <ul class="list-group list-group-flush">
+                    @for (rule of _rules; track $index; let i = $index) {
+                        <li class="list-group-item vstack gap-2 py-2">
+                            <div class="hstack gap-2">
+                                <span class="fw-semibold flex-fill">
+                                    @switch (rule.type) {
+                                        @case ('purchased') { <ng-container i18n="@@i18n.contactLists.rulePurchased">purchased products / product groups</ng-container> }
+                                        @case ('revenue') { <ng-container i18n="@@i18n.contactLists.ruleRevenue">revenue in period</ng-container> }
+                                        @case ('region') { <ng-container i18n="@@i18n.contactLists.ruleRegion">region (postal code / country)</ng-container> }
+                                        @case ('status') { <ng-container i18n="@@i18n.contactLists.ruleStatus">customer status</ng-container> }
+                                    }
+                                </span>
+                                @if (!rulesLocked()) {
+                                    <button type="button" class="btn btn-sm btn-plain text-danger" (click)="removeRule(i)" i18n-ngbTooltip="@@i18n.common.remove" ngbTooltip="remove"><i>close</i></button>
+                                }
+                            </div>
+                            <fieldset class="vstack gap-2" [disabled]="rulesLocked()">
+                                @switch (rule.type) {
+                                    @case ('purchased') {
+                                        <select class="form-select form-select-sm" [(ngModel)]="rule.negate" (ngModelChange)="saveRules()">
+                                            <option [ngValue]="false" i18n="@@i18n.contactLists.hasPurchased">has purchased</option>
+                                            <option [ngValue]="true" i18n="@@i18n.contactLists.hasNotPurchased">has not purchased</option>
+                                        </select>
+                                        @for (item of rule.items ?? []; track item.kind + item.id; let j = $index) {
+                                            <div class="hstack gap-2 small">
+                                                <i class="text-muted">{{ item.kind === 'group' ? 'folder' : 'inventory_2' }}</i>
+                                                <span class="flex-fill text-truncate">{{ item.name }}</span>
+                                                @if (!rulesLocked()) {
+                                                    <button type="button" class="btn btn-sm btn-plain text-danger p-0" (click)="removeRuleItem(rule, j)" i18n-ngbTooltip="@@i18n.common.remove" ngbTooltip="remove"><i>close</i></button>
+                                                }
+                                            </div>
+                                        }
+                                        @if (!rulesLocked()) {
+                                            <search-input class="p-0" only="Product,ProductGroup" [minSearch]="2" (itemSelected)="onRuleItemSelected(rule, $event)"></search-input>
+                                        }
+                                        <div class="input-group input-group-sm">
+                                            <span class="input-group-text" i18n="@@i18n.contactLists.inLast">in the last</span>
+                                            <input type="number" min="1" max="240" class="form-control" [(ngModel)]="rule.months" (change)="saveRules()" />
+                                            <span class="input-group-text" i18n="@@i18n.common.months">months</span>
+                                        </div>
+                                    }
+                                    @case ('revenue') {
+                                        <div class="input-group input-group-sm">
+                                            <span class="input-group-text" i18n="@@i18n.contactLists.atLeast">at least</span>
+                                            <input type="number" min="0" class="form-control" [(ngModel)]="rule.min" (change)="saveRules()" />
+                                            <span class="input-group-text">€</span>
+                                        </div>
+                                        <div class="input-group input-group-sm">
+                                            <span class="input-group-text" i18n="@@i18n.contactLists.atMost">at most</span>
+                                            <input type="number" min="0" class="form-control" [(ngModel)]="rule.max" (change)="saveRules()" />
+                                            <span class="input-group-text">€</span>
+                                        </div>
+                                        <div class="input-group input-group-sm">
+                                            <span class="input-group-text" i18n="@@i18n.contactLists.inLast">in the last</span>
+                                            <input type="number" min="1" max="240" class="form-control" [(ngModel)]="rule.months" (change)="saveRules()" />
+                                            <span class="input-group-text" i18n="@@i18n.common.months">months</span>
+                                        </div>
+                                        <div class="small text-muted" i18n="@@i18n.contactLists.revenueHelp">Net revenue of non-cancelled invoices.</div>
+                                    }
+                                    @case ('region') {
+                                        <input class="form-control form-control-sm" [(ngModel)]="rule.zip" (change)="saveRules()" i18n-placeholder="@@i18n.contactLists.zipPlaceholder" placeholder="postal codes, e.g. 3*, 80000-81999, 90471" />
+                                        <input class="form-control form-control-sm" [ngModel]="countriesOf(rule)" (change)="setCountries(rule, $any($event.target).value)" i18n-placeholder="@@i18n.contactLists.countriesPlaceholder" placeholder="countries, e.g. DE, AT, CH" />
+                                        <div class="small text-muted" i18n="@@i18n.contactLists.regionHelp">Uses the company address. Companies without country count as domestic.</div>
+                                    }
+                                    @case ('status') {
+                                        <div class="input-group input-group-sm">
+                                            <select class="form-select" [(ngModel)]="rule.negate" (ngModelChange)="saveRules()">
+                                                <option [ngValue]="false" i18n="@@i18n.contactLists.is">is / has</option>
+                                                <option [ngValue]="true" i18n="@@i18n.contactLists.isNot">is not / has no</option>
+                                            </select>
+                                            <select class="form-select" [(ngModel)]="rule.status" (ngModelChange)="saveRules()">
+                                                @for (status of statuses; track status.key) {
+                                                    <option [ngValue]="status.key">{{ status.title }}</option>
+                                                }
+                                            </select>
+                                        </div>
+                                    }
+                                }
+                            </fieldset>
+                        </li>
+                    }
+                </ul>
+                @if (_rules.length > 1) {
+                    <div class="card-body small text-muted py-2" i18n="@@i18n.contactLists.rulesAnd">A company must match all rules.</div>
+                }
+            </div>
+
+            <div class="card mb-3">
+                <div class="card-header" i18n="@@i18n.common.export">export</div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item list-group-item-action cursor-pointer hstack gap-2" [class.disabled]="exporting()" role="button" tabindex="0" (click)="exportCsv(true)" (keydown.enter)="exportCsv(true)">
+                        <i class="text-primary">mail</i>
+                        <span class="flex-fill" i18n="@@i18n.contactLists.exportEmails">CSV with email addresses (newsletter)</span>
+                        <span class="text-muted small">{{ withEmail() }}</span>
+                    </li>
+                    <li class="list-group-item list-group-item-action cursor-pointer hstack gap-2" [class.disabled]="exporting()" role="button" tabindex="0" (click)="exportCsv(false)" (keydown.enter)="exportCsv(false)">
+                        <i class="text-primary">table_view</i>
+                        <span class="flex-fill" i18n="@@i18n.contactLists.exportAll">CSV with all addresses</span>
+                        <span class="text-muted small">{{ activeRecipients().length }}</span>
+                    </li>
+                    <li class="list-group-item list-group-item-action cursor-pointer hstack gap-2" [class.disabled]="!activeRecipients().length" role="button" tabindex="0" (click)="openLabels(_list)" (keydown.enter)="openLabels(_list)">
+                        <i class="text-primary">print</i>
+                        <span class="flex-fill" i18n="@@i18n.contactLists.labels">address labels</span>
+                        <span class="text-muted small">{{ activeRecipients().length }}</span>
+                    </li>
+                    <li class="list-group-item list-group-item-action cursor-pointer hstack gap-2" [class.disabled]="!activeRecipients().length" role="button" tabindex="0" (click)="openDhl(_list)" (keydown.enter)="openDhl(_list)">
+                        <i class="text-primary">local_shipping</i>
+                        <span class="flex-fill" i18n="@@i18n.contactLists.dhlExport">DHL Online-Frankierung (CSV)</span>
+                        <span class="text-muted small">{{ activeRecipients().length }}</span>
+                    </li>
+                </ul>
+                <div class="card-body small text-muted py-2" i18n="@@i18n.contactLists.exportHelp">Semicolon separated, UTF-8 – opens directly in Excel and imports into common newsletter tools.</div>
+            </div>
+        </div>
+
+        <div class="col-xl-8 col-lg-7">
+            <div class="card">
+                <div class="card-header">
+                    <span><ng-container i18n="@@i18n.contactLists.recipients">recipients</ng-container> <span class="text-muted">({{ activeRecipients().length }})</span></span>
+                    @if (excludedRecipients().length) {
+                        <div class="card-header-actions">
+                            <button type="button" class="card-header-action btn text-primary small" (click)="showExcluded.set(!showExcluded())">
+                                {{ excludedRecipients().length }} <ng-container i18n="@@i18n.contactLists.excluded">excluded</ng-container>
+                                <i>{{ showExcluded() ? 'expand_less' : 'expand_more' }}</i>
+                            </button>
+                        </div>
+                    }
+                </div>
+                <div class="card-body py-2">
+                    <div class="small text-muted mb-1" i18n="@@i18n.contactLists.addContact">add contact or company manually</div>
+                    <search-input class="p-0" only="Contact,CompanyContact,Company" (itemSelected)="onRecipientSelected($event)"></search-input>
+                </div>
+                @if (recipientsLoading() && !recipients().length) {
+                    <spinner class="py-4"></spinner>
+                } @else if (!activeRecipients().length && !excludedRecipients().length) {
+                    <empty-state [card]="false" class="filter" i18n-title="@@i18n.contactLists.noRecipients" title="no recipients yet – add rules or contacts"></empty-state>
+                } @else {
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th i18n="@@i18n.common.company">company</th>
+                                    <th i18n="@@i18n.common.contact">contact</th>
+                                    <th i18n="@@i18n.common.email">email</th>
+                                    <th i18n="@@i18n.common.city">city</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (row of activeRecipients(); track row.key) {
+                                    <ng-container *ngTemplateOutlet="recipientRow; context: { $implicit: row }"></ng-container>
+                                }
+                                @if (showExcluded()) {
+                                    @for (row of excludedRecipients(); track row.key) {
+                                        <ng-container *ngTemplateOutlet="recipientRow; context: { $implicit: row }"></ng-container>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}
+
+<ng-template #recipientRow let-row>
+    <tr [class.opacity-50]="row.is_excluded || row.is_suppressed">
+        <td class="text-truncate" style="max-width: 16rem">
+            <a [routerLink]="companyUrl(row)">{{ row.company_name }}</a>
+            @if (row.suppression) {
+                <i class="text-danger small align-middle ms-1" i18n-ngbTooltip="@@i18n.suppression.listRowSuppressed" ngbTooltip="marketing suppression – left out of exports and labels">block</i>
+            }
+        </td>
+        <td class="text-truncate" style="max-width: 12rem">
+            @if (row.company_contact_id) {
+                <a [routerLink]="contactUrl(row)">{{ row.contact_name }}</a>
+            } @else {
+                <span class="text-muted" i18n="@@i18n.contactLists.companyOnly">company address</span>
+            }
+        </td>
+        <td class="text-truncate small" style="max-width: 14rem">
+            @if (row.email) {
+                {{ row.email }}
+            } @else {
+                <span class="text-muted">–</span>
+            }
+        </td>
+        <td class="text-truncate small" style="max-width: 10rem">
+            @if (!row.address.length) {
+                <span class="text-warning" i18n="@@i18n.contactLists.noAddress">no address</span>
+            } @else {
+                {{ row.zip }} {{ row.city }}
+            }
+        </td>
+        <td class="text-end">
+            <div class="hstack gap-1 justify-content-end flex-nowrap">
+                @if (row.source === 'manual' && !row.is_excluded) {
+                    <span class="badge text-bg-dark" i18n="@@i18n.contactLists.manual">manual</span>
+                }
+                @if (row.is_excluded) {
+                    <button type="button" class="btn btn-sm btn-plain text-primary" (click)="include(row)" i18n-ngbTooltip="@@i18n.contactLists.includeAgain" ngbTooltip="include again"><i>undo</i></button>
+                } @else if (row.source === 'manual') {
+                    <button type="button" class="btn btn-sm btn-plain text-danger" (click)="removeManual(row)" i18n-ngbTooltip="@@i18n.common.remove" ngbTooltip="remove"><i>close</i></button>
+                } @else {
+                    <button type="button" class="btn btn-sm btn-plain text-danger" (click)="exclude(row)" i18n-ngbTooltip="@@i18n.contactLists.exclude" ngbTooltip="exclude from this list"><i>remove_circle_outline</i></button>
+                }
+            </div>
+        </td>
+    </tr>
+</ng-template>

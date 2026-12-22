@@ -1,6 +1,6 @@
 import { Dictionary } from '@constants/constants';
 import { HttpErrorResponse } from '@angular/common/http';
-import { catchError, forkJoin, map, Observable, of, switchMap, throwError } from 'rxjs';
+import { catchError, forkJoin, map, Observable, of, throwError } from 'rxjs';
 import { PluginInstance } from './plugin.instance';
 import { ITaskPlugin } from '@models/task/task.plugin.interface';
 import { Task } from '@models/task/task.model';
@@ -10,7 +10,7 @@ import { PluginLink } from '@models/plugin-link/plugin-link.model';
 
 interface GitLabUser { id: number; name: string; username?: string; avatar_url?: string; email?: string; is_admin?: boolean; }
 interface GitLabIssue { iid: number; project_id: number; title: string; description?: string; assignee?: { id: number; name: string }; author?: { name?: string; email?: string; username?: string }; state: string; web_url: string; labels: string[]; references: { full: string }; _links: { project: string }; created_at?: string; }
-export interface GitLabBranch { name: string; default: boolean; protected: boolean; }
+interface GitLabBranch { name: string; }
 export interface GitLabMergeRequest { iid: number; state: string; sha?: string; detailed_merge_status?: string; has_conflicts?: boolean; diff_refs?: { base_sha: string; start_sha: string; head_sha: string } | null; web_url: string; source_branch: string; target_branch: string; }
 export interface GitLabCompare { diffs: GitLabDiffFile[]; }
 export interface GitLabDiffFile { old_path: string; new_path: string; new_file: boolean; deleted_file: boolean; renamed_file: boolean; diff: string; too_large?: boolean; collapsed?: boolean; }
@@ -86,13 +86,6 @@ export class GitLabPlugin extends PluginInstance implements ITaskPlugin, IReposi
     showProject = () => this.get('');
     hasToken = (): boolean => !!this.enc?.value?.token && this.state !== 'no token';
     branches = (): Observable<GitLabBranch[]> => this.aget<GitLabBranch>('repository/branches', { per_page: 100 });
-    fileExists = (filePath: string, ref: string): Observable<boolean> =>
-        this.http().get(`${this.baseUrl()}repository/files/${encodeURIComponent(filePath)}`, { params: { ref } }).pipe(map(() => true), catchError(() => of(false)));
-    commitFile = (filePath: string, content: string, branch: string, message: string): Observable<string> =>
-        this.fileExists(filePath, branch).pipe(
-            switchMap((exists) => this.post('repository/commits', { branch, commit_message: message, actions: [{ action: exists ? 'update' : 'create', file_path: filePath, content }] })),
-            map(() => branch),
-        );
     override newPluginText: string = 'ID or URL (project/group):';
 
     /**

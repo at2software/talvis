@@ -1,0 +1,48 @@
+@if (lessons(); as _l) {
+    <div class="card mb-3">
+        <div class="card-header hstack gap-2">
+            <i class="text-yellow">lightbulb</i>
+            <span i18n="@@i18n.debrief.lessonsCard">lessons from earlier projects</span>
+        </div>
+        @if (_l.customer; as _c) {
+            <ul class="list-group list-group-flush">
+                @if (_c.median_overrun_ratio !== null) {
+                    <li class="list-group-item hstack gap-2">
+                        <span class="flex-fill" i18n="@@i18n.debrief.customerDeviation">typical deviation with this customer</span>
+                        <debrief-deviation [ratio]="_c.median_overrun_ratio" [ngbTooltip]="customerBasis(_c.budget_projects)"></debrief-deviation>
+                    </li>
+                }
+                @if (_c.support_hours) {
+                    <li class="list-group-item hstack gap-2">
+                        <span class="flex-fill" i18n="@@i18n.debrief.customerAftercare">aftercare after delivery</span>
+                        <span class="small text-nowrap">{{ _c.support_hours }} h</span>
+                    </li>
+                }
+            </ul>
+        }
+        @if (_l.problems.length || _l.actions.length) {
+            <div class="px-3 pt-2 small text-muted" i18n="@@i18n.debrief.lessonsHint">From {{ _l.related_projects }} debriefed projects of the same customer or product.</div>
+            <ul class="list-group list-group-flush">
+                @for (problem of _l.problems; track problem.id) {
+                    <li class="list-group-item hstack gap-2">
+                        <i class="small text-red">report</i>
+                        <span class="flex-fill text-truncate" [ngbTooltip]="problem.topic">{{ problem.title }}</span>
+                        @if (sideOf(problem.side); as _side) {
+                            <i class="small text-muted" [ngbTooltip]="_side.name">{{ _side.icon }}</i>
+                        }
+                        <span class="small text-muted text-nowrap">{{ problem.projects_count }}×@if (+problem.impact_hours) { · {{ +problem.impact_hours }} h}</span>
+                    </li>
+                }
+                @for (action of _l.actions; track action.id) {
+                    <li class="list-group-item hstack gap-2" [nx]="action">
+                        <i class="small" [class.text-green]="action.effect === 'helped'" [class.text-purple]="action.effect !== 'helped'">{{ action.effect === 'helped' ? 'verified' : 'task_alt' }}</i>
+                        <span class="flex-fill text-truncate" [ngbTooltip]="action.debrief?.project?.name">{{ action.title }}</span>
+                        @if (action.assigned_user) {
+                            <avatar [object]="action.assigned_user" size="xs"></avatar>
+                        }
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+}

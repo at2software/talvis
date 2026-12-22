@@ -38,51 +38,65 @@ export class WidgetRevenueCurrentYearComponent extends BaseWidgetComponent {
 
     readonly #revenue = this.optionsResource(() => this.#stats.showRevenueCurrentYear());
     readonly data = computed<RevenueCurrentYearDto | null>(() => this.#revenue.value() ?? null);
-    readonly avgCost = computed(() => (this.data()?.expenses ?? 0) / 12);
-    readonly avgCostYtd = computed(() => {
-        const history = this.data()?.expensesByMonth ?? [];
-        return history.length ? history.reduce((a, _) => a + _.sum, 0) / history.length / 12 : this.avgCost();
+
+    readonly months = computed(() => {
+        const year = new Date().getFullYear();
+        return Array.from({ length: 12 }, (_, i) => `${year}-${String(i + 1).padStart(2, '0')}`);
+    });
+
+    readonly monthlyCost = computed(() => {
+        const data = this.data();
+        if (!data) return [];
+        const thisMonth = this.months()[new Date().getMonth()];
+        const annualByMonth = new Map((data.expensesByMonth ?? []).map((_) => [_.month, _.sum]));
+        let annual = data.expensesAtYearStart ?? data.expensesByMonth?.[0]?.sum ?? data.expenses;
+        return this.months().map((m) => {
+            annual = m > thisMonth ? data.expenses : (annualByMonth.get(m) ?? annual);
+            return annual / 12;
+        });
+    });
+
+    readonly annualCost = computed(() => this.monthlyCost().reduce((a, _) => a + _, 0));
+    readonly avgMonthlyCostYtd = computed(() => {
+        const elapsed = this.monthsElapsed();
+        return this.monthlyCost().reduce((a, cost, i) => a + cost * Math.min(Math.max(elapsed - i, 0), 1), 0) / elapsed;
     });
 
     avgMonthlyRevenue = () => (this.data()?.revenue ?? 0) / this.monthsElapsed();
+    avgMonthlyEarnings = () => this.avgMonthlyRevenue() - this.avgMonthlyCostYtd();
+    estimatedEarnings = () => this.avgMonthlyRevenue() * 12 - this.annualCost();
 
     readonly chartOptions = computed<EChartsOption>(() => {
         const data = this.data();
         const palette = this.#palette();
         if (!data) return { ...EChartsStackedBarOptions, series: [] };
 
-        while (data.current.length < 12) data.current.push({ sum: 0 });
-        while (data.last.length < 12) data.last.push({ sum: 0, month: '' });
+        const categories = this.months();
+        const sumByMonth = (rows: { month?: string; sum: number }[]) => new Map(rows.filter((_) => _.month).map((_) => [_.month!, _.sum]));
+        const currentByMonth = sumByMonth(data.current);
+        const lastByMonth = sumByMonth(data.last);
+        const current = categories.map((m) => currentByMonth.get(m) ?? 0);
+        const last = categories.map((m) => lastByMonth.get(m) ?? 0);
+        const monthlyCost = this.monthlyCost();
 
-        const categories = data.last.map((_) => _.month);
+        const capped = (y: number, i: number) => (y > last[i] ? last[i] : y);
+        const mcmax = current.map((_, i) => (_ >= monthlyCost[i] ? capped(_, i) : 0));
+        const mcmin = current.map((_, i) => (_ < monthlyCost[i] ? capped(_, i) : 0));
+        const mlcappedmax = current.map((_, i) => (_ >= monthlyCost[i] && _ > last[i] ? _ - last[i] : 0));
+        const mlcappedmin = current.map((_, i) => (_ < monthlyCost[i] && _ > last[i] ? _ - last[i] : 0));
+        const mlmissing = last.map((_, i) => (_ > current[i] ? _ - current[i] : 0));
 
-        const annualByMonth = new Map((data.expensesByMonth ?? []).map((_) => [_.month, _.sum]));
-        let annual = data.expensesByMonth?.[0]?.sum ?? data.expenses;
-        const monthlyCost = categories.map((m) => {
-            annual = annualByMonth.get(m) ?? annual;
-            return annual / 12;
-        });
+        const maxY = Math.max(...monthlyCost.map((_) => _ * 1.1), ...current, ...last);
 
-        const capped = (y: number, i: number) => (y > data.last[i].sum ? data.last[i].sum : y);
-        const mcmax = data.current.map((_, i) => (_.sum >= monthlyCost[i] ? capped(_.sum, i) : 0));
-        const mcmin = data.current.map((_, i) => (_.sum < monthlyCost[i] ? capped(_.sum, i) : 0));
-        const mlcappedmax = data.current.map((_, i) => (_.sum >= monthlyCost[i] && _.sum > data.last[i].sum ? _.sum - data.last[i].sum : 0));
-        const mlcappedmin = data.current.map((_, i) => (_.sum < monthlyCost[i] && _.sum > data.last[i].sum ? _.sum - data.last[i].sum : 0));
-        const mlmissing = data.last.map((_, i) => (_.sum > data.current[i].sum ? _.sum - data.current[i].sum : 0));
-
-        const maxY = Math.max(...monthlyCost.map((_) => _ * 1.1), ...data.current.map((_) => _.sum), ...data.last.map((_) => _.sum));
-
-        const r12byMonth = new Map((data.revenue12 ?? []).map((_) => [_.month, _.sum]));
+        const r12byMonth = sumByMonth(data.revenue12 ?? []);
         const revenue12 = categories.map((m) => (r12byMonth.has(m) ? r12byMonth.get(m)! / 12 : null));
 
         const elapsed = this.monthsElapsed();
-        const now = new Date();
-        const thisMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-        const currentByMonth = new Map(data.current.filter((_) => _.month).map((_) => [_.month!, _.sum]));
+        const thisMonth = categories[new Date().getMonth()];
         let accrued = 0;
         const ytdAverage = categories.map((m, i) => {
-            if (!m || m > thisMonth) return null;
-            accrued += currentByMonth.get(m) ?? 0;
+            if (m > thisMonth) return null;
+            accrued += current[i];
             return accrued / Math.min(i + 1, elapsed);
         });
         const hex = (_: string) => Color.fromVar('', _).toHexString();
@@ -112,9 +126,7 @@ export class WidgetRevenueCurrentYearComponent extends BaseWidgetComponent {
                 formatter: (params: TopLevelFormatterParams) => {
                     const arr = [params].flat();
                     const i = arr[0].dataIndex!;
-                    const revenueCurrentYear = mcmax[i] + mcmin[i] + mlcappedmax[i] + mlcappedmin[i];
-                    const revenueLastYear = mcmax[i] + mcmin[i] + mlmissing[i];
-                    const above = data.current[i].sum >= monthlyCost[i];
+                    const above = current[i] >= monthlyCost[i];
                     const currentColor = above ? colorHigh : colorLowText;
                     const lastColor = above ? colorGrowthHigh : colorGrowthLow;
                     const f = { minimumFractionDigits: 2, maximumFractionDigits: 2 };
@@ -131,10 +143,10 @@ export class WidgetRevenueCurrentYearComponent extends BaseWidgetComponent {
                             ? ''
                             : `<div class="hstack gap-2 w-100" style="color:${ytdColor}"><div class="flex-fill"><strong>Ø ${$localize`:@@i18n.dashboard.avgRevenueYtd:Revenue (YTD)`}:</strong></div><div class="text-end"> ${ytd.toLocaleString(undefined, f)} ${sym}</div></div>`;
                     return `<div class="p-2 w-100">
-                        ${month ? `<div class="text-muted mb-1 notranslate">${month}</div>` : ''}
-                        <div class="hstack gap-2 w-100" style="color:${currentColor}"><div class="flex-fill"><strong>Current Year:</strong></div><div class="text-end"> ${revenueCurrentYear.toLocaleString(undefined, f)} ${sym}</div></div>
-                        <div class="hstack gap-2 w-100" style="color:${lastColor}"><div class="flex-fill"><strong>Last Year:</strong></div><div class="text-end"> ${revenueLastYear.toLocaleString(undefined, f)} ${sym}</div></div>
-                        <div class="hstack gap-2 w-100" style="color:${costColor}"><div class="flex-fill"><strong>Monthly Cost:</strong></div><div class="text-end"> ${monthlyCost[i].toLocaleString(undefined, f)} ${sym}</div></div>
+                        <div class="text-muted mb-1 notranslate">${month}</div>
+                        <div class="hstack gap-2 w-100" style="color:${currentColor}"><div class="flex-fill"><strong>${$localize`:@@i18n.dashboard.currentYear:Current Year`}:</strong></div><div class="text-end"> ${current[i].toLocaleString(undefined, f)} ${sym}</div></div>
+                        <div class="hstack gap-2 w-100" style="color:${lastColor}"><div class="flex-fill"><strong>${$localize`:@@i18n.dashboard.lastYear:Last Year`}:</strong></div><div class="text-end"> ${last[i].toLocaleString(undefined, f)} ${sym}</div></div>
+                        <div class="hstack gap-2 w-100" style="color:${costColor}"><div class="flex-fill"><strong>${$localize`:@@i18n.dashboard.monthlyCost:Monthly Cost`}:</strong></div><div class="text-end"> ${monthlyCost[i].toLocaleString(undefined, f)} ${sym}</div></div>
                         ${ytdRow}
                         ${r12Row}
                     </div>`;

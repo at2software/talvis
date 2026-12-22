@@ -35,7 +35,8 @@ class MarketingProspectController extends Controller {
             'companyContact.contact',
             'companyContact.company',
             'touchpoints' => fn ($q) => $q->with('user')->latest('occurred_at'),
-        ]);
+            'files',
+        ])->appendOutreachStatus();
     }
     public function showProspectDuplicates(MarketingProspect $marketingProspect) {
         return $marketingProspect->findDuplicates();
@@ -84,10 +85,11 @@ class MarketingProspectController extends Controller {
         if ($existing) {
             return response()->json(['error' => 'Prospect already exists', 'prospect' => $existing], 409);
         }
+        MarketingProspect::assertAdmissible($validated);
 
         $prospect = MarketingProspect::create($validated);
 
-        return $prospect->load(['marketingInitiative', 'leadSource', 'user', 'activities']);
+        return $prospect->load(['marketingInitiative', 'leadSource', 'user', 'activities'])->appendOutreachStatus();
     }
     public function storeProspectFromAddon(StoreProspectFromAddonRequest $request) {
         $result = MarketingProspect::createFromAddon($request->validated(), $request->user());
@@ -99,7 +101,11 @@ class MarketingProspectController extends Controller {
         return $result['prospect'];
     }
     public function updateProspect(ProspectRequest $request, MarketingProspect $marketingProspect) {
-        $marketingProspect->update($request->validated());
+        $validated = $request->validated();
+        if (isset($validated['marketing_initiative_id']) && (int)$validated['marketing_initiative_id'] !== $marketingProspect->marketing_initiative_id) {
+            MarketingProspect::assertAdmissible([...$marketingProspect->getAttributes(), ...$validated]);
+        }
+        $marketingProspect->update($validated);
 
         return $marketingProspect->load([
             'marketingInitiative',

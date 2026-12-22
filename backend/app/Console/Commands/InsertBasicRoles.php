@@ -24,6 +24,7 @@ class InsertBasicRoles extends Command {
             ['name' => 'marketing',       'description' => 'Access to marketing initiatives, prospects, and workflow management.'],
             ['name' => 'hr',              'description' => 'Access to HR employment records, vacation management, and team data.'],
             ['name' => 'product_manager', 'description' => 'Can manage products and product groups.'],
+            ['name' => 'management',      'description' => 'Managing directors. Can lift marketing suppressions based on cease-and-desist declarations.'],
         ];
 
         foreach ($roleDefinitions as $roleData) {

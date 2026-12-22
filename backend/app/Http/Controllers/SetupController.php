@@ -17,13 +17,14 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 class SetupController extends Controller {
-    private const INVOICING_PARAMS          = ['INVOICE_DEFAULT_VAT', 'INVOICE_PAYMENT_DURATION', 'INVOICE_HOURLY_WAGE', 'INVOICE_NO_PREFIX', 'INVOICE_NO_DIGITS', 'INVOICE_NO_CURRENT', 'QUOTE_NO_PREFIX', 'QUOTE_NO_DIGITS', 'QUOTE_NO_CURRENT'];
+    private const INVOICING_PARAMS          = ['INVOICE_SMALL_BUSINESS', 'INVOICE_DEFAULT_VAT', 'INVOICE_PAYMENT_DURATION', 'INVOICE_HOURLY_WAGE', 'INVOICE_NO_PREFIX', 'INVOICE_NO_DIGITS', 'INVOICE_NO_CURRENT', 'QUOTE_NO_PREFIX', 'QUOTE_NO_DIGITS', 'QUOTE_NO_CURRENT'];
     private const INVOICING_REQUIRED_PARAMS = ['INVOICE_DEFAULT_VAT', 'INVOICE_PAYMENT_DURATION', 'INVOICE_NO_PREFIX', 'INVOICE_NO_DIGITS', 'INVOICE_NO_CURRENT'];
     private const DEFAULT_VACATION_DAYS     = 30;
     private const OWNER_EMPLOYMENT          = ['type' => 'Inhaber', 'hpw' => 40];
 
     public function showStatus() {
-        $user = Auth::user();
+        $user      = Auth::user();
+        $worksSolo = Company::isSoleProprietorship() && User::whereEmployed()->whereKeyNot($user->id)->where('email', '!=', config('services.admin.email'))->doesntExist();
 
         return [
             $this->item('owner', true, [
@@ -32,11 +33,11 @@ class SetupController extends Controller {
             ]),
             $this->item('company', true, array_fill_keys(Company::senderReadiness(), false)),
             $this->item('invoicing', true, array_combine(self::INVOICING_REQUIRED_PARAMS, array_map(fn ($_) => Param::isStored($_), self::INVOICING_REQUIRED_PARAMS))),
-            $this->item('working_time', true, [
+            $this->item('working_time', ! $worksSolo, [
                 'employment' => (bool)$user->activeEmployment,
                 'work_zip'   => trim((string)$user->work_zip) !== '',
             ]),
-            $this->item('vacation', true, ['vacation_grant' => $user->hasValidVacationGrant()]),
+            $this->item('vacation', ! $worksSolo, ['vacation_grant' => $user->hasValidVacationGrant()]),
             $this->item('products', false, ['product' => Product::exists()]),
             $this->item('first_customer', false, ['customer' => Company::whereNotMe()->exists()]),
             $this->item('first_project', false, ['project' => Project::exists()]),
@@ -58,7 +59,7 @@ class SetupController extends Controller {
         return [...$owner->jsonSerialize(), 'api_token' => $owner->issueSessionToken()];
     }
     public function showCompany() {
-        return [...Company::senderData(), 'legal_form' => ''];
+        return Company::senderData();
     }
     public function updateCompany(UpdateCompanyRequest $request) {
         DB::transaction(fn () => Company::updateMe($request->validated()));

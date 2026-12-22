@@ -2,18 +2,17 @@
 
 namespace App\Traits;
 
+use App\Http\Requests\Focus\CreateInvoiceItemFromFociRequest;
 use App\Http\Requests\Focus\LinkFociToInvoiceItemRequest;
 use App\Models\Company;
 use App\Models\Focus;
 use App\Models\InvoiceItem;
 use App\Models\Param;
-use App\Models\Product;
 use App\Models\Project;
 use App\Models\User;
 use Auth;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -69,39 +68,28 @@ trait HasFociTrait {
             get: fn () => $this->foci()->whereNull('invoice_item_id')->sum('duration')
         );
     }
-    public function createInvoiceItemsFromFoci(?Request $request = null) {
-        $request  = $request ?? request();
-        $data     = json_decode($request->getContent());
-        $price    = Param::get('INVOICE_HOURLY_WAGE')->value;
-        $discount = 0;
-        if (! count($data->itemIds)) {
-            abort(400, 'no items selected');
-        }
+    public function createInvoiceItemFromFoci(CreateInvoiceItemFromFociRequest $request): InvoiceItem {
+        $data     = $request->validated();
+        $focusIds = array_values(array_unique(array_map('intval', $data['itemIds'])));
 
-        $firstItem = Focus::findOrFail($data->itemIds[0]);
-        $company   = $firstItem->rootCompany;
-        $discount  = $company->param('INVOICE_DISCOUNT')->value ?? 0;
+        return DB::transaction(function () use ($data, $focusIds) {
+            $this->lockUnbilledFoci($focusIds);
 
-        $parent = $firstItem->parent;
-        if (is_a($parent, Project::class) && $parent->individual_wage !== null) {
-            $price    = $parent->individual_wage;
-            $discount = 0;
-        }
+            $company  = $this instanceof Company ? $this : $this->company;
+            $price    = Param::get('INVOICE_HOURLY_WAGE')->value ?? 0;
+            $discount = $company->param('INVOICE_DISCOUNT')->value ?? 0;
+            if ($this instanceof Project && $this->individual_wage !== null) {
+                $price    = $this->individual_wage;
+                $discount = 0;
+            }
 
-        $product  = Product::findOrFail($data->productId);
-        $vat_rate = $company->vatCategory() === 'S' ? Param::get('INVOICE_DEFAULT_VAT')->value : 0;
-
-        $newItem = null;
-        foreach ($product->invoiceItems as $i) {
-            $newItem = new InvoiceItem;
-            $newItem->applyObject((array)$i);
-            $newItem->product_source_id = $product->id;
-            $newItem->text              = $data->desc;
-            $newItem->product_id        = null;    // unassign from project
+            $newItem                    = new InvoiceItem;
+            $newItem->product_source_id = (int)$data['productId'];
+            $newItem->text              = $data['desc'] ?? '';
             $newItem->price             = $price;
-            $newItem->qty               = $data->duration;
+            $newItem->qty               = $data['duration'];
             $newItem->discount          = $discount;
-            $newItem->vat_rate          = $vat_rate;
+            $newItem->vat_rate          = $company->vatRate();
             $newItem->unit_name         = Param::get('INVOICE_HOUR_UNIT')->value;
             if ($this instanceof Company) {
                 $newItem->company_id = $this->id;
@@ -111,12 +99,12 @@ trait HasFociTrait {
                 $newItem->project_id = $this->id;
             }
             $newItem->save();
-        }
-        if ($newItem) {
-            Focus::whereIn('id', $data->itemIds)->update(['invoiced_in_item_id' => $newItem->id]);
-        }
-        $this->touch();
-        return $newItem->fresh(['productSource', 'company']);
+
+            Focus::whereIn('id', $focusIds)->update(['invoiced_in_item_id' => $newItem->id]);
+            $this->touch();
+
+            return $newItem->fresh(['productSource', 'company']);
+        });
     }
 
     /**
@@ -133,14 +121,7 @@ trait HasFociTrait {
                 throw ValidationException::withMessages(['invoiceItemId' => 'The invoice item is not an open item of this parent.']);
             }
 
-            $foci  = Focus::whereIn('id', $focusIds)->lockForUpdate()->get();
-            $valid = $foci->filter(fn (Focus $f) => $f->parent_type === $this::class
-                && (int)$f->parent_id === (int)$this->getKey()
-                && $f->invoiced_in_item_id === null
-                && ! $f->is_unpaid);
-            if ($foci->count() !== count($focusIds) || $valid->count() !== count($focusIds)) {
-                throw ValidationException::withMessages(['itemIds' => 'All foci must belong to this parent and must be unbilled.']);
-            }
+            $this->lockUnbilledFoci($focusIds);
 
             Focus::whereIn('id', $focusIds)->update(['invoiced_in_item_id' => $item->id]);
             $this->touch();
@@ -150,6 +131,16 @@ trait HasFociTrait {
         });
     }
 
+    private function lockUnbilledFoci(array $focusIds): void {
+        $foci  = Focus::whereIn('id', $focusIds)->lockForUpdate()->get();
+        $valid = $foci->filter(fn (Focus $f) => $f->parent_type === $this::class
+            && (int)$f->parent_id === (int)$this->getKey()
+            && $f->invoiced_in_item_id === null
+            && ! $f->is_unpaid);
+        if ($foci->count() !== count($focusIds) || $valid->count() !== count($focusIds)) {
+            throw ValidationException::withMessages(['itemIds' => 'All foci must belong to this parent and must be unbilled.']);
+        }
+    }
     private function ownsInvoiceItem(InvoiceItem $item): bool {
         if ($this instanceof Project) {
             return (int)$item->project_id === (int)$this->getKey();

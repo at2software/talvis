@@ -8,7 +8,7 @@ class DebriefPositive extends BaseModel {
     use SoftDeletes;
 
     protected $table    = 'debrief_positives';
-    protected $fillable = ['title', 'description', 'debrief_problem_category_id', 'reported_by_user_id'];
+    protected $fillable = ['title', 'description', 'debrief_problem_category_id', 'side', 'reported_by_user_id'];
     protected $appends  = ['class', 'icon'];
 
     public function projectDebriefs() {

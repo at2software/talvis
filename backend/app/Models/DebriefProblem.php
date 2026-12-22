@@ -8,7 +8,7 @@ class DebriefProblem extends BaseModel {
     use SoftDeletes;
 
     protected $table    = 'debrief_problems';
-    protected $fillable = ['title', 'description', 'debrief_problem_category_id', 'created_by_user_id'];
+    protected $fillable = ['title', 'description', 'debrief_problem_category_id', 'created_by_user_id', 'side'];
     protected $appends  = ['class', 'icon'];
 
     public function category() {
@@ -24,7 +24,7 @@ class DebriefProblem extends BaseModel {
     }
     public function projectDebriefs() {
         return $this->belongsToMany(DebriefProjectDebrief::class, 'debrief_problem_project_debrief')
-            ->withPivot(['id', 'severity', 'context_notes', 'reported_by_user_id'])
+            ->withPivot(['id', 'severity', 'impact_hours', 'context_notes', 'reported_by_user_id'])
             ->withTimestamps();
     }
     public function incrementUsageCount() {

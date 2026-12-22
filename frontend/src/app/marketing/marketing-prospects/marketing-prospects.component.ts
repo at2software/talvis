@@ -314,7 +314,12 @@ export class MarketingProspectsComponent {
             });
         });
         let skipped = 0;
-        const skipDuplicate = (error: { status?: number }) => {
+        let blocked = 0;
+        const skipDuplicate = (error: { status?: number; error?: { code?: string } }) => {
+            if (error?.status === 422 && error.error?.code?.startsWith('marketing_')) {
+                blocked++;
+                return EMPTY;
+            }
             if (error?.status !== 409) throw error;
             skipped++;
             return EMPTY;
@@ -322,6 +327,7 @@ export class MarketingProspectsComponent {
         from(requests).pipe(mergeMap(req => req.pipe(catchError(skipDuplicate)), 3), toArray()).subscribe(created => {
             this.prospects.update(p => [...created, ...p]);
             if (skipped) Toast.info($localize`:@@i18n.marketing.import_skipped_duplicates:${skipped}:count: rows skipped as duplicates`);
+            if (blocked) Toast.warn($localize`:@@i18n.suppression.importSkipped:${blocked}:count: rows skipped: suppressed or no e-mail consent`);
         });
     }
 

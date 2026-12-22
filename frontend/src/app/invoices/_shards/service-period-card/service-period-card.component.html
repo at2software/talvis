@@ -1,0 +1,19 @@
+@let _period = period();
+<div class="card mb-3">
+    <div class="card-header" i18n="@@i18n.invoice.servicePeriod">service date or period</div>
+    <div class="card-body">
+        <div class="input-group mb-2">
+            <label class="input-group-text" for="servicePeriodFrom" i18n="@@i18n.common.from">from</label>
+            <input id="servicePeriodFrom" type="date" class="form-control" [value]="_period.from" (change)="onStart($event)" />
+        </div>
+        <div class="input-group mb-2">
+            <label class="input-group-text" for="servicePeriodTo" i18n="@@i18n.invoice.servicePeriodTo">to (optional)</label>
+            <input id="servicePeriodTo" type="date" class="form-control" [min]="_period.from" [value]="_period.to" (change)="onEnd($event)" />
+        </div>
+        @if (isPrepayment()) {
+            <div class="small text-muted" i18n="@@i18n.invoice.servicePeriodPrepaymentHint">Without a date, the prepayment invoice states no service date.</div>
+        } @else {
+            <div class="small text-muted" i18n="@@i18n.invoice.servicePeriodHint">Without a date, the invoice states today as service date.</div>
+        }
+    </div>
+</div>

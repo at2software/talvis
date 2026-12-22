@@ -8,6 +8,7 @@ import { Contact } from '@models/company/contact.model';
 import { ContactService } from '@models/company/contact.service';
 import { modelListResource } from '@models/http/model-resource';
 import { StackedTableDirective } from '@directives/stacked-table.directive';
+import { CustomersMaintenanceFilterService } from '../customers-maintenance-filter.service';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -18,7 +19,11 @@ import { StackedTableDirective } from '@directives/stacked-table.directive';
 export class CustomersMaintenanceBirthdaysComponent {
     #contactService = inject(ContactService);
 
-    #contacts = modelListResource(() => this.#contactService.maintenanceMissingBirthdays());
+    #filter = inject(CustomersMaintenanceFilterService);
+    #contacts = modelListResource(
+        () => this.#filter.revenueMonths(),
+        (months) => this.#contactService.maintenanceMissingBirthdays(months),
+    );
     contacts = linkedSignal<Contact[], Contact[]>({
         source: this.#contacts.value,
         computation: (rows) => {

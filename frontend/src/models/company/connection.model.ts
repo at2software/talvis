@@ -100,6 +100,6 @@ export class Connection extends Serializable {
     otherCompany = (_: Company): Company | undefined => ((this.other_company ?? this.company1_id == _.id) ? this.company2 : this.company1);
     typeOption = (): ConnectionTypeOption | undefined => Connection.TYPES.find((_) => _.key === this.type);
     addCompanyAction = (_: Company | undefined) => {
-        if (_) this.actions.unshift({ title: 'Open ' + _.getName(), action: () => this.navigateTo(`/customers/${_.id}`) });
+        if (_) this.actions.unshift({ title: 'Open ' + _.getName(), doubleClick: true, action: () => this.navigateTo(`/customers/${_.id}`) });
     };
 }

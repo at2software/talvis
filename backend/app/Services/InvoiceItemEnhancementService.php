@@ -13,10 +13,12 @@ class InvoiceItemEnhancementService {
     private string $kNET;
     private string $kGROSS;
     private string $vatCategory = 'S';
+    private bool $singleTotal   = false;
 
-    public function enhanceItemsForPdf(Collection $items, Company $company): array {
+    public function enhanceItemsForPdf(Collection $items, Company $company, ?string $vatCategory = null): array {
         $this->lang        = $company->getLanguage();
-        $this->vatCategory = $company->vatCategory();
+        $this->vatCategory = $vatCategory ?? $company->vatCategory();
+        $this->singleTotal = $this->vatCategory === 'E' || ($this->vatCategory !== 'S' && Company::isSmallBusiness());
         $this->kNET        = __('pdf.net_value', [], $this->lang);
         $this->kGROSS      = __('pdf.gross_value', [], $this->lang);
 
@@ -33,9 +35,12 @@ class InvoiceItemEnhancementService {
             }
         }
 
-        $formattedFooters   = $this->buildFooters($footers);
+        $formattedFooters   = $this->singleTotal
+            ? [[__('pdf.total_amount', [], $this->lang), Invoice::format($footers[$this->kGROSS]), '']]
+            : $this->buildFooters($footers);
+        $taxNote            = $this->singleTotal ? $this->exemptionNote($company) : null;
         $formattedDiscounts = $this->buildDiscounts($discounts);
-        return [$items, $formattedFooters, $all, $formattedDiscounts, $this->lang];
+        return [$items, $formattedFooters, $all, $formattedDiscounts, $this->lang, $taxNote];
     }
     private function enhanceItemForDisplay(&$item, &$pos, &$footers, &$discounts, Company $company): void {
         $item->text   = nl2br($item->text);
@@ -58,7 +63,7 @@ class InvoiceItemEnhancementService {
         isset($footers[$handling]) || $footers[$handling] = 0;
 
         $handlingIndex   = array_search($handling, array_keys($footers)) - 1;
-        $item->ehandling = Invoice::circledNumber($handlingIndex);
+        $item->ehandling = $this->singleTotal ? '' : Invoice::circledNumber($handlingIndex);
         $item->ediscount = ($item->price - $item->price_discounted) * $item->qty;
 
         if (in_array($item->type, Invoice::ITEMS_ADDING_TO_INVOICE)) {
@@ -88,15 +93,16 @@ class InvoiceItemEnhancementService {
                 break;
         }
 
-        if ($item->vat_rate != 0) {
-            return $handling;
-        }
+        return $item->vat_rate != 0 ? $handling : ($this->exemptionNote($company) ?? $handling);
+    }
+    private function exemptionNote(Company $company): ?string {
         return match ($this->vatCategory) {
+            'E'  => __('pdf.vat_small_business', [], $this->lang),
             'AE' => __('pdf.vat_reverse_charge', [], $this->lang).'<br>'
                 .__('pdf.our_vat_id', [], $this->lang).' '.Param::get('ME_VAT_ID')->value.'<br>'
                 .__('pdf.your_vat_id', [], $this->lang).' '.$company->vat_id,
             'O'     => __('pdf.vat_not_taxable', [], $this->lang).'<br>',
-            default => $handling,
+            default => null,
         };
     }
     private function buildFooters(array $footers): array {

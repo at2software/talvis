@@ -33,6 +33,9 @@ export class Invoice extends Serializable implements HasInvoiceItems, IHasMarker
     due_at: string | null = null;
     paid_at: string | null = null;
     remind_at: string | null = null;
+    service_from: string | null = null;
+    service_to: string | null = null;
+    vat_category: string | null = null;
     company_id: string = '';
     file_id: string = '';
     name: string = '';

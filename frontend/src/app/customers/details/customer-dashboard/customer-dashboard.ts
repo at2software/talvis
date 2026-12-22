@@ -36,12 +36,13 @@ import { WorkloadTimelineChartComponent } from '@shards/workload-timeline-chart/
 import { Dictionary } from '@constants/constants';
 import { MlReliabilityDirective } from '@directives/ml-reliability.directive';
 import { modelResource } from '@models/http/model-resource';
+import { MarketingSuppressionBannerComponent } from '@shards/marketing-suppression-banner/marketing-suppression-banner.component';
 import { RECURRENCES } from '@enums/recurrence.type';
 
 @Component({
     selector: 'customer-dashboard',
     templateUrl: './customer-dashboard.html',
-    imports: [ToolbarComponent, ScrollbarComponent, ListGroupItemContactComponent, SearchInputComponent, NgbTooltipModule, NgbDropdownModule, FormsModule, RouterModule, CustomerQuickstatsComponent, MediaPreviewComponent, ProjectsTableComponent, InvoicesTable, EchartsRangeCardComponent, Nx, NComponent, ProjectTeamPlanningComponent, HotkeyDirective, SafePipe, PercentPipe, DecimalPipe, MoneyPipe, CompanyLocaleSelectorComponent, CustomerInitiativesComponent, CustomerPredictionBiasChartComponent, WorkloadTimelineChartComponent, MlReliabilityDirective],
+    imports: [ToolbarComponent, ScrollbarComponent, ListGroupItemContactComponent, SearchInputComponent, NgbTooltipModule, NgbDropdownModule, FormsModule, RouterModule, CustomerQuickstatsComponent, MediaPreviewComponent, ProjectsTableComponent, InvoicesTable, EchartsRangeCardComponent, Nx, NComponent, ProjectTeamPlanningComponent, HotkeyDirective, SafePipe, PercentPipe, DecimalPipe, MoneyPipe, CompanyLocaleSelectorComponent, CustomerInitiativesComponent, CustomerPredictionBiasChartComponent, WorkloadTimelineChartComponent, MlReliabilityDirective, MarketingSuppressionBannerComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CustomerDashboard {

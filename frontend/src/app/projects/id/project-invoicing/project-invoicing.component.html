@@ -102,18 +102,26 @@
     }
 
     @if (_invoicingType === 0) {
-        <button type="button" class="btn btn-plain text-primary" [disabled]="_warningMissingContact || _isCreating" (click)="previewQuote()" ngbTooltip="preview" i18n-ngbTooltip="@@i18n.common.preview">
-            <i>visibility</i>
-        </button>
         <span [ngbTooltip]="quoteTooltip()">
-            <button id="btnGroupDrop2" type="button" class="btn btn-primary" [disabled]="_warningMissingContact || _isCreating" (click)="makeInvoice()" hotkey="CTRL+ALT+Q">
-                @if (_isCreating) {
-                    <spinner [size]="20" [inline]="true"></spinner>
-                } @else {
-                    <i>picture_as_pdf</i>
-                }
-                <span i18n="@@i18n.project.createQuote">create quote</span>
-            </button>
+            <div class="btn-group" ngbDropdown>
+                <button id="btnGroupDrop2" type="button" class="btn btn-primary" [disabled]="_warningMissingContact || _isCreating" (click)="makeInvoice()" hotkey="CTRL+ALT+Q">
+                    @if (_isCreating) {
+                        <spinner [size]="20" [inline]="true"></spinner>
+                    } @else {
+                        <i>picture_as_pdf</i>
+                    }
+                    <span i18n="@@i18n.project.createQuote">create quote</span>
+                </button>
+                <button type="button" class="btn btn-primary dropdown-toggle dropdown-toggle-split" ngbDropdownToggle [disabled]="_warningMissingContact || _isCreating">
+                    <span class="visually-hidden" i18n="@@i18n.invoices.toggleDropdown">toggle dropdown</span>
+                </button>
+                <div class="dropdown-menu dropdown-menu-end" ngbDropdownMenu>
+                    <button class="dropdown-item hstack gap-2" (click)="previewQuote()">
+                        <i>visibility</i>
+                        <span class="flex-fill" i18n="@@i18n.common.preview">preview</span>
+                    </button>
+                </div>
+            </div>
         </span>
     }
 </toolbar>
@@ -255,6 +263,10 @@
                 </li>
             </ul>
         </div>
+    }
+
+    @if (_invoicingType === 0 && project) {
+        <debrief-lessons [projectId]="project.id"></debrief-lessons>
     }
 
     @if (_invoicingType === 0 && project && _quoteReliable && _quotePrediction) {

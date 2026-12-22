@@ -9,6 +9,82 @@
     background-color: transparent;
     border-color: rgba(var(--tv-ink-rgb), 0.1);
 }
+
+.list-group-item.weak {
+    opacity: 0.6;
+}
+
+.table {
+    --bs-table-bg: transparent;
+}
+
+.name-col {
+    width: 100%;
+    max-width: 0;
+}
+
+.corr-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 11rem) 1fr;
+    gap: .15rem .75rem;
+    align-items: center;
+}
+
+.deviation-col {
+    min-width: 140px;
+}
+
+.value-col {
+    min-width: 48px;
+}
+
+.avatar-stack avatar + avatar {
+    margin-left: -6px;
+}
+
+.count-col {
+    min-width: 1.5rem;
+    margin-block: -1em;
+}
+
+.polarity {
+    width: 1ch;
+    font-weight: bold;
+    text-align: center;
+}
+
+.topic-track {
+    display: flex;
+    gap: 2px;
+    height: 3px;
+}
+
+.topic-half {
+    display: flex;
+    flex: 1;
+    background: rgba(var(--tv-ink-rgb), 0.06);
+
+    &.negative {
+        justify-content: flex-end;
+
+        .topic-bar {
+            background-color: var(--tv-accent-red);
+        }
+    }
+
+    &.positive .topic-bar {
+        background-color: var(--tv-accent-green);
+    }
+}
+
+.topic-bar {
+    height: 100%;
+}
+
+.topic-item {
+    border-radius: 5px;
+}
+
 .daterange-badge input {
     background: transparent;
     border: none;
@@ -19,4 +95,3 @@
     width: 170px;
     padding: 0;
 }
-

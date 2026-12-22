@@ -17,3 +17,6 @@ export const SOCIAL_MEDIA_TYPES: Dictionary<string> = {
     youtube: 'assets/socialmedia/icons8-youtube-48.png',
     x: 'assets/socialmedia/icons8-x-48.png',
 };
+
+export const linkedinPeopleSearchUrl = (...terms: (string | undefined)[]): string =>
+    `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(terms.filter(Boolean).join(' ').trim())}`;

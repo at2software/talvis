@@ -17,6 +17,7 @@ use App\Mail\InvoiceAccountingMail;
 use App\Services\InvoiceItemEnhancementService;
 use App\Services\InvoicePdfService;
 use App\Support\Iban;
+use App\Support\ServicePeriod;
 use App\Traits\HasInvoiceItemsTrait;
 use App\Traits\LogsDeletionTrait;
 use App\Traits\PrecomputedTrait;
@@ -35,6 +36,7 @@ class Invoice extends BaseModel {
     use PrecomputedTrait;
     use SoftDeletes;
 
+    const STAGE_DOWNPAYMENT       = 2;
     const kNET                    = 'Nettowert';
     const kGROSS                  = 'Bruttowert';
     const FLAG_SENT_TO_ACCOUNTING = 1;
@@ -58,6 +60,8 @@ class Invoice extends BaseModel {
             'updated_at'         => 'date',
             'paid_at'            => 'date',
             'due_at'             => 'date',
+            'service_from'       => 'date:Y-m-d',
+            'service_to'         => 'date:Y-m-d',
             'is_booked'          => 'boolean',
             'is_cancelled'       => 'boolean',
             'accounting_sent_at' => 'datetime',
@@ -115,6 +119,18 @@ class Invoice extends BaseModel {
     }
     public function reminders() {
         return $this->hasMany(InvoiceReminder::class);
+    }
+    public function project(): ?Project {
+        return Project::find($this->invoiceItems()->whereNotNull('project_id')->value('project_id'));
+    }
+    public function servicePeriod(): ?ServicePeriod {
+        if ($this->service_from) {
+            return new ServicePeriod($this->service_from, $this->service_to);
+        }
+        return $this->stage === self::STAGE_DOWNPAYMENT || ! $this->created_at ? null : new ServicePeriod($this->created_at);
+    }
+    public function vatCategory(): string {
+        return $this->vat_category ?? $this->company->regularVatCategory();
     }
     public function indexedItems() {
         return $this->invoiceItems()->with('productSource')->oldest('position');
@@ -229,11 +245,11 @@ class Invoice extends BaseModel {
         $this->invoiceItems()->whereNull('project_id')->update(['company_id' => $this->company_id]);
         $this->invoiceItems()->update(['invoice_id' => null]);
     }
-    public static function getInvoiceBlade($items, $footers = [], $discounts = [], string $lang = 'de'): string {
-        return view('InvoiceTable', ['items' => $items, 'footers' => $footers, 'discounts' => $discounts, 'lang' => $lang])->render();
+    public static function getInvoiceBlade($items, $footers = [], $discounts = [], string $lang = 'de', ?string $taxNote = null): string {
+        return view('InvoiceTable', ['items' => $items, 'footers' => $footers, 'discounts' => $discounts, 'lang' => $lang, 'taxNote' => $taxNote])->render();
     }
-    public static function enhancedItemsForPdf($items, Company $company): array {
-        return app(InvoiceItemEnhancementService::class)->enhanceItemsForPdf($items, $company);
+    public static function enhancedItemsForPdf($items, Company $company, ?string $vatCategory = null): array {
+        return app(InvoiceItemEnhancementService::class)->enhanceItemsForPdf($items, $company, $vatCategory);
     }
     public static function circledNumber(int $n): ?string {
         if ($n >= 1 && $n <= 20) {
@@ -259,6 +275,11 @@ class Invoice extends BaseModel {
 
         [$company, $project, $items, $stage] = self::extractContext($entity);
 
+        $servicePeriod = ServicePeriod::fromRequest(request()) ?? ($stage === self::STAGE_DOWNPAYMENT ? null : ServicePeriod::today());
+        if (Company::isSmallBusiness()) {
+            $items = InvoiceItem::withoutVat($items);
+        }
+
         if ($error = self::validateCompanyVat($company)) {
             return $error;
         }
@@ -267,13 +288,13 @@ class Invoice extends BaseModel {
         $suffix = $company->param('INVOICE_SUFFIX', true)->localizedValue($company->getLanguage(), $company->getFormality()) ?? '';
 
         $documentType = match ($stage) {
-            2       => ZugferdInvoiceType::PREPAYMENTINVOICE,
-            default => ZugferdInvoiceType::INVOICE,
+            self::STAGE_DOWNPAYMENT => ZugferdInvoiceType::PREPAYMENTINVOICE,
+            default                 => ZugferdInvoiceType::INVOICE,
         };
 
         if (request()->boolean('draft')) {
             Invoice::enablePropagation();
-            return self::makeDraftInvoiceFor($items, $prefix, $suffix, $company, $documentType, $project);
+            return self::makeDraftInvoiceFor($items, $prefix, $suffix, $company, $documentType, $project, $servicePeriod);
         }
 
         [$invoice, $zugferdPdf, $filename] = app(CreateInvoiceAction::class)->execute(
@@ -284,7 +305,8 @@ class Invoice extends BaseModel {
             $company,
             $documentType,
             null,
-            $project
+            $project,
+            $servicePeriod
         );
 
         Invoice::batchAssign($items, $invoice->id, null);
@@ -303,7 +325,7 @@ class Invoice extends BaseModel {
         $company->propagateDirty();
         return response($zugferdPdf)->withHeaders(File::headers($filename, 'application/pdf'));
     }
-    private static function makeDraftInvoiceFor($items, string $prefix, string $suffix, Company $company, string $documentType, ?Project $project) {
+    private static function makeDraftInvoiceFor($items, string $prefix, string $suffix, Company $company, string $documentType, ?Project $project, ?ServicePeriod $servicePeriod) {
         [$pdf, $filename] = app(InvoicePdfService::class)->generateInvoicePdf(
             $items,
             __('pdf.invoice', [], $company->getLanguage()),
@@ -313,6 +335,7 @@ class Invoice extends BaseModel {
             $documentType,
             null,
             $project,
+            $servicePeriod,
             draft: true
         );
         return response($pdf)->withHeaders(File::headers($filename, 'application/pdf'));

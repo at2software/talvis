@@ -36,6 +36,7 @@ import { UptimeMonitorModalService } from '@app/_modals/modal-uptime-monitor/mod
 import { WorkloadTimelineChartComponent } from '@shards/workload-timeline-chart/workload-timeline-chart.component';
 import { modelListResource } from '@models/http/model-resource';
 import { AvatarComponent } from '@shards/avatar/avatar.component';
+import { DebriefLessonsComponent } from '@app/projects/_shards/debrief-lessons/debrief-lessons.component';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -43,7 +44,7 @@ import { AvatarComponent } from '@shards/avatar/avatar.component';
     templateUrl: './project-dashboard.component.html',
     styleUrls: ['./project-dashboard.component.scss'],
     providers: [{ provide: NgbDateAdapter, useClass: NgbDateCarbonAdapter }],
-    imports: [AvatarComponent, DatePipe, NgTemplateOutlet, NgComponentOutlet, PermissionsDirective, CollapsibleDirective, ListGroupItemContactComponent, Nx, NComponent, NgbTooltipModule, ProjectDefaultProductComponent, ProjectQuoteValidityComponent, ParentProjectSelectorComponent, ProjectPlanningComponent, RteComponent, WorkloadTimelineChartComponent, MediaPreviewComponent, ProjectInfoComponent, ProjectFeaturesListComponent, ProjectTeamPlanningComponent, NgbDatepickerModule, FormsModule, AutosaveDirective, NgbDropdownModule, RouterLink],
+    imports: [AvatarComponent, DebriefLessonsComponent, DatePipe, NgTemplateOutlet, NgComponentOutlet, PermissionsDirective, CollapsibleDirective, ListGroupItemContactComponent, Nx, NComponent, NgbTooltipModule, ProjectDefaultProductComponent, ProjectQuoteValidityComponent, ParentProjectSelectorComponent, ProjectPlanningComponent, RteComponent, WorkloadTimelineChartComponent, MediaPreviewComponent, ProjectInfoComponent, ProjectFeaturesListComponent, ProjectTeamPlanningComponent, NgbDatepickerModule, FormsModule, AutosaveDirective, NgbDropdownModule, RouterLink],
 })
 export class ProjectDashboardComponent {
     readonly extensionCards = resource({ loader: () => Promise.all(EXTENSIONS.flatMap((_) => _.projectDashboardCards ?? []).map((load) => load())) });

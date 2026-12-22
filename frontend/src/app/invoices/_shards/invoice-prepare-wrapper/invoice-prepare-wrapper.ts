@@ -10,11 +10,14 @@ import { BillingConsiderationDto } from '@models/_core/api-response';
 import { Project } from '@models/project/project.model';
 import { InvoiceItem } from '@models/invoice/invoice-item.model';
 import { SafePipe } from '@pipes/safe.pipe';
+import { EMPTY_SERVICE_PERIOD, ServicePeriod } from '@models/invoice/service-period';
+import { InvoiceItemStage } from '@enums/invoice-item.stage';
+import { ServicePeriodCardComponent } from '@app/invoices/_shards/service-period-card/service-period-card.component';
 
 @Component({
     selector: 'invoice-prepare-wrapper',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [NgbTooltipModule, TextParamEditorComponent, InvoicePrepare, CustomerPaymentDetailsComponent, SafePipe],
+    imports: [NgbTooltipModule, TextParamEditorComponent, InvoicePrepare, CustomerPaymentDetailsComponent, SafePipe, ServicePeriodCardComponent],
     templateUrl: './invoice-prepare-wrapper.html',
 })
 export class InvoicePrepareWrapper {
@@ -35,6 +38,8 @@ export class InvoicePrepareWrapper {
 
     readonly table = viewChild(InvoicePrepare);
 
+    readonly servicePeriod = signal<ServicePeriod>(EMPTY_SERVICE_PERIOD);
+    readonly isPrepayment = computed(() => this.stageFilter() === InvoiceItemStage.Downpayment);
     readonly allBillingConsiderations = signal<BillingConsiderationDto[]>([]);
 
     readonly prefixKey = computed(() => (this.mode() === 'quote' ? 'PROJECT_PREFIX' : 'INVOICE_PREFIX'));

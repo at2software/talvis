@@ -69,6 +69,13 @@
             }
         </tbody>
         <tfoot>
+            @if (isSmallBusiness() && net() === gross()) {
+            <tr>
+                <td colspan="1"></td>
+                <td colspan="4" i18n="@@i18n.common.total">total</td>
+                <td class="text-end">{{gross() | money}}</td>
+            </tr>
+            } @else {
             <tr>
                 <td colspan="1"></td>
                 <td colspan="4" i18n="@@i18n.common.net">net</td>
@@ -86,6 +93,7 @@
                 <td colspan="4" i18n="@@i18n.common.gross">gross</td>
                 <td class="text-end">{{gross() | money}}</td>
             </tr>
+            }
             @if (instalmentItems().length) { @for (i of instalmentItems(); track ('instalments:' + i.track_id)) {
             <tr [nx]="i" [tables]="_items()" (actionsResolved)="reload()">
                 <td></td>

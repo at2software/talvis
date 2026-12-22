@@ -1,0 +1,77 @@
+<div class="modal d-block" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="modal-title" i18n="@@i18n.contactLists.labels">address labels</span>
+                <button type="button" class="btn-close" i18n-aria-label="@@i18n.common.close" aria-label="Close" (click)="dismiss()"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-4">
+                    <div class="col-md-7 vstack gap-2">
+                        <select class="form-select" [ngModel]="sheetKey()" (ngModelChange)="sheetKey.set($event)">
+                            @for (option of sheetOptions(); track option.key) {
+                                <option [value]="option.key">{{ option.name }}</option>
+                            }
+                            <option [value]="CUSTOM" i18n="@@i18n.contactLists.customSheet">custom format…</option>
+                        </select>
+
+                        @if (sheetKey() === CUSTOM) {
+                            @let _custom = custom();
+                            <div class="row g-1 small">
+                                @for (field of customFields; track field.key) {
+                                    <div class="col-6">
+                                        <label class="w-100">
+                                            <span class="text-muted">{{ field.title }}</span>
+                                            <input type="number" step="0.1" class="form-control form-control-sm" [ngModel]="_custom[field.key]" (ngModelChange)="setCustom(field.key, $event)" />
+                                        </label>
+                                    </div>
+                                }
+                            </div>
+                        }
+
+                        <div class="row g-1 small">
+                            <div class="col-6">
+                                <label class="w-100">
+                                    <span class="text-muted" i18n="@@i18n.contactLists.offsetX">shift right (mm)</span>
+                                    <input type="number" step="0.5" class="form-control form-control-sm" [ngModel]="offsetX()" (ngModelChange)="offsetX.set($event)" />
+                                </label>
+                            </div>
+                            <div class="col-6">
+                                <label class="w-100">
+                                    <span class="text-muted" i18n="@@i18n.contactLists.offsetY">shift down (mm)</span>
+                                    <input type="number" step="0.5" class="form-control form-control-sm" [ngModel]="offsetY()" (ngModelChange)="offsetY.set($event)" />
+                                </label>
+                            </div>
+                        </div>
+                        <div class="form-check">
+                            <input id="labelOutline" type="checkbox" class="form-check-input" [ngModel]="outline()" (ngModelChange)="outline.set($event)" />
+                            <label for="labelOutline" class="form-check-label" i18n="@@i18n.contactLists.outline">test print with label outlines</label>
+                        </div>
+                        <div class="small text-muted" i18n="@@i18n.contactLists.printHelp">Print the PDF at 100 % / "actual size", never "fit to page". Check the first sheet on plain paper against the label sheet.</div>
+                    </div>
+
+                    <div class="col-md-5 vstack gap-2">
+                        <div class="small text-muted" i18n="@@i18n.contactLists.startHelp">Click the label where printing should start – useful for partially used sheets.</div>
+                        <div class="sheet">
+                            @for (cell of cells(); track cell.index) {
+                                <button type="button" class="cell" [class]="cell.state" [style.left.%]="cell.left" [style.top.%]="cell.top" [style.width.%]="cell.width" [style.height.%]="cell.height" [title]="cell.index + 1" (click)="start.set(cell.index + 1)"></button>
+                            }
+                        </div>
+                        <div class="small text-muted text-center">
+                            <ng-container i18n="@@i18n.contactLists.startAt">start at label</ng-container> {{ start() }} · {{ count() }} <ng-container i18n="@@i18n.contactLists.labelsCount">labels</ng-container> · {{ pages() }} <ng-container i18n="@@i18n.contactLists.sheets">sheet(s)</ng-container>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn" (click)="dismiss()" i18n="@@i18n.common.cancel">cancel</button>
+                <button type="button" class="btn btn-primary" [disabled]="!count() || printing() || !sheet()" (click)="print()">
+                    @if (printing()) {
+                        <spinner [size]="20" [inline]="true" class="me-1"></spinner>
+                    }
+                    <ng-container i18n="@@i18n.contactLists.createLabels">create label PDF</ng-container>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

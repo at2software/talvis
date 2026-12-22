@@ -1,0 +1,41 @@
+@let _actions = actions();
+@let _readonly = readonly();
+
+@for (action of _actions; track action.id) {
+    @let _done = action.isDone();
+    <div class="action-row hstack gap-2" [nx]="action" [tables]="_actions" (actionsResolved)="onActionsResolved()" (singleActionResolved)="onActionsResolved()">
+        @if (_readonly) {
+            <i class="text-muted">{{ _done ? 'check_box' : 'check_box_outline_blank' }}</i>
+        } @else {
+            <i class="text-primary cursor-pointer" tabindex="0" (click)="$event.stopPropagation(); toggleDone(action)" (keydown.enter)="toggleDone(action)">{{ _done ? 'check_box' : 'check_box_outline_blank' }}</i>
+        }
+        <span class="flex-fill text-truncate" [class.text-muted]="_done">{{ action.title }}</span>
+        @if (_done) {
+            <i class="small cursor-pointer" [class.text-green]="action.effect === 'helped'" [class.text-primary]="action.effect !== 'helped'" tabindex="0" (click)="$event.stopPropagation(); setEffect(action, 'helped')" (keydown.enter)="setEffect(action, 'helped')" ngbTooltip="it helped" i18n-ngbTooltip="@@i18n.debrief.actionHelped">thumb_up</i>
+            <i class="small cursor-pointer" [class.text-red]="action.effect === 'no_effect'" [class.text-primary]="action.effect !== 'no_effect'" tabindex="0" (click)="$event.stopPropagation(); setEffect(action, 'no_effect')" (keydown.enter)="setEffect(action, 'no_effect')" ngbTooltip="no effect" i18n-ngbTooltip="@@i18n.debrief.actionNoEffect">thumb_down</i>
+        } @else {
+            <input type="date" class="form-control form-control-sm due-input" [class.text-red]="action.isOverdue()" [value]="action.due_at ?? ''" [readonly]="_readonly" (click)="$event.stopPropagation()" (change)="setDue(action, $event)" ngbTooltip="due" i18n-ngbTooltip="@@i18n.debrief.actionDue" />
+        }
+        <div ngbDropdown container="body" tabindex="-1" (click)="$event.stopPropagation()" (keydown.enter)="$event.stopPropagation()">
+            <span ngbDropdownToggle class="dropdown-toggle-simple" [class.cursor-pointer]="!_readonly" [class.text-primary]="!action.assigned_user" tabindex="0">
+                @if (action.assigned_user) {
+                    <avatar [object]="action.assigned_user" size="xs" [ngbTooltip]="action.assigned_user.getName()"></avatar>
+                } @else {
+                    <i class="small" ngbTooltip="assign" i18n-ngbTooltip="@@i18n.debrief.actionAssign">person_add</i>
+                }
+            </span>
+            @if (!_readonly) {
+                <div ngbDropdownMenu>
+                    <button ngbDropdownItem (click)="assign(action, null)" i18n="@@i18n.common.none">none</button>
+                    @for (user of users(); track user.id) {
+                        <button ngbDropdownItem [class.active]="!!action.assigned_user_id && +action.assigned_user_id === +user.id" (click)="assign(action, user)">{{ user.getName() }}</button>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+}
+
+@if (!_readonly) {
+    <input type="text" class="form-control form-control-sm mt-1" placeholder="add an action and press enter…" i18n-placeholder="@@i18n.debrief.addAction" (keydown.enter)="add($event)" />
+}

@@ -26,6 +26,7 @@
         }
 
         @if (!_isLoading && _prospect) {
+            <marketing-suppression-banner [suppressions]="_prospect.marketing_suppressions"></marketing-suppression-banner>
             <div class="card mb-3">
                 <div class="card-header hstack gap-2 align-items-center">
                     <span class="small badge" [class]="_prospect!.statusBgClass()">{{ _prospect!.status }}</span>
@@ -195,6 +196,8 @@
                                                 <i class="text-success" style="font-size: 1.2rem">check_circle</i>
                                             } @else if (activity.status === 'skipped') {
                                                 <i class="text-warning" style="font-size: 1.2rem">skip_next</i>
+                                            } @else if (activity.isBlocked()) {
+                                                <i class="text-danger" style="font-size: 1.2rem" i18n-ngbTooltip="@@i18n.suppression.activityStopped" ngbTooltip="stopped by marketing suppression or missing consent">block</i>
                                             }
                                         </td>
 
@@ -265,6 +268,32 @@
             <div class="card mb-3">
                 <div class="card-header" i18n="@@i18n.common.notes">notes</div>
                 <rte [object]="_prospect!" [compact]="true" key="notes"></rte>
+            </div>
+
+            <div class="mb-3">
+                <marketing-consents [emails]="_prospect.contact_emails" [prospectId]="_prospect.id" [isCustomer]="_prospect.is_existing_customer" (changed)="reload()"></marketing-consents>
+            </div>
+
+            <div class="card mb-3">
+                <div class="card-header">
+                    <span i18n="@@i18n.suppression.prospectDocuments">documents</span>
+                    <div class="card-header-actions">
+                        <a class="card-header-action btn text-primary" routerLink="/customers/suppressions" [queryParams]="suppressionQuery()" i18n-ngbTooltip="@@i18n.suppression.addProspect" ngbTooltip="add to suppression list">
+                            <i>block</i>
+                        </a>
+                    </div>
+                </div>
+                <ul class="list-group list-group-flush">
+                    @for (file of _prospect.files; track file.id) {
+                        <li class="list-group-item hstack gap-2 small" [nx]="file">
+                            <i class="text-muted">description</i>
+                            <span class="flex-fill text-truncate">{{ file.name }}</span>
+                            <i class="text-primary cursor-pointer" tabindex="0" (click)="download(file)" (keyup.enter)="download(file)">download</i>
+                        </li>
+                    } @empty {
+                        <li class="list-group-item text-muted small" i18n="@@i18n.suppression.noDocuments">no documents</li>
+                    }
+                </ul>
             </div>
         }
 

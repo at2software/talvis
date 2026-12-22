@@ -61,6 +61,7 @@ class ProjectSubscriptionTest extends TestCase {
     public static function runningProjectStates(): array {
         return ['hyper care' => [ProjectState::HyperCare], 'started' => [self::STARTED]];
     }
+
     #[DataProvider('runningProjectStates')]
     public function test_standing_orders_create_project_items_in_the_recurring_stage(int $stateId): void {
         $project  = $this->projectIn($stateId);
@@ -82,6 +83,7 @@ class ProjectSubscriptionTest extends TestCase {
         $this->assertStringNotContainsString($project->name, $created->text);
         $this->assertSame('2026-11-01', $template->fresh()->next_recurrence_at->format('Y-m-d'));
     }
+
     public function test_standing_orders_of_customers_behave_as_before(): void {
         $company = Company::factory()->create();
         InvoiceItem::factory()->net(10)->create(['company_id' => $company->id, 'position' => 2]);
@@ -113,12 +115,14 @@ class ProjectSubscriptionTest extends TestCase {
 
         $captured = null;
         $this->mock(UpdateInvoiceStatisticsAction::class, fn ($mock) => $mock->shouldReceive('execute'));
-        $this->mock(CreateInvoiceAction::class, fn ($mock) => $mock->shouldReceive('execute')->once()->andReturnUsing(
-            function ($items, $title, $prefix, $suffix, $company, $documentType) use (&$captured) {
-                $captured = ['ids' => collect($items)->pluck('id')->all(), 'type' => $documentType];
-                return [Invoice::factory()->for($company)->create(), '%PDF-1.7', 'invoice.pdf'];
-            }
-        ));
+        $this->mock(CreateInvoiceAction::class, function ($mock) use (&$captured) {
+            $mock->shouldReceive('execute')->once()->andReturnUsing(
+                function ($items, $title, $prefix, $suffix, $company, $documentType) use (&$captured) {
+                    $captured = ['ids' => collect($items)->pluck('id')->all(), 'type' => $documentType];
+                    return [Invoice::factory()->for($company)->create(), '%PDF-1.7', 'invoice.pdf'];
+                }
+            );
+        });
 
         $this->actingAs($user)->get("/api/projects/{$project->id}/invoice?type=1")->assertOk();
 
@@ -163,6 +167,7 @@ class ProjectSubscriptionTest extends TestCase {
             'finished'   => [self::FINISHED, false],
         ];
     }
+
     #[DataProvider('activationByState')]
     public function test_new_subscriptions_start_right_away_in_running_projects(int $stateId, bool $active): void {
         $project = $this->projectIn($stateId);
@@ -171,6 +176,7 @@ class ProjectSubscriptionTest extends TestCase {
 
         $this->assertSame($active, $item->fresh()->next_recurrence_at !== null);
     }
+
     public function test_subscriptions_created_via_api_start_right_away(): void {
         $project = $this->projectIn(ProjectState::HyperCare);
 

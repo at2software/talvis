@@ -1,0 +1,39 @@
+<scrollbar>
+    @let _activePreset = activePreset();
+    <div class="row g-3 p-3">
+        <div class="col-12 col-md-9">
+            <div class="card mb-3">
+                <div class="card-header" i18n="@@i18n.settings.modules.preset">preset</div>
+                <div class="card-body">
+                    <div class="btn-group">
+                        @for (preset of presets; track preset.key) {
+                            <button type="button" class="btn btn-sm btn-outline-primary" [class.active]="_activePreset === preset.key" (click)="applyPreset(preset.key)">{{ preset.label }}</button>
+                        }
+                        <button type="button" class="btn btn-sm btn-outline-primary" [class.active]="!_activePreset" disabled i18n="@@i18n.settings.modules.presetCustom">custom</button>
+                    </div>
+                    <small class="text-muted d-block mt-2" i18n="@@i18n.settings.modules.presetHint">a preset switches the modules below; you can adjust each one afterwards</small>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header" i18n="@@i18n.settings.modules.title">modules</div>
+                <ul class="list-group list-group-flush">
+                    @for (module of modules; track module.key) {
+                        <li class="list-group-item">
+                            <div class="form-check form-switch mb-0">
+                                <input class="form-check-input" type="checkbox" [id]="'module-' + module.key" [checked]="isEnabled(module.key)" (change)="toggle(module.key)" />
+                                <label class="form-check-label" [for]="'module-' + module.key">{{ module.label }}</label>
+                            </div>
+                            <small class="text-muted d-block">{{ module.description }}</small>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+        <div class="col-12 col-md-3">
+            <div class="card">
+                <div class="card-body small text-muted" i18n="@@i18n.settings.modules.hint">disabled modules are hidden for all users; their data stays untouched and reappears once the module is enabled again</div>
+            </div>
+        </div>
+    </div>
+</scrollbar>

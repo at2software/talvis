@@ -11,6 +11,7 @@ use App\Models\Company;
 use App\Models\Connection;
 use App\Models\Param;
 use App\Queries\CompanyNetworkQuery;
+use App\Queries\PhoneNumberMaintenanceQuery;
 use App\Services\FocusStatisticsService;
 use App\Traits\HasParams;
 use Illuminate\Http\JsonResponse;
@@ -274,6 +275,7 @@ class CompanyController extends Controller {
         $company->setAttribute('available_connections', $availableConnections);
         $company->baseProjects->each(fn ($_) => $_->append('hours_invested', 'work_estimated'));
         $company->append('address', 'desicion_duration', 'timeline_chart', 'last_invoice_at', 'avg_payment_delay_days');
+        $company->appendMarketingSuppressions();
         if (Auth::user()->hasAnyRole(['admin', 'financial'])) {
             $company->append('params', 'billing_considerations');
             $company->upcomingRepeatingInvoiceItems;
@@ -308,7 +310,7 @@ class CompanyController extends Controller {
             $vcard  = "FN:\n";
             $vcard .= "ORG:\n";
             $vcard .= "URL;type=work:\n";
-            $vcard .= 'X-KNOWNSEQ-DRAFT:'.$phone."\n";
+            $vcard .= 'X-CONVERSATION-DRAFT:'.$phone."\n";
             $company        = new Company;
             $company->vcard = $vcard;
             $company->flags = Company::FLAG_DRAFT;
@@ -323,7 +325,7 @@ class CompanyController extends Controller {
     }
     public function keep(Company $_) {
         $_->flags = (int)$_->flags & ~Company::FLAG_DRAFT;
-        $_->vcard = preg_replace('/^X-KNOWNSEQ-DRAFT:.*\R?/m', '', (string)$_->vcard);
+        $_->vcard = preg_replace('/^X-CONVERSATION-DRAFT:.*\R?/m', '', (string)$_->vcard);
         $_->save();
         Company::assignMissingCustomerNumbers();
         return response()->json($_->fresh());
@@ -419,7 +421,32 @@ class CompanyController extends Controller {
         Artisan::call('cron:standing-orders');
         return response()->json(['activated_count' => $updated]);
     }
-    public function maintenanceCommercialRegister() {
-        return Company::whereActive()->whereCorporation()->whereMissingCommercialRegister()->get();
+    public function maintenanceCommercialRegister(Request $request) {
+        return Company::whereActive()->whereCorporation()->whereMissingCommercialRegister()->whereRevenueWithinMonths($request->integer('revenue_months') ?: null)->get();
+    }
+    public function maintenancePhoneNumbers(Request $request) {
+        return (new PhoneNumberMaintenanceQuery($request->integer('revenue_months') ?: null))->get();
+    }
+    public function updateMaintenancePhoneNumbers(Request $request) {
+        $data = $request->validate([
+            'corrections'        => 'required|array|max:500',
+            'corrections.*.type' => 'required|in:'.implode(',', array_keys(PhoneNumberMaintenanceQuery::MODELS)),
+            'corrections.*.id'   => 'required|integer',
+            'corrections.*.from' => 'required|string',
+            'corrections.*.to'   => 'nullable|string|max:64',
+        ]);
+        collect($data['corrections'])->groupBy(fn ($_) => $_['type'].':'.$_['id'])->each(function ($corrections) {
+            $model = PhoneNumberMaintenanceQuery::MODELS[$corrections[0]['type']]::find($corrections[0]['id']);
+            if (! $model) {
+                return;
+            }
+            $vcard   = $model->vcard;
+            $changed = $corrections->filter(fn ($_) => $vcard->replacePhoneNumber($_['from'], trim($_['to'] ?? '')))->isNotEmpty();
+            if ($changed) {
+                $model->setVcardAttribute($vcard, false);
+                $model->save();
+            }
+        });
+        return response()->noContent();
     }
 }

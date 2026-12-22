@@ -25,12 +25,17 @@ import { MarketingTouchpoint } from '@models/marketing/marketing-touchpoint.mode
 import { CompanyContact } from '@models/company/company-contact.model';
 import { Toast } from '@shards/toast/toast';
 import { TouchpointModalComponent } from '../../shared/touchpoint-modal/touchpoint-modal.component';
+import { MarketingSuppressionBannerComponent } from '@shards/marketing-suppression-banner/marketing-suppression-banner.component';
+import { MarketingConsentsComponent } from '@shards/marketing-consents/marketing-consents.component';
+import { FileService } from '@models/file/file.service';
+import { File } from '@models/file/file.model';
+import { linkedinPeopleSearchUrl } from '@constants/socialmediatypes';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'marketing-prospect-detail',
     templateUrl: './marketing-prospect-detail.component.html',
-    imports: [StackedTableDirective, DatePipe, FormsModule, NgbTooltipModule, Nx, VcardComponent, ToolbarComponent, RteComponent, RouterLink, SpinnerComponent],
+    imports: [StackedTableDirective, DatePipe, FormsModule, NgbTooltipModule, Nx, VcardComponent, ToolbarComponent, RteComponent, RouterLink, SpinnerComponent, MarketingSuppressionBannerComponent, MarketingConsentsComponent],
 })
 export class MarketingProspectDetailComponent {
     #marketingService = inject(MarketingService);
@@ -44,12 +49,27 @@ export class MarketingProspectDetailComponent {
 
     prospect        = linkedSignal(() => this.#prospectRes.value());
     isLoading       = this.#prospectRes.isLoading;
+
+    #files = inject(FileService);
+    reload = () => this.#prospectRes.reload();
+    download = (file: File) => this.#files.download(file);
     vcardCollapsed  = signal(true);
     selectedActivity = signal<MarketingProspectActivity | undefined>(undefined);
     activities      = linkedSignal(() => this.prospect()?.activities ?? []);
 
     pendingActivities   = computed(() => this.activities().filter(a => a.isPending()));
-    completedActivities = computed(() => this.activities().filter(a => a.isFinished()));
+    completedActivities = computed(() => this.activities().filter(a => a.isFinished() || a.isBlocked()));
+    suppressionQuery = computed(() => {
+        const prospect = this.prospect();
+        const email = prospect?.contact_emails[0] ?? '';
+        const company = prospect?.company_contact?.company;
+        return {
+            prospect: prospect?.id,
+            target: 'domain',
+            value: email.split('@')[1] ?? '',
+            ...(company ? { company: company.id, companyName: company.getName() } : {}),
+        };
+    });
     touchpoints = computed(() => this.prospect()?.touchpoints ?? []);
     duplicateProspects = computed(() => this.#duplicatesRes.value()?.prospects ?? []);
     duplicateContacts = computed(() => this.#duplicatesRes.value()?.company_contacts ?? []);
@@ -85,11 +105,9 @@ export class MarketingProspectDetailComponent {
             case 'LINKEDIN':
                 window.open(this.#getLinkedIn()!, '_blank');
                 break;
-            case 'LINKEDIN_SEARCH': {
-                const query = `${this.prospect()?.name() ?? ''} ${this.prospect()?.company() ?? ''}`.trim();
-                window.open(`https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(query)}`, '_blank');
+            case 'LINKEDIN_SEARCH':
+                window.open(linkedinPeopleSearchUrl(this.prospect()?.name(), this.prospect()?.company()), '_blank');
                 break;
-            }
             case 'CALL':
                 window.location.href = `tel:${this.#getPhone()!.replace(/[\s-]/g, '')}`;
                 break;

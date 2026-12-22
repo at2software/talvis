@@ -8,6 +8,8 @@ import { User } from '@models/user/user.model';
 import { LeadSource } from '@models/project/lead-source.model';
 import { MarketingProspectActivity } from './marketing-prospect-activity.model';
 import { MarketingTouchpoint } from './marketing-touchpoint.model';
+import { MarketingConsent, MarketingSuppression } from './marketing-suppression.model';
+import { File } from '@models/file/file.model';
 import { MarketingInitiative } from './marketing-initiative.model';
 import { IHasMarker, Marker } from '@enums/marker';
 import { Model } from '@constants/model/type-discriminators';
@@ -98,6 +100,11 @@ export class MarketingProspect extends VcardClass implements IHasMarker {
     @Type(()=>MarketingInitiative) marketing_initiative?: MarketingInitiative;
     @Type(()=>MarketingProspectActivity) activities?: MarketingProspectActivity[];
     @Type(()=>MarketingTouchpoint) touchpoints?: MarketingTouchpoint[];
+    @Type(()=>MarketingSuppression) marketing_suppressions: MarketingSuppression[] = [];
+    @Type(()=>MarketingConsent) marketing_consents: MarketingConsent[] = [];
+    @Type(()=>File) files: File[] = [];
+    is_existing_customer: boolean = false;
+    contact_emails: string[] = [];
 
     mark = (state: string) =>
         this.httpService.put(`marketing/prospects/${this.id}`, { status: state })

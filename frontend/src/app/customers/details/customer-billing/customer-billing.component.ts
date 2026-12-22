@@ -36,6 +36,7 @@ export class CustomerBillingComponent {
 
     makeDraftInvoice = () => this.makeInvoice(true);
     makeInvoice = (draft = false) => {
+        const servicePeriod = this.invoicingContent().servicePeriod();
         this.invoicingContent().table()?.clear();
         this.#companyService.makeInvoice(
             this.company(),
@@ -44,6 +45,7 @@ export class CustomerBillingComponent {
                 this.#router.navigate(['customers/' + this.company().id + '/invoices/prepare']);
             },
             draft,
+            servicePeriod,
         );
     };
 

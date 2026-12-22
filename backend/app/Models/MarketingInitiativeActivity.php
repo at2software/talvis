@@ -102,11 +102,16 @@ class MarketingInitiativeActivity extends BaseModel {
     public function completeDueForAll(int $userId): int {
         $due = $this->dueProspectActivities($userId)->with('marketingProspect')->get();
 
-        DB::transaction(fn () => $due->each(function (MarketingProspectActivity $activity) {
-            $activity->marketingProspect->markActivityCompleted($activity->id);
-            $activity->refresh()->shiftSucceedingActivities();
-        }));
-        return $due->count();
+        $completed = 0;
+        DB::transaction(function () use ($due, &$completed) {
+            foreach ($due as $activity) {
+                if ($activity->marketingProspect->markActivityCompleted($activity->id)) {
+                    $activity->refresh()->shiftSucceedingActivities();
+                    $completed++;
+                }
+            }
+        });
+        return $completed;
     }
     public static function sharedWithDueCounts(int $userId): Collection {
         return static::query()

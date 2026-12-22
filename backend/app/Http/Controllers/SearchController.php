@@ -40,7 +40,7 @@ class SearchController extends Controller {
                     CompanyContact::select()->whereIn('contact_id', $contactIds)->whereHas('company')->with('company', 'contact')->get()
                 );
             }
-            $allowed('Company') && $collection           = $collection->merge(Project::select()->whereLike('name', $input->query)->wherePreparedOrRunning()->get());
+            $allowed('Project') && $collection           = $collection->merge(Project::select()->whereLike('name', $input->query)->wherePreparedOrRunning()->get());
             $allowed('ProductGroup') && $collection      = $collection->merge(self::GetProductGroups($input->query));
             $allowed('Product') && $collection           = $collection->merge(Product::select()->whereLike('name', $input->query)->with('invoiceItems')->get());
             $allowed('Invoice') && $collection           = $collection->merge(Invoice::select()->whereLike('name', $input->query)->get());

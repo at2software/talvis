@@ -63,7 +63,7 @@
                             <div class="card-body text-warning small"><i>warning</i> no audit schedule configured – add the pipeline again to pick environment, jobs and interval</div>
                         } @else {
                             <div class="card-body d-flex align-items-center gap-3 flex-wrap">
-                                <i class="text-{{ project.last_status === 'retried' ? 'success' : project.last_status ? 'warning' : 'muted' }}">schedule</i>
+                                <i class="text-{{ statusColor(project) }}">{{ project.last_result === 'failed' ? 'error' : 'schedule' }}</i>
                                 <div class="flex-fill">
                                     <div class="d-flex align-items-center gap-1 flex-wrap">
                                         @for (job of project.jobs; track job) {
@@ -76,6 +76,12 @@
                                             {{ project.last_run_at | date: 'short' }} –
                                         }
                                         {{ statusLabel(project.last_status) }}
+                                        @if (project.last_status === 'retried' && project.last_result) {
+                                            · <span class="text-{{ statusColor(project) }}">{{ resultLabel(project.last_result) }}</span>
+                                        }
+                                        @for (job of project.last_failed_jobs ?? []; track job.id) {
+                                            · <a class="text-danger" [href]="project.jobUrl(job.id)" target="_blank" rel="noopener">{{ job.name }} {{ job.status }}</a>
+                                        }
                                         @if (project.lastPipelineUrl(); as url) {
                                             · <a [href]="url" target="_blank" rel="noopener">pipeline #{{ project.last_pipeline_id }}</a>
                                         }

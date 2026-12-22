@@ -52,6 +52,17 @@
                                         <div class="flex-fill" i18n="@@i18n.common.created_at">created at</div>
                                         <div>{{ _invoice.created_at | date }}</div>
                                     </li>
+                                    @if (_invoice.service_from) {
+                                        <li class="list-group-item d-flex py-0 mb-1">
+                                            <div class="flex-fill" i18n="@@i18n.invoice.servicePeriod">service date or period</div>
+                                            <div>
+                                                {{ _invoice.service_from | date }}
+                                                @if (_invoice.service_to && _invoice.service_to !== _invoice.service_from) {
+                                                    – {{ _invoice.service_to | date }}
+                                                }
+                                            </div>
+                                        </li>
+                                    }
                                     @if (!_invoice.paid_at) {
                                         <li class="list-group-item d-flex py-0 mb-1">
                                             <div class="flex-fill" i18n="@@i18n.common.dueAt">due at</div>

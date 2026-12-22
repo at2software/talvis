@@ -3,6 +3,7 @@ import { Router, Routes } from '@angular/router';
 import { map, take } from 'rxjs';
 import { GlobalService } from '@models/global.service';
 import { HrDetailGuard } from './hr-details.guard';
+import { moduleGuard } from '@guards/module.guard';
 
 export const HR_ROUTES: Routes = [
     {
@@ -28,7 +29,7 @@ export const HR_ROUTES: Routes = [
                     { path: 'contact', loadComponent: () => import('./hr-contact/hr-contact.component').then((m) => m.HrContactComponent) },
                     { path: 'working_time', loadComponent: () => import('./hr-foci/hr-foci.component').then((m) => m.HrFociComponent) },
                     { path: 'workload', loadComponent: () => import('./hr-workload/hr-workload-container-component').then((m) => m.HrWorkloadContainerComponent) },
-                    { path: 'vacation', loadComponent: () => import('./hr-vacation/hr-vacation-cols.component').then((m) => m.HrVacationColsComponent) },
+                    { path: 'vacation', canActivate: [moduleGuard('vacation')], loadComponent: () => import('./hr-vacation/hr-vacation-cols.component').then((m) => m.HrVacationColsComponent) },
                     { path: 'employment', loadComponent: () => import('./hr-employment/hr-employment.component').then((m) => m.HrEmploymentComponent) },
                     { path: 'milestones', loadComponent: () => import('./hr-milestones/hr-milestones.component').then((m) => m.HrMilestonesComponent) },
                     { path: '**', redirectTo: 'contact' },

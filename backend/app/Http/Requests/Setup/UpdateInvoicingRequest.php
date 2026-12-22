@@ -10,6 +10,7 @@ class UpdateInvoicingRequest extends FormRequest {
     }
     public function rules(): array {
         return [
+            'INVOICE_SMALL_BUSINESS'   => 'sometimes|boolean',
             'INVOICE_DEFAULT_VAT'      => 'required|numeric|between:0,100',
             'INVOICE_PAYMENT_DURATION' => 'required|integer|between:0,365',
             'INVOICE_HOURLY_WAGE'      => 'nullable|numeric|min:0',

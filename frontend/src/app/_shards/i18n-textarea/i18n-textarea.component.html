@@ -28,7 +28,7 @@
             </div>
         }
     </div>
-    <textarea id="i18n-textarea-input" class="form-control" [(ngModel)]="textValue" [placeholder]="placeholder()" [rows]="rows()"></textarea>
+    <textarea id="i18n-textarea-input" class="form-control" [(ngModel)]="textValue" [placeholder]="placeholder() ?? ''" [rows]="rows()"></textarea>
     @if (showPlaceholderInfo()) {
         <small class="text-muted">
             <span>

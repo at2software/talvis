@@ -16,7 +16,7 @@ class CancelInvoiceAction {
         $lang      = $invoice->company->getLanguage();
         $formality = $invoice->company->getFormality();
 
-        $title = Param::get('INVOICE_CANCEL_TITLE')->localizedValue($lang, $formality) ?? '';
+        $title = Param::get('INVOICE_CANCEL_TITLE')->localizedValue($lang, $formality) ?: __('pdf.cancellation_invoice', [], $lang);
 
         $items = $invoice->invoiceItems;
         $items->each(function (&$_) {

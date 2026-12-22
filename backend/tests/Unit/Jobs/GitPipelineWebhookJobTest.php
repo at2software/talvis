@@ -2,11 +2,21 @@
 
 namespace Tests\Unit\Jobs;
 
+use App\Jobs\ChatSendMessageJob;
 use App\Jobs\GitPipelineWebhookJob;
+use App\Models\PluginLink;
+use App\Models\Project;
+use App\Models\User;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\Bus;
 use ReflectionClass;
 use Tests\TestCase;
 
 class GitPipelineWebhookJobTest extends TestCase {
+    use DatabaseTransactions;
+
+    private const PIPELINE_ID = 4711;
+
     private function render(array $builds): string {
         $job = new GitPipelineWebhookJob(collect(), [], [], $builds);
         $m   = (new ReflectionClass($job))->getMethod('pipelineJobList');
@@ -84,5 +94,63 @@ class GitPipelineWebhookJobTest extends TestCase {
         ]);
 
         $this->assertSame($this->item(10, 'early').' '.$this->item(20, 'late'), $message);
+    }
+    private function runPipeline(string $ref, array $builds, ?string $defaultBranch = 'main', bool $tag = false): void {
+        Bus::fake([ChatSendMessageJob::class]);
+
+        $project = Project::factory()->create(['project_manager_id' => User::factory()->create()->id]);
+        $link    = PluginLink::create(['name' => 'git', 'type' => 'git', 'url' => 'https://git.example/projects/1', ...$project->toPoly()]);
+
+        $gitProject = ['id' => 1, 'name' => 'repo', 'web_url' => 'https://git.example/group/repo'];
+        if ($defaultBranch !== null) {
+            $gitProject['default_branch'] = $defaultBranch;
+        }
+
+        (new GitPipelineWebhookJob(
+            $link->newCollection([$link]),
+            $gitProject,
+            ['status' => 'success', 'ref' => $ref, 'id' => self::PIPELINE_ID, 'tag' => $tag],
+            $builds,
+        ))->handle();
+    }
+    private function assertVulnScanWarning(bool $expected): void {
+        $matches = fn (ChatSendMessageJob $job) => (fn () => $this->cacheId)->call($job) === 'git_vuln_scan_missing_'.self::PIPELINE_ID;
+
+        $expected ? Bus::assertDispatched(ChatSendMessageJob::class, $matches) : Bus::assertNotDispatched(ChatSendMessageJob::class, $matches);
+    }
+    public function test_a_default_branch_pipeline_without_vuln_scan_warns_the_project_manager(): void {
+        $this->runPipeline('develop', [$this->build(10, 'test', 'unit')], defaultBranch: 'develop');
+
+        $this->assertVulnScanWarning(true);
+    }
+    public function test_a_feature_branch_pipeline_without_vuln_scan_does_not_warn(): void {
+        $this->runPipeline('feature/x', [$this->build(10, 'test', 'unit')]);
+
+        $this->assertVulnScanWarning(false);
+    }
+    public function test_a_tag_pipeline_without_vuln_scan_still_warns(): void {
+        $this->runPipeline('v1.2.3', [$this->build(10, 'test', 'unit')], tag: true);
+
+        $this->assertVulnScanWarning(true);
+    }
+    public function test_without_a_default_branch_in_the_payload_main_is_assumed(): void {
+        $this->runPipeline('main', [$this->build(10, 'test', 'unit')], defaultBranch: null);
+
+        $this->assertVulnScanWarning(true);
+    }
+    public function test_without_a_default_branch_in_the_payload_other_branches_do_not_warn(): void {
+        $this->runPipeline('develop', [$this->build(10, 'test', 'unit')], defaultBranch: null);
+
+        $this->assertVulnScanWarning(false);
+    }
+    public function test_an_exempt_default_branch_pipeline_does_not_warn(): void {
+        $this->runPipeline('main', [$this->build(10, 'test', 'unit'), $this->build(11, 'test', GitPipelineWebhookJob::VULN_SCAN_EXEMPT)]);
+
+        $this->assertVulnScanWarning(false);
+    }
+    public function test_a_default_branch_pipeline_with_vuln_scan_does_not_warn(): void {
+        $this->runPipeline('main', [$this->build(10, 'security', 'vuln_scan')]);
+
+        $this->assertVulnScanWarning(false);
     }
 }

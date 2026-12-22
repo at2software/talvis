@@ -496,6 +496,9 @@ class User extends BaseAuthenticatable {
     public static function seedAdmin(): ?self {
         return static::where('email', config('services.admin.email'))->first();
     }
+    public static function findByEmailIgnoringCase(string $email): ?self {
+        return static::whereRaw('LOWER(email) = ?', [mb_strtolower(trim($email))])->first();
+    }
     public static function isSeedAdminRetired(): bool {
         return (bool)Param::get('SYS_SEED_ADMIN_RETIRED')->value;
     }

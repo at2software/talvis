@@ -7,14 +7,17 @@ import { TalvisHttpInterceptor } from '@models/http/http-headers';
 import { AuthenticationService } from '@models/auth.service';
 import { Toast } from '@shards/toast/toast';
 import { EXTENSIONS } from '@app/extensions';
+import { environment } from '@environments/environment';
 
 export { TalvisHttpInterceptor };
 
 const SESSION_NOTICE_INTERVAL_MS = 5000;
 let lastSessionNotice = 0;
 
+const isTalvisApi = (url: string): boolean => new URL(url, window.location.origin).href.startsWith(new URL(environment.envApi, window.location.origin).href);
+
 const sentCurrentToken = (req: HttpRequest<unknown>): boolean => {
-    if (AuthenticationService.sysinfo?.method === 'keycloak') return true;
+    if (AuthenticationService.sysinfo?.method === 'keycloak') return isTalvisApi(req.url);
     const token = getCookie('api_token');
     return !!token && req.headers.get('Authorization') === `Bearer ${token}`;
 };

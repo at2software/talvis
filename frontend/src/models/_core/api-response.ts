@@ -136,6 +136,7 @@ export interface CustomerRevenueScatterDto {
 export interface RevenueCurrentYearDto {
     revenue: number;
     expenses: number;
+    expensesAtYearStart?: number | null;
     current: RevenueEntryDto[];
     last: RevenueMonthEntryDto[];
     revenue12?: RevenueMonthEntryDto[];
@@ -193,66 +194,113 @@ export interface ParticipatingCompanyDto {
 
 export type MonthlyBiasDataDto = TimeValuePointDto<{ projects_count: number }>;
 
-export interface DebriefStatsDto {
-    total_debriefs: number;
-    completed_debriefs: number;
-    draft_debriefs: number;
-    total_problems_recorded: number;
-    avg_problems_per_debrief: number;
-    avg_solution_effectiveness: number;
-    total_unique_problems: number;
-    total_unique_solutions: number;
+export interface DebriefFactsDto {
+    is_time_based: boolean;
+    hours_estimated: number | null;
+    hours_delivery: number;
+    hours_support: number;
+    overrun_hours: number | null;
+    overrun_ratio: number | null;
+    started_at: string | null;
+    finished_at: string | null;
+    duration_days: number | null;
+    deadline_at: string | null;
+    delay_days: number | null;
+    net?: number | null;
+    hourly_rate?: number | null;
+    captured_at: string;
 }
 
-interface CategoryMetaDto {
-    category_id: string;
-    category_name: string;
-    category_color: string;
-    category_icon: string;
+export interface DebriefSummaryDto {
+    projects: number;
+    debriefs: number;
+    drafts: number;
+    budget_projects: number;
+    median_overrun_ratio: number | null;
+    overrun_projects: number;
+    overrun_hours: number;
+    impact_hours: number;
+    open_actions: number;
+    overdue_actions: number;
 }
 
-// Template only - not exported, mirrors the backend's ->only(['id','name','icon']) / Company::onlyAvatar() projection
-interface AvatarRefDto {
-    id: string;
-    name: string;
-    icon: string;
+export interface DebriefProjectRowDto<TProject = Dictionary> {
+    project: TProject;
+    facts: DebriefFactsDto;
+    debriefs: number;
+    drafts: number;
+    rating: number | null;
+    problems_count: number;
+    impact_hours: number;
 }
 
-export interface ProblemSummaryDto {
+export interface DebriefTopicItemDto<TItem = Dictionary, TProject = Dictionary> {
+    type: 'problem' | 'positive';
+    item: TItem;
+    impact_hours: number;
+    severity: 'low' | 'medium' | 'high' | 'critical' | null;
+    projects: TProject[];
+}
+
+export interface DebriefTopicRowDto<TItem = Dictionary, TTopic = Dictionary, TProject = Dictionary> {
+    topic: TTopic;
+    impact_hours: number;
+    negative_projects: TProject[];
+    positive_projects: TProject[];
+    items: DebriefTopicItemDto<TItem, TProject>[];
+}
+
+export interface DebriefCorrelationDto {
+    type: 'problem' | 'positive';
+    topic: { id: string; name: string; color: string };
+    projects_with: number;
+    projects_without: number;
+    overrun_ratio_with: number;
+    overrun_ratio_without: number;
+    delta: number;
+    is_solid: boolean;
+}
+
+export interface DebriefCustomerRowDto<TCompany = Dictionary> {
+    company: TCompany;
+    projects: number;
+    median_overrun_ratio: number | null;
+    support_hours: number;
+    rating: number | null;
+    customer_negatives: number;
+    customer_positives: number;
+}
+
+export interface DebriefInsightsDto<TProject = Dictionary, TItem = Dictionary, TTopic = Dictionary, TCompany = Dictionary, TAction = Dictionary> {
+    summary: DebriefSummaryDto;
+    projects: DebriefProjectRowDto<TProject>[];
+    topics: DebriefTopicRowDto<TItem, TTopic, TProject>[];
+    correlations: DebriefCorrelationDto[];
+    customers: DebriefCustomerRowDto<TCompany>[];
+    actions: TAction[];
+}
+
+export interface DebriefLessonProblemDto {
     id: string;
     title: string;
-    severity?: string;
-    usage_count?: number;
-    projects?: AvatarRefDto[];
+    side: 'customer' | 'internal' | 'third_party' | null;
+    topic: string | null;
+    projects_count: number;
+    impact_hours: number;
 }
 
-export interface CategoryBreakdownDto extends CategoryMetaDto {
-    total_problems: number;
-    severity_counts: { low: number; medium: number; high: number; critical: number };
-    weighted_score: number;
-    problems?: ProblemSummaryDto[];
+export interface DebriefCustomerTrackRecordDto {
+    projects: number;
+    budget_projects: number;
+    median_overrun_ratio: number | null;
+    support_hours: number;
 }
 
-export interface CategoryBreakdownPositivesDto extends CategoryMetaDto {
-    total_positives: number;
-}
-
-export interface TrendDataDto {
-    month: string;
-    debriefs_count: number;
-    problems_count: number;
-}
-
-export interface DebriefStatsResponseDto<TProblem = Dictionary, TSolution = Dictionary, TPositive = Dictionary, TCustomer = Dictionary> {
-    aggregated?: DebriefStatsDto;
-    categories?: CategoryBreakdownDto[];
-    categories_positives?: CategoryBreakdownPositivesDto[];
-    top_problems?: TProblem[];
-    top_solutions?: TSolution[];
-    top_positives?: TPositive[];
-    trends?: TrendDataDto[];
-    top_customers_worst?: TCustomer[];
-    top_customers_best?: TCustomer[];
+export interface DebriefLessonsDto<TAction = Dictionary> {
+    related_projects: number;
+    customer: DebriefCustomerTrackRecordDto | null;
+    actions: TAction[];
+    problems: DebriefLessonProblemDto[];
 }
 
 export interface TeamMemberDataDto {
@@ -553,6 +601,19 @@ export interface InitiativeStatsDto {
 export interface CustomerStatsDto {
     companies?: Company[];
     total_last_year?: number;
+}
+
+export interface PhoneNumberCorrectionDto {
+    type: 'company' | 'contact' | 'company_contact';
+    id: number;
+    name: string;
+    country: string | null;
+    foreign: boolean;
+    company_name: string | null;
+    company_id: number | null;
+    company_contact_id: number | null;
+    current: string;
+    suggested: string;
 }
 
 export interface CustomerLocationDto {
@@ -872,4 +933,68 @@ export interface CompanyNetworkDto {
     connections: Connection[];
     depth: Record<string, number>;
     path: string[];
+}
+
+export interface ContactListRecipientDto {
+    key: string;
+    source: 'rule' | 'manual';
+    is_excluded: boolean;
+    company_id: number;
+    company_contact_id: number | null;
+    company_name: string;
+    customer_number: string;
+    salutation: string;
+    first_name: string;
+    last_name: string;
+    contact_name: string;
+    email: string;
+    street: string;
+    extended: string;
+    zip: string;
+    city: string;
+    country: string;
+    language: string;
+    address: string[];
+    suppression: MarketingSuppressionSummaryDto | null;
+    is_suppressed: boolean;
+}
+
+export interface MarketingSuppressionSummaryDto {
+    id: number;
+    target: 'email' | 'domain' | 'company';
+    value: string | null;
+    reason: 'cease_and_desist' | 'objection' | 'unsubscribe' | 'internal';
+    scope: 'all' | 'email';
+    effective_at: string;
+    expires_at?: string | null;
+    reference?: string | null;
+    file_id?: number | null;
+    company?: { id: number; name: string } | null;
+}
+
+export interface MarketingBlockDto {
+    code: 'marketing_suppressed' | 'marketing_consent_missing' | 'marketing_activity_blocked';
+    error: string;
+    channel?: string | null;
+    suppression?: MarketingSuppressionSummaryDto;
+}
+
+export interface MarketingAddressCheckDto {
+    address: string;
+    is_email: boolean;
+    is_customer: boolean;
+    companies: { id: number; name: string }[];
+    allowed: { email: boolean; other: boolean };
+}
+
+export interface LabelSheetDto {
+    name: string;
+    cols: number;
+    rows: number;
+    width: number;
+    height: number;
+    top: number;
+    left: number;
+    h_pitch: number;
+    v_pitch: number;
 }

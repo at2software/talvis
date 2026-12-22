@@ -14,6 +14,7 @@ import { Prediction } from '../prediction.model';
 import { Project } from '../project/project.model';
 import { Company } from '../company/company.model';
 import { Invoice } from './invoice.model';
+import { defaultVatRate, isSmallBusiness } from './vat';
 import { REPEATING_MULT } from '../expense/expense.model';
 import { map } from 'rxjs';
 import { Type } from '@models/_core/hydrate';
@@ -43,7 +44,7 @@ export class InvoiceItem extends Serializable implements IHasMarker, IHasExtIssu
     ext_issue_id?: string;
     position: number = 0;
     text: string = '';
-    vat_rate: number = 19;
+    vat_rate: number = defaultVatRate();
     vat_reason: string = '';
     price: number = 0;
     qty: number = 1;
@@ -119,12 +120,12 @@ export class InvoiceItem extends Serializable implements IHasMarker, IHasExtIssu
     willAddToSum = () => [InvoiceItemType.Default, InvoiceItemType.Discount, InvoiceItemType.Paydown, InvoiceItemType.Instalment].includes(this.type);
     hasNumbering = () => this.willAddToSum() || this.type === InvoiceItemType.Optional;
 
-    hasVatExceptionWithoutId = (company?: Company) => this.vat_rate === 0 && company?.needs_vat_handling && !(company ?? this.company).vat_id;
+    hasVatExceptionWithoutId = (company?: Company) => defaultVatRate() > 0 && this.vat_rate === 0 && company?.needs_vat_handling && !(company ?? this.company).vat_id;
     hasVatDespiteId = (company?: Company) => {
         const c = company ?? this.company;
         return this.vat_rate > 0 && !!c?.vat_id && !!c.needs_vat_handling && !c.is_domestic;
     };
-    hasVatWhenNotNeeded = (company?: Company) => this.vat_rate > 0 && !(company ?? this.company)?.needs_vat_handling;
+    hasVatWhenNotNeeded = (company?: Company) => this.vat_rate > 0 && (isSmallBusiness() || !(company ?? this.company)?.needs_vat_handling);
     hasImplausibleVat = (company?: Company) => this.hasVatDespiteId(company) || this.hasVatExceptionWithoutId(company) || this.hasVatWhenNotNeeded(company);
     frontendEqualsBackend = (): boolean => this._total == this.total;
     frontendEqualsBackendHover = () => (this.frontendEqualsBackend() ? '' : `frontend value (${this._total} not equal to backend value (${this.total})`);
@@ -216,8 +217,8 @@ export class InvoiceItem extends Serializable implements IHasMarker, IHasExtIssu
         const template = InvoiceItem.fromJson(product.getInvoiceItem()!.snapshot());
         if (company) {
             template.discount = parseFloat(company.getParam('INVOICE_DISCOUNT') ?? '0');
-            if (company.isVatExcempt()) template.vat_rate = 0;
         }
+        if (isSmallBusiness() || company?.isVatExcempt()) template.vat_rate = 0;
         if (product.time_based > 0) {
             template.price = parseFloat(nx().global.setting('INVOICE_HOURLY_WAGE'));
             template.unit_name = nx().global.setting('INVOICE_HOUR_UNIT');

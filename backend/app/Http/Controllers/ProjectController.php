@@ -101,7 +101,7 @@ class ProjectController extends Controller {
         return $this->_index($request, Project::select());
     }
     public function indexForCompany(Request $request, Company $_) {
-        return $this->_index($request, $_->projects());
+        return $this->_index($request, $_->projects()->withSum('foci_unbilled', 'duration'));
     }
     public function indexCoParticipatedProjects(Request $request, Company $_) {
         $builder = Project::whereHas('connectionProjects', fn ($q) => $q->whereHas('connection', fn ($c) => $c->where('company1_id', $_->id)->orWhere('company2_id', $_->id)

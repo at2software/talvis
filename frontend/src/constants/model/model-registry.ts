@@ -18,11 +18,13 @@ import { CompanyContact } from '@models/company/company-contact.model';
 import { Connection } from '@models/company/connection.model';
 import { ConnectionProjects } from '@models/company/connection-projects.model';
 import { Contact } from '@models/company/contact.model';
+import { ContactList } from '@models/contact-list/contact-list.model';
 import { DebriefPositive } from '@models/project/debrief-positive.model';
 import { DebriefProblem } from '@models/project/debrief-problem.model';
 import { DebriefProblemCategory } from '@models/project/debrief-problem-category.model';
 import { DebriefProjectDebrief } from '@models/project/debrief-project-debrief.model';
 import { DebriefSolution } from '@models/project/debrief-solution.model';
+import { DebriefAction } from '@models/project/debrief-action.model';
 import { DeletionLog } from '@models/deletion-log/deletion-log.model';
 import { Encryption } from '@models/encryption/encryption.model';
 import { Expense } from '@models/expense/expense.model';
@@ -40,6 +42,7 @@ import { MarketingActivity } from '@models/marketing/marketing-activity.model';
 import { MarketingInitiative } from '@models/marketing/marketing-initiative.model';
 import { MarketingInitiativeActivity } from '@models/marketing/marketing-initiative-activity.model';
 import { MarketingPerformanceMetric } from '@models/marketing/marketing-performance-metrics.model';
+import { MarketingConsent, MarketingSuppression } from '@models/marketing/marketing-suppression.model';
 import { MarketingProspect } from '@models/marketing/marketing-prospect.model';
 import { MarketingProspectActivity } from '@models/marketing/marketing-prospect-activity.model';
 import { MarketingProspectStats } from '@models/marketing/marketing-prospect-stats.model';
@@ -79,6 +82,8 @@ export const MODEL_REGISTRY: Record<string, any> = {
     'Connection': Connection,
     'ConnectionProjects': ConnectionProjects,
     'Contact': Contact,
+    'ContactList': ContactList,
+    'DebriefAction': DebriefAction,
     'DebriefPositive': DebriefPositive,
     'DebriefProblem': DebriefProblem,
     'DebriefProblemCategory': DebriefProblemCategory,
@@ -104,6 +109,8 @@ export const MODEL_REGISTRY: Record<string, any> = {
     'MarketingProspect': MarketingProspect,
     'MarketingProspectActivity': MarketingProspectActivity,
     'MarketingProspectStats': MarketingProspectStats,
+    'MarketingConsent': MarketingConsent,
+    'MarketingSuppression': MarketingSuppression,
     'MarketingTouchpoint': MarketingTouchpoint,
     'MarketingWorkflow': MarketingWorkflow,
     'Milestone': Milestone,

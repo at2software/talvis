@@ -194,11 +194,8 @@ export class NxService {
                 }
                 return action.on ? action.on() : true;
             })
-            .map((action) =>
-                action.children?.length
-                    ? { ...action, children: NxService._filteredActions(resolved(action.children)) }
-                    : action,
-            );
+            .map((action) => (action.children ? { ...action, children: NxService._filteredActions(resolved(action.children)) } : action))
+            .filter((action) => !action.children || (action.children as NxAction[]).length > 0 || 'action' in action);
     }
 
     static filteredActions = (objects: Nx[]): NxAction[] => NxService._filteredActions(objects.first()?.nx().actions ?? []);

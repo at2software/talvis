@@ -11,6 +11,7 @@ use App\Http\Controllers\CommentController;
 use App\Http\Controllers\CompanyContactController;
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\ContactListController;
 use App\Http\Controllers\CorsController;
 use App\Http\Controllers\DebriefController;
 use App\Http\Controllers\DeletionLogController;
@@ -28,10 +29,12 @@ use App\Http\Controllers\LeadSourceController;
 use App\Http\Controllers\LiveSharingController;
 use App\Http\Controllers\MarketingActivityController;
 use App\Http\Controllers\MarketingAssetController;
+use App\Http\Controllers\MarketingConsentController;
 use App\Http\Controllers\MarketingController;
 use App\Http\Controllers\MarketingInitiativeController;
 use App\Http\Controllers\MarketingMetricController;
 use App\Http\Controllers\MarketingProspectController;
+use App\Http\Controllers\MarketingSuppressionController;
 use App\Http\Controllers\MarketingTouchpointController;
 use App\Http\Controllers\MarketingWorkflowController;
 use App\Http\Controllers\Microsoft365AccountController;
@@ -61,6 +64,7 @@ use App\Http\Controllers\VaultController;
 use App\Http\Controllers\WebhookEndpointController;
 use App\Http\Controllers\WidgetController;
 use App\Http\Middleware\WebDAVAuthMiddleware;
+use App\Http\Requests\Focus\CreateInvoiceItemFromFociRequest;
 use App\Http\Requests\Focus\LinkFociToInvoiceItemRequest;
 use App\Models\Company;
 use App\Models\Connection;
@@ -144,6 +148,8 @@ Route::middleware('auth', 'release.session', 'cache.headers:no_cache;must_revali
 
         Route::prefix('maintenance')->controller(CompanyController::class)->group(function () {
             Route::get('commercial-register', 'maintenanceCommercialRegister');
+            Route::get('phone-numbers', 'maintenancePhoneNumbers');
+            Route::put('phone-numbers', 'updateMaintenancePhoneNumbers')->middleware('role:project_manager|marketing');
         });
         Route::prefix('{_}')->controller(CompanyController::class)->group(function () {
             Route::get('assignees', 'indexAssignees');
@@ -172,7 +178,7 @@ Route::middleware('auth', 'release.session', 'cache.headers:no_cache;must_revali
             Route::post('projects', [CompanyController::class, 'storeProject'])->middleware('role:project_manager|marketing');
 
         })->whereNumber('_');
-        ParamController::getRoute(Company::class);
+        ParamController::getRoute(Company::class, 'role:financial|project_manager|invoicing');
     });
     Route::prefix('company_contacts')->controller(CompanyContactController::class)->group(function () {
         Route::prefix('{_}')->group(function () {});
@@ -196,6 +202,41 @@ Route::middleware('auth', 'release.session', 'cache.headers:no_cache;must_revali
         });
     });
 
+    Route::prefix('marketing-suppressions')->controller(MarketingSuppressionController::class)->group(function () {
+        Route::get('', 'index');
+        Route::post('', 'store');
+        Route::get('check', 'check');
+        Route::post('status', 'status');
+        Route::get('export', 'export');
+        Route::prefix('{marketingSuppression}')->group(function () {
+            Route::get('', 'show');
+            Route::put('', 'update');
+            Route::post('deactivate', 'deactivate');
+            Route::post('document', 'storeDocument');
+        })->whereNumber('marketingSuppression');
+    });
+    Route::prefix('marketing-consents')->controller(MarketingConsentController::class)->group(function () {
+        Route::get('', 'index');
+        Route::post('', 'store')->middleware('role:marketing|project_manager|management');
+        Route::post('{marketingConsent}/revoke', 'revoke')->whereNumber('marketingConsent');
+    });
+
+    Route::prefix('contact-lists')->middleware('role:project_manager|marketing|financial')->controller(ContactListController::class)->group(function () {
+        Route::get('', 'index');
+        Route::post('', 'store');
+        Route::get('label-sheets', 'indexLabelSheets');
+        Route::prefix('{contactList}')->group(function () {
+            Route::get('', 'show');
+            Route::put('', 'update');
+            Route::delete('', 'destroy');
+            Route::get('recipients', 'indexRecipients');
+            Route::post('members', 'storeMember');
+            Route::delete('members', 'destroyMember');
+            Route::get('export', 'export');
+            Route::post('labels', 'labels');
+        })->whereNumber('contactList');
+    });
+
     Route::prefix('expenses')->middleware('role:financial')->group(function () {
         Route::get('/categories', fn () => ExpenseCategory::all());
         Route::get('/bank-transactions', [ExpenseController::class, 'bankTransactions']);
@@ -203,7 +244,11 @@ Route::middleware('auth', 'release.session', 'cache.headers:no_cache;must_revali
 
     Route::prefix('foci')->middleware('role:hr|project_manager')->group(function () {
         Route::get('/uninvoiced/{path}/{id}', fn (string $path, string $id) => (Focus::fromPath($path.'/'.$id) ?? abort(404))->foci_unbilled()->get());
-        Route::post('/create-items/{path}/{id}', fn (string $path, string $id) => (Focus::fromPath($path.'/'.$id) ?? abort(404))->createInvoiceItemsFromFoci(request()));
+        Route::post('/create-items/{path}/{id}', function (CreateInvoiceItemFromFociRequest $request, string $path, string $id) {
+            $parent = Focus::fromPath($path.'/'.$id);
+            abort_unless($parent instanceof Project || $parent instanceof Company, 404);
+            return $parent->createInvoiceItemFromFoci($request);
+        });
         Route::post('/link-item/{path}/{id}', function (LinkFociToInvoiceItemRequest $request, string $path, string $id) {
             $parent = Focus::fromPath($path.'/'.$id);
             abort_unless($parent instanceof Project || $parent instanceof Company, 404);
@@ -408,7 +453,7 @@ Route::middleware('auth', 'release.session', 'cache.headers:no_cache;must_revali
 
     Route::prefix('params')->group(function () {
         Route::get('{key}/history', [ParamController::class, 'history']);
-        Route::prefix('{key}/{type?}/{id?}')->controller(ParamController::class)->group(function () {
+        Route::prefix('{key}')->controller(ParamController::class)->group(function () {
             Route::get('history', 'history');
             Route::get('', 'show');
             Route::post('', 'store');
@@ -494,7 +539,7 @@ Route::middleware('auth', 'release.session', 'cache.headers:no_cache;must_revali
             Route::put('tasks/{task}/assign', [TaskController::class, 'assign']);
             Route::delete('tasks/{task}', [TaskController::class, 'destroy']);
         })->whereNumber('_');
-        ParamController::getRoute(Project::class);
+        ParamController::getRoute(Project::class, 'role:financial|project_manager|invoicing');
         Route::delete('{project}/milestones/wipe-board', [MilestoneController::class, 'destroyAllForProject']);
     });
 
@@ -540,27 +585,24 @@ Route::middleware('auth', 'release.session', 'cache.headers:no_cache;must_revali
             Route::delete('problems/{problem}', 'destroyDebriefProblem');
             Route::post('positives', 'storePositive');
             Route::delete('positives/{positive}', 'destroyDebriefPositive');
+            Route::post('actions', 'storeAction');
         });
         Route::get('positives/search', 'searchPositives');
         Route::put('positives/{positive}', 'updatePositive');
         Route::delete('positives/{positive}', 'destroyPositive');
-        Route::get('stats', 'showStats');
-        Route::get('stats/aggregated', 'showStatsAggregated');
-        Route::get('stats/categories', 'showStatsCategories');
-        Route::get('stats/top-problems', 'showStatsTopProblems');
-        Route::get('stats/top-solutions', 'showStatsTopSolutions');
-        Route::get('stats/top-positives', 'showStatsTopPositives');
-        Route::get('stats/categories-positives', 'showStatsCategoriesPositives');
-        Route::get('stats/trends', 'showStatsTrends');
+        Route::get('insights', 'showInsights');
         Route::post('problems/combine', 'combineProblems');
         Route::post('positives/combine', 'combinePositives');
-        Route::get('stats/top-customers-worst', 'showStatsTopCustomersWorst');
-        Route::get('stats/top-customers-best', 'showStatsTopCustomersBest');
+        Route::get('actions', 'indexActions');
+        Route::put('actions/{action}', 'updateAction');
+        Route::delete('actions/{action}', 'destroyAction');
     });
 
     Route::prefix('projects/{project}/debriefs')->controller(DebriefController::class)->group(function () {
         Route::get('', 'indexProjectDebriefs');
         Route::post('', 'storeDebrief');
+        Route::get('facts', 'showProjectFacts');
+        Route::get('lessons', 'showProjectLessons');
     });
 
     Route::prefix('setup')->middleware('role:admin')->controller(SetupController::class)->group(function () {
@@ -646,7 +688,7 @@ Route::middleware('auth', 'release.session', 'cache.headers:no_cache;must_revali
             });
             Route::post('reset-password', [UserController::class, 'resetPassword'])->middleware('role:admin');
         })->whereNumber('_');
-        Route::middleware('self')->group(fn () => ParamController::getRoute(User::class));
+        ParamController::getRoute(User::class, 'self');
     });
 
     Route::prefix('vacations')->controller(VacationController::class)->group(function () {

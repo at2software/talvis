@@ -24,5 +24,6 @@ export class ProjectComponent {
     }
     tooltip = () => (this.title() ? this.title() : this.project().name + ' (' + Math.round(100 * this.project().progress()) + '%)');
     stateOf = (p: Project): ProjectState | undefined => p.state ?? undefined;
+    colorOf = (p: Project, state?: ProjectState): string => (p.is_time_based && state?.isRunning() ? 'var(--tv-accent-cyan)' : state?.color || '#666666');
     darker = (color: string) => (new Color(color)).darken(15).toHexString();
 }

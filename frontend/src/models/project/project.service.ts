@@ -1,3 +1,4 @@
+import { EMPTY_SERVICE_PERIOD, ServicePeriod, servicePeriodParams } from '@models/invoice/service-period';
 import { Service } from '@angular/core';
 import { Dictionary } from '@constants/constants';
 import { Project } from './project.model';
@@ -73,14 +74,14 @@ export class ProjectService extends TalvisHttpService<Project> {
     indexFeatures = (projectId: string): Observable<InvoiceItem[]> => this.aget(`projects/${projectId}/features`, {}, InvoiceItem);
     indexRepeatingItems = (projectId: string): Observable<InvoiceItem[]> => this.aget(`projects/${projectId}/repeating-items`, {}, InvoiceItem);
 
-    makeInvoice(project: Project, type: TInvoicing, success?: () => unknown, draft = false) {
+    makeInvoice(project: Project, type: TInvoicing, success?: () => unknown, draft = false, servicePeriod: ServicePeriod = EMPTY_SERVICE_PERIOD) {
         const stageMap: Partial<Record<TInvoicing, number>> = {
             [TInvoicing.PartialInvoice]: 2,
             [TInvoicing.SupportInvoice]: 1,
             [TInvoicing.FinalInvoice]: 0,
         };
         const stage = stageMap[type] ?? 0;
-        const params: Dictionary = draft ? { type: stage, draft: 1 } : { type: stage };
+        const params: Dictionary = { type: stage, ...(draft ? { draft: 1 } : {}), ...servicePeriodParams(servicePeriod) };
         const download = nx().global.user!.getFloatParam('INVOICE_DOWNLOAD', 1);
         const done = () => {
             if (!draft) nx().global.onInvoiceCreated.next();

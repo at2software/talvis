@@ -7,6 +7,7 @@ use App\Models\Document;
 use App\Models\File;
 use App\Models\Invoice;
 use App\Models\Project;
+use App\Support\ServicePeriod;
 use horstoeko\zugferd\codelists\ZugferdInvoiceType;
 
 class InvoicePdfService {
@@ -19,10 +20,13 @@ class InvoicePdfService {
         string $documentType = ZugferdInvoiceType::INVOICE,
         ?Invoice $invoice = null,
         ?Project $project = null,
+        ?ServicePeriod $servicePeriod = null,
         bool $draft = false
     ): array {
-        $invoiceNumber                                     = Invoice::getCurrentInvoiceNumber()['value'];
-        [$enhancedItems, $footer, $all, $discounts, $lang] = Invoice::enhancedItemsForPdf($items, $company);
+        $invoiceNumber = Invoice::getCurrentInvoiceNumber()['value'];
+        $vatCategory   = $invoice ? $invoice->vatCategory() : $company->vatCategory();
+
+        [$enhancedItems, $footer, $all, $discounts, $lang, $taxNote] = Invoice::enhancedItemsForPdf($items, $company, $vatCategory);
 
         $content = $this->buildPdfContent(
             $enhancedItems,
@@ -30,9 +34,8 @@ class InvoicePdfService {
             $discounts,
             $prefix,
             $suffix,
-            $title,
-            $invoiceNumber,
-            $lang
+            $lang,
+            $taxNote
         );
 
         $pdfTitle   = $draft ? __('pdf.draft_invoice', [], $lang) : $this->buildPdfTitle($title, $invoiceNumber);
@@ -45,6 +48,8 @@ class InvoicePdfService {
             $invoiceNumber,
             $documentType,
             $project,
+            $vatCategory,
+            $servicePeriod,
             $draft
         );
 
@@ -60,31 +65,13 @@ class InvoicePdfService {
         array $discounts,
         string $prefix,
         string $suffix,
-        string $title,
-        string $invoiceNumber,
-        string $lang = 'de'
+        string $lang,
+        ?string $taxNote
     ): string {
-        $grossAmount = $this->parseGrossAmount($footer, $lang);
-
-        $content = ''; // view('SepaQR', ['qr' => Invoice::getSepaQr($grossAmount, $title.' '.$invoiceNumber)])->render();
-        $content .= $prefix;
-        $content .= Invoice::getInvoiceBlade($items, $footer, $discounts, $lang);
-        $content .= $suffix;
-        return $content;
+        return $prefix.Invoice::getInvoiceBlade($items, $footer, $discounts, $lang, $taxNote).$suffix;
     }
     private function buildPdfTitle(string $title, string $invoiceNumber): string {
         return $title.' '.$invoiceNumber;
-    }
-    private function parseGrossAmount(array $footer, string $lang = 'de'): float {
-        $grossKey    = __('pdf.gross_value', [], $lang);
-        $grossFooter = collect($footer)->firstWhere(0, $grossKey);
-        if (! $grossFooter) {
-            return 0;
-        }
-
-        $amount = str_replace([' EUR', '.'], ['', ''], $grossFooter[1]);
-        $amount = str_replace(',', '.', $amount);
-        return floatval($amount);
     }
     private function generatePdfWithZugferd(
         string $content,
@@ -95,9 +82,14 @@ class InvoicePdfService {
         string $invoiceNumber,
         string $documentType,
         ?Project $project,
+        string $vatCategory,
+        ?ServicePeriod $servicePeriod,
         bool $draft = false
     ): string {
         $headers = [];
+        if ($servicePeriod) {
+            $headers[] = Document::pdfBlockRow($servicePeriod->label($company->getLanguage()), $servicePeriod->format());
+        }
         if ($project) {
             $headers[] = Document::pdfBlockRow(__('pdf.project', [], $company->getLanguage()), $project->name);
             if ($project->po_number) {
@@ -118,6 +110,6 @@ class InvoicePdfService {
         if ($draft) {
             return $pdfString;
         }
-        return Document::makeZUGFeRD($pdfString, $items, $company, $invoiceNumber, $documentType, $project);
+        return Document::makeZUGFeRD($pdfString, $items, $company, $invoiceNumber, $documentType, $project, $vatCategory, $servicePeriod, $invoice);
     }
 }

@@ -269,6 +269,9 @@ class Param extends BaseModel {
         self::$paramCache[$key] = $param;   // save for later use
         return $param;
     }
+    public static function flushCache(): void {
+        self::$paramCache = [];
+    }
     public static function put(string $key, $value): void {
         $param        = self::get($key);
         $param->value = $value ?? '';
@@ -336,6 +339,10 @@ class Param extends BaseModel {
     }
     public static function isWritableBy(string $key, User $user): bool {
         return $user->hasAnyRole(config('params')[$key]['roles'] ?? 'admin');
+    }
+    public static function isObjectAccessibleBy(string $key, User $user): bool {
+        $roles = config('params')[$key]['roles'] ?? null;
+        return $roles === null || $user->hasAnyRole($roles);
     }
     public static function defaultFor(string $key): mixed {
         return config('params')[$key]['default'] ?? null;

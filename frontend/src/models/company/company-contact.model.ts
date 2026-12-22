@@ -6,6 +6,7 @@ import { Company } from './company.model';
 import { Type } from '@models/_core/hydrate';
 import { getCompanyContactActions } from './company-contact.actions';
 import { Model } from '@constants/model/type-discriminators';
+import { MarketingSuppression } from '@models/marketing/marketing-suppression.model';
 import { computed } from '@angular/core';
 import { environment } from '@environments/environment';
 
@@ -30,8 +31,11 @@ export class CompanyContact extends VcardClass {
     @Type(()=>Company) company!: Company;
     @Type(()=>Contact) contact!: Contact;
     @Type(()=>Project) projects!: Project;
+    @Type(()=>MarketingSuppression) marketing_suppressions: MarketingSuppression[] = [];
 
     getPersonal = (): VcardClass | undefined => this.contact;
+    isBirthdayMissing = (): boolean => !this.contact?.card()?.get('BDAY').length;
+    isLinkedinMissing = (): boolean => ![this, this.contact].some((_) => _?.card()?.get('URL').some((row) => row.getType()?.toLowerCase() === 'linkedin'));
 
     frontendUrl = (): string => `/customers/${this.company_id}/contacts/${this.id}`;
 }

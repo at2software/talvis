@@ -8,9 +8,11 @@ import { VcardClass } from '../vcard/vcard-class.model';
 import { Invoice } from '../invoice/invoice.model';
 import { nx } from '@models/_core/nx-bridge';
 import { InvoiceItem } from '../invoice/invoice-item.model';
+import { defaultVatRate } from '../invoice/vat';
 import { HasInvoiceItems } from '@interfaces/hasInvoiceItems.interface';
 import { File } from '../file/file.model';
 import { IHasFiles } from '../file/has-files.interface';
+import { MarketingSuppression } from '@models/marketing/marketing-suppression.model';
 import { Assignee } from '../assignee/assignee.model';
 import { Focus } from '../focus/focus.model';
 import { environment } from '@environments/environment';
@@ -51,6 +53,8 @@ export class Company extends VcardClass implements HasInvoiceItems, IHasFiles, I
     isDraft = (): boolean => this.hasFlag(Company.FLAG_DRAFT);
     hasSepaMandate = (): boolean => !!this.getParam('INVOICE_DD_IBAN') && !!this.getParam('INVOICE_DD_MANDATE');
     isSepaMandateDateMissing = (): boolean => this.hasSepaMandate() && !this.getParam('INVOICE_DD_MANDATE_DATE');
+    isWebsiteMissing = (): boolean => !this.card()?.get('URL').some((row) => !row.isSocialMedia());
+    isCommercialRegisterMissing = (): boolean => /\b(GmbH|AG)\b/.test(this.getName()) && !this.commercial_register;
 
     default_product_id: string = '';
     customer_number: string = '';
@@ -98,8 +102,6 @@ export class Company extends VcardClass implements HasInvoiceItems, IHasFiles, I
     avg_payment_days?: number | null;
     avg_payment_delay_days?: number | null;
     last_invoice_at?: string | null;
-    debrief_problem_count?: number;
-    debrief_positive_count?: number;
     timeline_chart?: ProjectTimelineEntryDto[] = [];
     ml_churn_probability_12m?: number;
     ml_predicted_next_purchase_date?: string;
@@ -116,7 +118,7 @@ export class Company extends VcardClass implements HasInvoiceItems, IHasFiles, I
         const company = this.snapshotAsThis();
         return company.needs_vat_handling === false || (!!company.vat_id && company.is_domestic === false);
     });
-    vatRate = computed(() => this.isVatExcempt() ? 0 : nx().global.user!.getFloatParam('VAT_RATE', 19)!);
+    vatRate = (): number => (this.isVatExcempt() ? 0 : defaultVatRate());
     remarketingOption = computed((): RecurrenceOption => recurrenceOf(this.snapshotAsThis().remarketing_interval));
     remarketingDays = computed((): number => this.remarketingOption().days);
     assignedUsers = computed((): Assignee[] => { this.snapshot(); return this.assignees.filter((_) => _.assignee instanceof User) });
@@ -188,6 +190,7 @@ export class Company extends VcardClass implements HasInvoiceItems, IHasFiles, I
     @Type(()=>CompanyContact) employees!: CompanyContact[];
     @Type(()=>Invoice) invoices!: Invoice[];
     @Type(()=>File) files!: File[];
+    @Type(()=>MarketingSuppression) marketing_suppressions: MarketingSuppression[] = [];
     @Type(()=>Assignee) assignees!: Assignee[];
     @Type(()=>InvoiceItem) upcoming_repeating_invoice_items!: InvoiceItem[];
     @Type(()=>Focus) foci!: Focus[];

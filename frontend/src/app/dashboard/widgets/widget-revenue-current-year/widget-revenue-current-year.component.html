@@ -14,7 +14,7 @@
                 <div echarts [options]="chartOptions()" [initOpts]="{ height: 100 }" style="height: 100px"></div>
             }
             <div class="pt-2" [ngbTooltip]="tipContent" tooltipClass="flexible-tooltip">
-                <progress-bar [height]="3" [progress]="_data.revenue / _data.expenses" [style]="'primary'" overStyle="success"></progress-bar>
+                <progress-bar [height]="3" [progress]="_data.revenue / annualCost()" [style]="'primary'" overStyle="success"></progress-bar>
             </div>
             <ng-template #tipContent>
                 <ul class="list-group" style="width: auto !important">
@@ -39,14 +39,14 @@
                             <span i18n="@@i18n.dashboard.monthlyEarnings">monthly earnings</span>
                             <span class="notranslate">:</span>
                         </div>
-                        <div class="font-monospace text-end">{{ avgMonthlyRevenue() - avgCostYtd() | money }}</div>
+                        <div class="font-monospace text-end">{{ avgMonthlyEarnings() | money }}</div>
                     </li>
                     <li class="list-group-item hstack text-nowrap gap-2">
                         <div class="text-truncate flex-fill text-start">
                             <span i18n="@@i18n.dashboard.estimatedEarningsThisYear">estimated earnings this year</span>
                             <span class="notranslate">:</span>
                         </div>
-                        <div class="font-monospace text-end">{{ (avgMonthlyRevenue() - avgCostYtd()) * 12 | money }}</div>
+                        <div class="font-monospace text-end">{{ estimatedEarnings() | money }}</div>
                     </li>
                 </ul>
             </ng-template>

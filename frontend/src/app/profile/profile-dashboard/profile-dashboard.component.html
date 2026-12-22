@@ -1,23 +1,30 @@
+@let _vacation = global.moduleEnabled('vacation');
 <scrollbar>
     <div class="row" style="height: 100%">
         <div class="col-md-3">
-            <profile-vacation-widget></profile-vacation-widget>
+            @if (_vacation) {
+                <profile-vacation-widget></profile-vacation-widget>
+            }
 
             <div class="card mb-3">
                 <div class="card-header" i18n="@@i18n.common.tools">tools</div>
                 <ul class="list-group">
-                    <li class="list-group-item list-group-item-action text-primary pointer" routerLink="/profile/sick-note">
-                        <i class="me-2">health_and_safety</i>
-                        <span i18n="@@i18n.common.sickNote">sick note</span>
-                    </li>
-                    <li class="list-group-item list-group-item-action text-primary pointer" routerLink="/profile/vacation-request">
-                        <i class="me-2">beach_access</i>
-                        <span i18n="@@i18n.common.timeOffRequest">time off request</span>
-                    </li>
-                    <li class="list-group-item list-group-item-action text-primary pointer" routerLink="/profile/travel-expenses">
-                        <i class="me-2">flight</i>
-                        <span i18n="@@i18n.profile.travelExpenses">travel expenses</span>
-                    </li>
+                    @if (_vacation) {
+                        <li class="list-group-item list-group-item-action text-primary pointer" routerLink="/profile/sick-note">
+                            <i class="me-2">health_and_safety</i>
+                            <span i18n="@@i18n.common.sickNote">sick note</span>
+                        </li>
+                        <li class="list-group-item list-group-item-action text-primary pointer" routerLink="/profile/vacation-request">
+                            <i class="me-2">beach_access</i>
+                            <span i18n="@@i18n.common.timeOffRequest">time off request</span>
+                        </li>
+                    }
+                    @if (global.moduleEnabled('travel_expenses')) {
+                        <li class="list-group-item list-group-item-action text-primary pointer" routerLink="/profile/travel-expenses">
+                            <i class="me-2">flight</i>
+                            <span i18n="@@i18n.profile.travelExpenses">travel expenses</span>
+                        </li>
+                    }
                     <li class="list-group-item list-group-item-action text-primary pointer" routerLink="/profile/vcard">
                         <i class="me-2">badge</i>
                         <span i18n="@@i18n.profile.myCard">my card</span>

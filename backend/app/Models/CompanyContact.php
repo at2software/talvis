@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Builders\CompanyContactBuilder;
 use App\Traits\HasI18nTrait;
 use App\Traits\VcardTrait;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class CompanyContact extends BaseModel {
@@ -29,6 +30,9 @@ class CompanyContact extends BaseModel {
     }
     public function getIconAttribute() {
         return 'companies/'.$this->company_id.'/icon?'.($this->updated_at ? $this->updated_at->timestamp : '');
+    }
+    public function appendMarketingSuppressions(?Collection $active = null): static {
+        return $this->setAttribute('marketing_suppressions', MarketingSuppression::forCompanyContact($this, $active)->load(['company:id,vcard', 'file:id,name,mime'])->values());
     }
     public function company() {
         return $this->belongsTo(Company::class);
@@ -115,7 +119,7 @@ class CompanyContact extends BaseModel {
             'prefix'         => $n[3],
             'suffix'         => $n[4],
             'salutation'     => strlen($n[3]) ? $n[3] : $this->salutation,
-            'fullSalutation' => (strlen($n[3]) ? $n[3] : $this->salutation).' '.$n[1].' '.$n[0],
+            'fullSalutation' => trim((strlen($n[3]) ? $n[3] : $this->salutation).' '.$n[1].' '.$n[0]),
         ];
     }
     public function getLanguage(): string {

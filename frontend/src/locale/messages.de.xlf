@@ -670,6 +670,96 @@
         <target>Integrationen</target>
       </segment>
     </unit>
+    <unit id="i18n.settings.modules.title">
+      <segment>
+        <source>modules</source>
+        <target>Module</target>
+      </segment>
+    </unit>
+    <unit id="i18n.settings.modules.preset">
+      <segment>
+        <source>preset</source>
+        <target>Voreinstellung</target>
+      </segment>
+    </unit>
+    <unit id="i18n.settings.modules.presetTeam">
+      <segment>
+        <source>team / agency</source>
+        <target>Team / Agentur</target>
+      </segment>
+    </unit>
+    <unit id="i18n.settings.modules.presetSolo">
+      <segment>
+        <source>sole proprietor</source>
+        <target>Einzelunternehmer</target>
+      </segment>
+    </unit>
+    <unit id="i18n.settings.modules.presetCustom">
+      <segment>
+        <source>custom</source>
+        <target>Benutzerdefiniert</target>
+      </segment>
+    </unit>
+    <unit id="i18n.settings.modules.presetHint">
+      <segment>
+        <source>a preset switches the modules below; you can adjust each one afterwards</source>
+        <target>Eine Voreinstellung schaltet die Module unten passend um; danach lässt sich jedes einzeln anpassen.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.settings.modules.hint">
+      <segment>
+        <source>disabled modules are hidden for all users; their data stays untouched and reappears once the module is enabled again</source>
+        <target>Deaktivierte Module sind für alle Benutzer ausgeblendet. Ihre Daten bleiben erhalten und erscheinen wieder, sobald das Modul aktiviert wird.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.settings.modules.vacation">
+      <segment>
+        <source>vacation & absences</source>
+        <target>Urlaub & Abwesenheiten</target>
+      </segment>
+    </unit>
+    <unit id="i18n.settings.modules.marketingDescription">
+      <segment>
+        <source>campaigns, prospects and marketing tasks</source>
+        <target>Kampagnen, Interessenten und Marketing-Aufgaben</target>
+      </segment>
+    </unit>
+    <unit id="i18n.settings.modules.productsDescription">
+      <segment>
+        <source>product catalogue and pricing</source>
+        <target>Produktkatalog und Preise</target>
+      </segment>
+    </unit>
+    <unit id="i18n.settings.modules.hrDescription">
+      <segment>
+        <source>team management, workload, employment and team widgets</source>
+        <target>Teamverwaltung, Auslastung, Anstellung und Team-Widgets</target>
+      </segment>
+    </unit>
+    <unit id="i18n.settings.modules.vacationDescription">
+      <segment>
+        <source>vacation requests, sick notes, chat status and automatic replies</source>
+        <target>Urlaubsanträge, Krankmeldungen, Chat-Status und automatische Abwesenheitsnotizen</target>
+      </segment>
+    </unit>
+    <unit id="i18n.settings.modules.travelExpensesDescription">
+      <segment>
+        <source>travel expense reports in the profile</source>
+        <target>Reisekostenabrechnungen im Profil</target>
+      </segment>
+    </unit>
+    <unit id="i18n.settings.modules.calendarDescription">
+      <segment>
+        <source>shared calendar module</source>
+        <target>Gemeinsamer Kalender</target>
+      </segment>
+    </unit>
+    <unit id="i18n.settings.modules.sentinelsDescription">
+      <segment>
+        <source>automated workflows (triggers are paused while disabled)</source>
+        <target>Automatisierte Abläufe (Auslöser ruhen, solange deaktiviert)</target>
+      </segment>
+    </unit>
     <unit id="i18n.settings.system">
       <segment>
         <source>system</source>
@@ -834,8 +924,8 @@
     </unit>
     <unit id="i18n.commands.cronGitlabAudits">
       <segment>
-        <source>Re-runs the audit jobs of all audit projects in GitLab.</source>
-        <target>Startet die Audit-Jobs aller Audit-Projekte in GitLab neu.</target>
+        <source>Re-runs the audit jobs of all audit projects in GitLab and emails failed results.</source>
+        <target>Startet die Audit-Jobs aller Audit-Projekte in GitLab neu und meldet fehlgeschlagene Ergebnisse per E-Mail.</target>
       </segment>
     </unit>
     <unit id="i18n.commands.cronAddCompanyNewsComments">
@@ -934,10 +1024,10 @@
         <target>Löscht verwaiste Vorschaubilder und erzeugt fehlende neu.</target>
       </segment>
     </unit>
-    <unit id="i18n.commands.knownseqCleanupDrafts">
+    <unit id="i18n.commands.conversationCleanupDrafts">
       <segment>
-        <source>Deletes abandoned KnownSeq draft companies older than 24 hours.</source>
-        <target>Löscht verwaiste KnownSeq-Entwurfsfirmen, die älter als 24 Stunden sind.</target>
+        <source>Deletes abandoned conversation draft companies older than 24 hours.</source>
+        <target>Löscht verwaiste Gesprächs-Entwurfsfirmen, die älter als 24 Stunden sind.</target>
       </segment>
     </unit>
     <unit id="i18n.commands.demoSeed">
@@ -2452,37 +2542,43 @@
         <target>Unternehmen suchen...</target>
       </segment>
     </unit>
-    <unit id="i18n.customers.whatIsKnownSequitur">
+    <unit id="i18n.customers.conversation">
       <segment>
-        <source>what is known sequitur</source>
-        <target>Was ist Known Sequitur</target>
+        <source>conversation</source>
+        <target>Gespräch</target>
       </segment>
     </unit>
-    <unit id="i18n.knownseq.description">
+    <unit id="i18n.customers.whatIsConversation">
       <segment>
-        <source>Known Sequitur is your comprehensive call management interface for handling customer interactions while on the phone. It provides everything you need during a call: add new projects and leads, update existing project information, capture additional contact details and employees, view important customer statistics, and identify missing information (like birthdays or lead sources) so you can ask the caller directly.</source>
-        <target>Known Sequitur ist Ihre umfassende Anrufverwaltungsoberfläche für die Bearbeitung von Kundeninteraktionen während des Telefonats. Es bietet alles, was Sie während eines Anrufs benötigen: neue Projekte und Leads hinzufügen, bestehende Projektinformationen aktualisieren, zusätzliche Kontaktdaten und Mitarbeiter erfassen, wichtige Kundenstatistiken einsehen und fehlende Informationen (wie Geburtstage oder Lead-Quellen) identifizieren, damit Sie den Anrufer direkt fragen können.</target>
+        <source>what is the conversation view</source>
+        <target>Was ist die Gesprächsansicht</target>
       </segment>
     </unit>
-    <unit id="i18n.knownseq.getting_started">
+    <unit id="i18n.conversation.description">
+      <segment>
+        <source>The conversation view is your comprehensive call management interface for handling customer interactions while on the phone. It provides everything you need during a call: add new projects and leads, update existing project information, capture additional contact details and employees, view important customer statistics, and identify missing information (like birthdays or lead sources) so you can ask the caller directly.</source>
+        <target>Die Gesprächsansicht ist Ihre umfassende Anrufverwaltungsoberfläche für die Bearbeitung von Kundeninteraktionen während des Telefonats. Sie bietet alles, was Sie während eines Anrufs benötigen: neue Projekte und Leads hinzufügen, bestehende Projektinformationen aktualisieren, zusätzliche Kontaktdaten und Mitarbeiter erfassen, wichtige Kundenstatistiken einsehen und fehlende Informationen (wie Geburtstage oder Lead-Quellen) identifizieren, damit Sie den Anrufer direkt fragen können.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.conversation.getting_started">
       <segment>
         <source>Getting Started</source>
         <target>Erste Schritte</target>
       </segment>
     </unit>
-    <unit id="i18n.knownseq.search_contact">
+    <unit id="i18n.conversation.search_contact">
       <segment>
         <source>Use the search field on the left to find and open an existing contact</source>
         <target>Verwenden Sie das Suchfeld auf der linken Seite, um einen bestehenden Kontakt zu finden und zu öffnen</target>
       </segment>
     </unit>
-    <unit id="i18n.knownseq.start_tracking">
+    <unit id="i18n.conversation.start_tracking">
       <segment>
         <source>Once selected, you'll be taken to the customer's tracking dashboard</source>
         <target>Nach der Auswahl werden Sie zum Tracking-Dashboard des Kunden weitergeleitet</target>
       </segment>
     </unit>
-    <unit id="i18n.knownseq.phone_integration">
+    <unit id="i18n.conversation.phone_integration">
       <segment>
         <source>Phone Client Integration</source>
         <target>Telefonintegration</target>
@@ -2490,29 +2586,29 @@
     </unit>
     <unit id="i18n.customers.connectYourPhoneClientTo">
       <segment>
-        <source>connect your phone client to automatically open known sequitur when receiving calls</source>
-        <target>Verbinden Sie Ihren Telefonclient, um Known Sequitur beim Empfang von Anrufen automatisch zu öffnen</target>
+        <source>connect your phone client to automatically open the conversation view when receiving calls</source>
+        <target>Verbinden Sie Ihren Telefonclient, um die Gesprächsansicht beim Empfang von Anrufen automatisch zu öffnen</target>
       </segment>
     </unit>
-    <unit id="i18n.knownseq.phone_integration_note">
+    <unit id="i18n.conversation.phone_integration_note">
       <segment>
         <source>Replace <ph id="0" equiv="INTERPOLATION" disp="{{ '{' }}" />phoneNumber<ph id="1" equiv="INTERPOLATION_1" disp="{{ '}' }}" /> with the actual caller's phone number. This will automatically look up the customer or allow you to create/link a new one.</source>
         <target>Ersetzen Sie <ph id="0" equiv="INTERPOLATION" disp="{{ '{' }}" />phoneNumber<ph id="1" equiv="INTERPOLATION_1" disp="{{ '}' }}" /> durch die tatsächliche Telefonnummer des Anrufers. Dies wird automatisch den Kunden nachschlagen oder Ihnen ermöglichen, einen neuen zu erstellen/verknüpfen.</target>
       </segment>
     </unit>
-    <unit id="i18n.knownseq.caller_not_resolved">
+    <unit id="i18n.conversation.caller_not_resolved">
       <segment>
         <source>Could Not Resolve Caller</source>
         <target>Anrufer konnte nicht aufgelöst werden</target>
       </segment>
     </unit>
-    <unit id="i18n.knownseq.unknown_number">
+    <unit id="i18n.conversation.unknown_number">
       <segment>
         <source>Unknown Phone Number</source>
         <target>Unbekannte Telefonnummer</target>
       </segment>
     </unit>
-    <unit id="i18n.knownseq.number_not_found">
+    <unit id="i18n.conversation.number_not_found">
       <segment>
         <source>The phone number <pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{number}}" /></pc> could not be resolved to any existing customer in your database.</source>
         <target>Die Telefonnummer <pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{number}}" /></pc> konnte keinem bestehenden Kunden in Ihrer Datenbank zugeordnet werden.</target>
@@ -2524,19 +2620,19 @@
         <target>Um mit diesem Anruf fortzufahren, können Sie entweder</target>
       </segment>
     </unit>
-    <unit id="i18n.knownseq.link_existing">
+    <unit id="i18n.conversation.link_existing">
       <segment>
         <source>Link this number to an existing company</source>
         <target>Diese Nummer mit einem bestehenden Unternehmen verknüpfen</target>
       </segment>
     </unit>
-    <unit id="i18n.knownseq.create_new">
+    <unit id="i18n.conversation.create_new">
       <segment>
         <source>Create a new company for this caller</source>
         <target>Ein neues Unternehmen für diesen Anrufer erstellen</target>
       </segment>
     </unit>
-    <unit id="i18n.knownseq.use_left_panel">
+    <unit id="i18n.conversation.use_left_panel">
       <segment>
         <source>Use the options in the left panel to get started.</source>
         <target>Verwenden Sie die Optionen im linken Bereich, um zu beginnen.</target>
@@ -2726,6 +2822,48 @@
       <segment>
         <source>commercial register</source>
         <target>Handelsregister</target>
+      </segment>
+    </unit>
+    <unit id="i18n.customers.phoneNumbers">
+      <segment>
+        <source>phone numbers</source>
+        <target>Telefonnummern</target>
+      </segment>
+    </unit>
+    <unit id="i18n.customers.onlyWithRevenueLast24Months">
+      <segment>
+        <source>only customers with revenue in the last 24 months</source>
+        <target>Nur Kunden mit Umsatz in den letzten 24 Monaten</target>
+      </segment>
+    </unit>
+    <unit id="i18n.customers.nonInternationalPhoneNumbers">
+      <segment>
+        <source>phone numbers not in international format</source>
+        <target>Telefonnummern nicht im internationalen Format</target>
+      </segment>
+    </unit>
+    <unit id="i18n.customers.applyAllSuggestions">
+      <segment>
+        <source>apply all suggestions</source>
+        <target>Alle Vorschläge übernehmen</target>
+      </segment>
+    </unit>
+    <unit id="i18n.common.suggestion">
+      <segment>
+        <source>suggestion</source>
+        <target>Vorschlag</target>
+      </segment>
+    </unit>
+    <unit id="i18n.customers.applySuggestion">
+      <segment>
+        <source>apply suggestion</source>
+        <target>Vorschlag übernehmen</target>
+      </segment>
+    </unit>
+    <unit id="i18n.customers.removePhoneNumber">
+      <segment>
+        <source>remove phone number</source>
+        <target>Telefonnummer entfernen</target>
       </segment>
     </unit>
     <unit id="i18n.common.birthdays">
@@ -3088,55 +3226,85 @@
         <target>Import aus Impressum</target>
       </segment>
     </unit>
-    <unit id="i18n.knownseq.unknown_caller">
+    <unit id="i18n.conversation.unknown_caller">
       <segment>
         <source>unknown caller — start taking notes</source>
         <target>Unbekannter Anrufer – jetzt Notizen aufnehmen</target>
       </segment>
     </unit>
-    <unit id="i18n.knownseq.keep_caller">
+    <unit id="i18n.conversation.keep_caller">
       <segment>
         <source>keep caller</source>
         <target>Anrufer speichern</target>
       </segment>
     </unit>
-    <unit id="i18n.knownseq.edit_company">
+    <unit id="i18n.conversation.favoritesOnly">
       <segment>
-        <source>edit company details</source>
-        <target>Firmendetails bearbeiten</target>
+        <source>show favorites only</source>
+        <target>Nur Favoriten anzeigen</target>
       </segment>
     </unit>
-    <unit id="i18n.knownseq.caller_number">
+    <unit id="i18n.conversation.noFavorites">
+      <segment>
+        <source>no favorite contacts</source>
+        <target>Keine favorisierten Kontakte</target>
+      </segment>
+    </unit>
+    <unit id="i18n.conversation.questions">
+      <segment>
+        <source>questions</source>
+        <target>Rückfragen</target>
+      </segment>
+    </unit>
+    <unit id="i18n.conversation.websiteMissing">
+      <segment>
+        <source>website missing</source>
+        <target>Website fehlt</target>
+      </segment>
+    </unit>
+    <unit id="i18n.conversation.commercialRegisterMissing">
+      <segment>
+        <source>commercial register missing</source>
+        <target>Handelsregister fehlt</target>
+      </segment>
+    </unit>
+    <unit id="i18n.conversation.noQuestions">
+      <segment>
+        <source>no open questions</source>
+        <target>Keine offenen Rückfragen</target>
+      </segment>
+    </unit>
+    <unit id="i18n.conversation.caller_number">
       <segment>
         <source>caller number</source>
         <target>Rufnummer</target>
       </segment>
     </unit>
-    <unit id="i18n.knownseq.lookup">
+    <unit id="i18n.conversation.lookup">
       <segment>
         <source>reverse lookup</source>
         <target>Rückwärtssuche</target>
       </segment>
     </unit>
-    <unit id="i18n.knownseq.number_unrecognized">
+    <unit id="i18n.conversation.number_unrecognized">
       <segment>
         <source>could not classify this number</source>
         <target>Nummer konnte nicht zugeordnet werden</target>
       </segment>
     </unit>
-    <unit id="i18n.knownseq.caller_name">
+    <unit id="i18n.conversation.caller_name">
       <segment>
         <source>caller name</source>
         <target>Anrufername</target>
       </segment>
     </unit>
-    <unit id="i18n.knownseq.discard_caller">
+    <unit id="i18n.conversation.discard_caller">
       <segment>
         <source>discard caller?</source>
         <target>Anrufer verwerfen?</target>
       </segment>
     </unit>
-    <unit id="i18n.knownseq.discard_caller_confirm">
+    <unit id="i18n.conversation.discard_caller_confirm">
       <segment>
         <source>Discard this caller and everything noted during the call?</source>
         <target>Diesen Anrufer und alle während des Gesprächs erfassten Notizen verwerfen?</target>
@@ -6935,12 +7103,6 @@
         <target>Alle</target>
       </segment>
     </unit>
-    <unit id="i18n.debrief.severity">
-      <segment>
-        <source>Severity</source>
-        <target>Schweregrad</target>
-      </segment>
-    </unit>
     <unit id="i18n.debrief.severityLow">
       <segment>
         <source>Low</source>
@@ -6977,58 +7139,10 @@
         <target>Zusammenfassung</target>
       </segment>
     </unit>
-    <unit id="i18n.debrief.totalDebriefs">
-      <segment>
-        <source>Total Debriefs</source>
-        <target>Nachbesprechungen gesamt</target>
-      </segment>
-    </unit>
-    <unit id="i18n.debrief.avgProblems">
-      <segment>
-        <source>Avg Problems/Debrief</source>
-        <target>Durchschn. Probleme/Nachbesprechung</target>
-      </segment>
-    </unit>
-    <unit id="i18n.debrief.avgEffectiveness">
-      <segment>
-        <source>Avg Solution Rating</source>
-        <target>Durchschn. Lösungsbewertung</target>
-      </segment>
-    </unit>
-    <unit id="i18n.debrief.problemDistributionByCategory">
-      <segment>
-        <source>problem distribution by category</source>
-        <target>Problemverteilung nach Kategorie</target>
-      </segment>
-    </unit>
-    <unit id="i18n.debrief.totalProblems">
-      <segment>
-        <source>Total Problems</source>
-        <target>Probleme gesamt</target>
-      </segment>
-    </unit>
-    <unit id="i18n.debrief.topProblems">
-      <segment>
-        <source>Top Problems</source>
-        <target>Häufigste Probleme</target>
-      </segment>
-    </unit>
     <unit id="i18n.debrief.noProblems">
       <segment>
         <source>No problems recorded yet</source>
         <target>Noch keine Probleme erfasst</target>
-      </segment>
-    </unit>
-    <unit id="i18n.debrief.topSolutions">
-      <segment>
-        <source>Top Solutions</source>
-        <target>Häufigste Lösungen</target>
-      </segment>
-    </unit>
-    <unit id="i18n.debrief.noSolutions">
-      <segment>
-        <source>No solutions recorded yet</source>
-        <target>Noch keine Lösungen erfasst</target>
       </segment>
     </unit>
     <unit id="i18n.projects.latestVersions">
@@ -7481,36 +7595,6 @@
         <target>Keine Probleme gefunden</target>
       </segment>
     </unit>
-    <unit id="i18n.debrief.unlinkSolution">
-      <segment>
-        <source>Unlink solution</source>
-        <target>Lösung entfernen</target>
-      </segment>
-    </unit>
-    <unit id="i18n.debrief.searchSolutions">
-      <segment>
-        <source>Search or add solution...</source>
-        <target>Lösung suchen oder hinzufügen...</target>
-      </segment>
-    </unit>
-    <unit id="i18n.debrief.noSolutionsFound">
-      <segment>
-        <source>No solutions found</source>
-        <target>Keine Lösungen gefunden</target>
-      </segment>
-    </unit>
-    <unit id="i18n.debrief.createSolution">
-      <segment>
-        <source>Create new solution</source>
-        <target>Neue Lösung erstellen</target>
-      </segment>
-    </unit>
-    <unit id="i18n.debrief.solutionTitle">
-      <segment>
-        <source>Solution title...</source>
-        <target>Lösungstitel...</target>
-      </segment>
-    </unit>
     <unit id="i18n.common.budgetAllocation">
       <segment>
         <source>budget allocation</source>
@@ -7709,12 +7793,6 @@
         <target>Nachbesprechung erneut öffnen</target>
       </segment>
     </unit>
-    <unit id="i18n.debrief.problemDistribution">
-      <segment>
-        <source>Problem Distribution by Category</source>
-        <target>Problemverteilung nach Kategorie</target>
-      </segment>
-    </unit>
     <unit id="i18n.debrief.summaryNotes">
       <segment>
         <source>Summary Notes</source>
@@ -7733,22 +7811,10 @@
         <target>Probleme</target>
       </segment>
     </unit>
-    <unit id="i18n.debrief.solutions">
-      <segment>
-        <source>Solutions</source>
-        <target>Lösungen</target>
-      </segment>
-    </unit>
     <unit id="i18n.debrief.whatWentWell">
       <segment>
         <source>What Went Well</source>
         <target>Was gut gelaufen ist</target>
-      </segment>
-    </unit>
-    <unit id="i18n.debrief.noCategory">
-      <segment>
-        <source>No Category</source>
-        <target>Keine Kategorie</target>
       </segment>
     </unit>
     <unit id="i18n.debrief.addPositivePlaceholder">
@@ -8319,6 +8385,18 @@
       <segment>
         <source>new item</source>
         <target>neue Position</target>
+      </segment>
+    </unit>
+    <unit id="i18n.projects.roundUpQuarterHour">
+      <segment>
+        <source>round up to the next quarter hour</source>
+        <target>auf die nächste Viertelstunde aufrunden</target>
+      </segment>
+    </unit>
+    <unit id="i18n.projects.selectAllLastMonth">
+      <segment>
+        <source>select all of last month</source>
+        <target>alle des letzten Monats auswählen</target>
       </segment>
     </unit>
     <unit id="i18n.projects.linkToSupportItem">
@@ -9289,6 +9367,12 @@
         <target>mit Mattermost-Benutzer verknüpfen</target>
       </segment>
     </unit>
+    <unit id="i18n.assignee.changeRole">
+      <segment>
+        <source>change role to...</source>
+        <target>Rolle ändern in...</target>
+      </segment>
+    </unit>
     <unit id="i18n.assignee.addRole">
       <segment>
         <source>add role...</source>
@@ -9949,19 +10033,19 @@
         <target>Wiederholung</target>
       </segment>
     </unit>
-    <unit id="i18n.knownseq.what_is_knownseq">
+    <unit id="i18n.conversation.what_is_conversation">
       <segment>
-        <source>What is Known Sequitur?</source>
-        <target>Was ist Known Sequitur?</target>
+        <source>What is the conversation view?</source>
+        <target>Was ist die Gesprächsansicht?</target>
       </segment>
     </unit>
-    <unit id="i18n.knownseq.phone_integration_description">
+    <unit id="i18n.conversation.phone_integration_description">
       <segment>
-        <source>Connect your phone client to automatically open Known Sequitur when receiving calls:</source>
-        <target>Verbinden Sie Ihren Telefonclient, um Known Sequitur beim Empfang von Anrufen automatisch zu öffnen:</target>
+        <source>Connect your phone client to automatically open the conversation view when receiving calls:</source>
+        <target>Verbinden Sie Ihren Telefonclient, um die Gesprächsansicht beim Empfang von Anrufen automatisch zu öffnen:</target>
       </segment>
     </unit>
-    <unit id="i18n.knownseq.resolution_options">
+    <unit id="i18n.conversation.resolution_options">
       <segment>
         <source>To proceed with this call, you can either:</source>
         <target>Um mit diesem Anruf fortzufahren, können Sie entweder:</target>
@@ -10531,34 +10615,10 @@
         <target>überfällig</target>
       </segment>
     </unit>
-    <unit id="i18n.debrief.category">
-      <segment>
-        <source>Category</source>
-        <target>Kategorie</target>
-      </segment>
-    </unit>
     <unit id="i18n.debrief.completed">
       <segment>
         <source>Completed</source>
         <target>Abgeschlossen</target>
-      </segment>
-    </unit>
-    <unit id="i18n.debrief.completedOn">
-      <segment>
-        <source>Debrief completed on</source>
-        <target>Nachbesprechung abgeschlossen am</target>
-      </segment>
-    </unit>
-    <unit id="i18n.debrief.createProblem">
-      <segment>
-        <source>Create</source>
-        <target>Erstellen</target>
-      </segment>
-    </unit>
-    <unit id="i18n.debrief.reopened">
-      <segment>
-        <source>Debrief reopened</source>
-        <target>Nachbesprechung erneut geöffnet</target>
       </segment>
     </unit>
     <unit id="i18n.invoices.combinedResult">
@@ -10767,8 +10827,8 @@
     </unit>
     <unit id="i18n.placeholder.salutation">
       <segment>
-        <source>full salutation line, localized and formal/informal based on contact settings</source>
-        <target>vollständige Anredezeile, lokalisiert und formell/informell gemäß Kontakteinstellungen</target>
+        <source>only the title: "Herr" / "Frau" or "Mr." / "Mrs.", an academic title takes precedence</source>
+        <target>nur die Anrede: „Herr“ / „Frau“ bzw. „Mr.“ / „Mrs.“, ein akademischer Titel hat Vorrang</target>
       </segment>
     </unit>
     <unit id="i18n.placeholder.firstName">
@@ -11119,36 +11179,6 @@
         <target>Klicken Sie auf „Monitor hinzufügen", um den Herzschlag Ihrer Dienste zu überwachen.</target>
       </segment>
     </unit>
-    <unit id="i18n.debrief.allCategories">
-      <segment>
-        <source>all categories</source>
-        <target>alle Kategorien</target>
-      </segment>
-    </unit>
-    <unit id="i18n.debrief.allSeverities">
-      <segment>
-        <source>all severities</source>
-        <target>alle Schweregrade</target>
-      </segment>
-    </unit>
-    <unit id="i18n.debrief.worstCustomers">
-      <segment>
-        <source>worst customers</source>
-        <target>schlechteste Kunden</target>
-      </segment>
-    </unit>
-    <unit id="i18n.debrief.topCustomers">
-      <segment>
-        <source>top customers</source>
-        <target>Top-Kunden</target>
-      </segment>
-    </unit>
-    <unit id="i18n.debrief.positives">
-      <segment>
-        <source>positives</source>
-        <target>Positives</target>
-      </segment>
-    </unit>
     <unit id="i18n.debrief.noPositives">
       <segment>
         <source>no positives recorded yet</source>
@@ -11183,12 +11213,6 @@
       <segment>
         <source>select debriefed user</source>
         <target>debrieften Benutzer auswählen</target>
-      </segment>
-    </unit>
-    <unit id="i18n.debrief.setCategory">
-      <segment>
-        <source>set category</source>
-        <target>Kategorie festlegen</target>
       </segment>
     </unit>
     <unit id="i18n.invoices.noCashflowYet">
@@ -12038,6 +12062,18 @@
         <target>Monatliche Kosten</target>
       </segment>
     </unit>
+    <unit id="i18n.dashboard.currentYear">
+      <segment>
+        <source>Current Year</source>
+        <target>Dieses Jahr</target>
+      </segment>
+    </unit>
+    <unit id="i18n.dashboard.lastYear">
+      <segment>
+        <source>Last Year</source>
+        <target>Vorjahr</target>
+      </segment>
+    </unit>
     
     <unit id="i18n.debrief.aiError">
       <segment>
@@ -12074,12 +12110,6 @@
       </segment>
     </unit>
     
-    <unit id="i18n.debrief.noData">
-      <segment>
-        <source>no data</source>
-        <target>Keine Daten</target>
-      </segment>
-    </unit>
     
     <unit id="i18n.debrief.selectCanonicalTitle">
       <segment>
@@ -13605,12 +13635,6 @@
       <segment>
         <source>owner / managing director</source>
         <target>Inhaber / Geschäftsführung</target>
-      </segment>
-    </unit>
-    <unit id="i18n.setup.company.phone">
-      <segment>
-        <source>phone (optional)</source>
-        <target>Telefon (optional)</target>
       </segment>
     </unit>
     <unit id="i18n.setup.company.street">
@@ -15585,6 +15609,1524 @@
       <segment>
         <source>only unsent (mail)</source>
         <target>nur nicht versendete (Mail)</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.last12Months">
+      <segment>
+        <source>last 12 months</source>
+        <target>Letzte 12 Monate</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.noDebriefsInPeriod">
+      <segment>
+        <source>No debriefs in this period.</source>
+        <target>Keine Debriefings in diesem Zeitraum.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.kpiProjects">
+      <segment>
+        <source>debriefed projects</source>
+        <target>Nachbesprochene Projekte</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.kpiMedianDeviation">
+      <segment>
+        <source>typical deviation from quote</source>
+        <target>Typische Abweichung vom Angebot</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.kpiOverrunHours">
+      <segment>
+        <source>extra hours over quote</source>
+        <target>Mehrstunden über Angebot</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.kpiOpenActions">
+      <segment>
+        <source>open actions</source>
+        <target>Offene Maßnahmen</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.projectsCard">
+      <segment>
+        <source>how the projects went</source>
+        <target>Wie die Projekte gelaufen sind</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.projectsCardHint">
+      <segment>
+        <source>actual hours until delivery compared to the quote</source>
+        <target>Ist-Stunden bis zur Auslieferung im Vergleich zum Angebot</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.quoted">
+      <segment>
+        <source>quoted</source>
+        <target>Angebot</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.actual">
+      <segment>
+        <source>actual</source>
+        <target>Ist</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.deviation">
+      <segment>
+        <source>deviation</source>
+        <target>Abweichung</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.supportHint">
+      <segment>
+        <source>hours booked after delivery</source>
+        <target>Nach der Auslieferung gebuchte Stunden</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.supportAfter">
+      <segment>
+        <source>aftercare</source>
+        <target>Nachsorge</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.delay">
+      <segment>
+        <source>delay</source>
+        <target>Verzug</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.explainedHint">
+      <segment>
+        <source>extra hours assigned to causes in the debrief</source>
+        <target>Mehrstunden, die im Debriefing Ursachen zugeordnet wurden</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.explained">
+      <segment>
+        <source>explained</source>
+        <target>Erklärt</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.rating">
+      <segment>
+        <source>rating</source>
+        <target>Bewertung</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.draftsHint">
+      <segment>
+        <source>debriefs still in draft</source>
+        <target>Debriefings noch im Entwurf</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.draft">
+      <segment>
+        <source>draft</source>
+        <target>Entwurf</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.timeBased">
+      <segment>
+        <source>time-based</source>
+        <target>nach Aufwand</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.correlationsCard">
+      <segment>
+        <source>what goes along with overruns</source>
+        <target>Was mit Überzug einhergeht</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.weakSignal">
+      <segment>
+        <source>few data, only a hint</source>
+        <target>wenig Daten, nur ein Hinweis</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.customersCard">
+      <segment>
+        <source>customers</source>
+        <target>Kunden</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.typicalDeviation">
+      <segment>
+        <source>typical deviation</source>
+        <target>Typische Abweichung</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.openActionsCard">
+      <segment>
+        <source>open actions</source>
+        <target>Offene Maßnahmen</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.actionMarkDone">
+      <segment>
+        <source>mark as done</source>
+        <target>Als erledigt markieren</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.noOpenActions">
+      <segment>
+        <source>No open actions. Add actions to problems in the project debrief so that lessons have consequences.</source>
+        <target>Keine offenen Maßnahmen. Hinterlege im Projekt-Debriefing Maßnahmen zu den Problemen, damit die Erkenntnisse Folgen haben.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.debriefsLabel">
+      <segment>
+        <source>debriefs</source>
+        <target>Debriefings</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.draftsLabel">
+      <segment>
+        <source>in draft</source>
+        <target>im Entwurf</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.overdueLabel">
+      <segment>
+        <source>overdue</source>
+        <target>überfällig</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.medianHint">
+      <segment>
+        <source>median of <ph id="0" equiv="count" disp="count"/> fixed-price projects</source>
+        <target>Median aus <ph id="0" equiv="count" disp="count"/> Festpreisprojekten</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.explainedKpiHint">
+      <segment>
+        <source><ph id="0" equiv="projects" disp="projects"/> projects over · <ph id="1" equiv="hours" disp="Math.round(hours)"/> h explained</source>
+        <target><ph id="0" equiv="projects" disp="projects"/> Projekte drüber · <ph id="1" equiv="hours" disp="Math.round(hours)"/> h erklärt</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.actionHelped">
+      <segment>
+        <source>it helped</source>
+        <target>Hat geholfen</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.actionNoEffect">
+      <segment>
+        <source>no effect</source>
+        <target>Keine Wirkung</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.actionDue">
+      <segment>
+        <source>due</source>
+        <target>Fällig</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.actionAssign">
+      <segment>
+        <source>assign</source>
+        <target>Zuweisen</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.addAction">
+      <segment>
+        <source>add an action and press enter…</source>
+        <target>Maßnahme eingeben und Enter drücken…</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.lessonsCard">
+      <segment>
+        <source>lessons from earlier projects</source>
+        <target>Erkenntnisse aus früheren Projekten</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.lessonsHint">
+      <segment>
+        <source>From <ph id="0" equiv="INTERPOLATION" disp="{{ _l.related_projects }}"/> debriefed projects of the same customer or product.</source>
+        <target>Aus <ph id="0" equiv="INTERPOLATION" disp="{{ _l.related_projects }}"/> nachbesprochenen Projekten desselben Kunden oder Produkts.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.factsCard">
+      <segment>
+        <source>project in numbers</source>
+        <target>Projekt in Zahlen</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.actualUntilDelivery">
+      <segment>
+        <source>actual until delivery</source>
+        <target>Ist bis Auslieferung</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.duration">
+      <segment>
+        <source>duration</source>
+        <target>Laufzeit</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.noDeadline">
+      <segment>
+        <source>no deadline set</source>
+        <target>Kein Termin hinterlegt</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.effectiveRate">
+      <segment>
+        <source>effective hourly rate</source>
+        <target>Effektiver Stundensatz</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.explainedFactHint">
+      <segment>
+        <source>Extra hours assigned to problems below. Several debriefs naming the same problem count once.</source>
+        <target>Den Problemen unten zugeordnete Mehrstunden. Nennen mehrere Debriefings dasselbe Problem, zählt es einmal.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.explainedLabel">
+      <segment>
+        <source>extra hours explained</source>
+        <target>Mehrstunden erklärt</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.impactHint">
+      <segment>
+        <source>extra hours caused by this problem</source>
+        <target>Mehrstunden durch dieses Problem</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.contextPlaceholder">
+      <segment>
+        <source>What exactly happened in this project?</source>
+        <target>Was ist in diesem Projekt konkret passiert?</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.actions">
+      <segment>
+        <source>actions</source>
+        <target>Maßnahmen</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.generalActions">
+      <segment>
+        <source>further actions</source>
+        <target>Weitere Maßnahmen</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.actionReopen">
+      <segment>
+        <source>reopen</source>
+        <target>Wieder öffnen</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.customerDeviation">
+      <segment>
+        <source>typical deviation with this customer</source>
+        <target>Typische Abweichung bei diesem Kunden</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.customerAftercare">
+      <segment>
+        <source>aftercare after delivery</source>
+        <target>Nachsorge nach Auslieferung</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.customerBasis">
+      <segment>
+        <source>median of <ph id="0" equiv="count" disp="count"/> debriefed fixed-price projects</source>
+        <target>Median aus <ph id="0" equiv="count" disp="count"/> nachbesprochenen Festpreisprojekten</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.customerSide">
+      <segment>
+        <source>customer side</source>
+        <target>Kundenseite</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.customerSideHint">
+      <segment>
+        <source>problems and positives attributed to the customer</source>
+        <target>Probleme und Positives, die beim Kunden lagen</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.noTopicCorrelations">
+      <segment>
+        <source>Needs at least two fixed-price projects sharing a topic.</source>
+        <target>Braucht mindestens zwei Festpreisprojekte mit demselben Thema.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.noTopics">
+      <segment>
+        <source>nothing recorded yet</source>
+        <target>noch nichts erfasst</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.setSide">
+      <segment>
+        <source>set side</source>
+        <target>Seite setzen</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.setTopic">
+      <segment>
+        <source>set topic</source>
+        <target>Thema setzen</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.side">
+      <segment>
+        <source>side</source>
+        <target>Seite</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.sideCustomer">
+      <segment>
+        <source>customer</source>
+        <target>Kunde</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.sideInternal">
+      <segment>
+        <source>internal</source>
+        <target>intern</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.sideThirdParty">
+      <segment>
+        <source>third party</source>
+        <target>Dritte</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.topic">
+      <segment>
+        <source>topic</source>
+        <target>Thema</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.topicNegativeHint">
+      <segment>
+        <source>projects with problems in this topic</source>
+        <target>Projekte mit Problemen in diesem Thema</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.topicPositiveHint">
+      <segment>
+        <source>projects where this topic went well</source>
+        <target>Projekte, in denen dieses Thema gut lief</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.topicsCard">
+      <segment>
+        <source>topics</source>
+        <target>Themen</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.topicsCardHint">
+      <segment>
+        <source>projects with problems / positives per topic</source>
+        <target>Projekte mit Problemen / Positivem je Thema</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.topicsNoHours">
+      <segment>
+        <source>No extra hours have been assigned to problems yet. Enter them per problem in the project debrief to weigh topics by cost.</source>
+        <target>Bisher wurden Problemen keine Mehrstunden zugeordnet. Trag sie im Projekt-Debriefing pro Problem ein, dann werden Themen nach Kosten gewichtet.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.correlationsExplain">
+      <segment>
+        <source>Typical deviation from the quote of fixed-price projects where a topic was mentioned in the debrief, compared to those where it was not.</source>
+        <target>Typische Abweichung vom Angebot bei Festpreisprojekten, in deren Debriefing ein Thema genannt wurde, verglichen mit denen, in denen es nicht vorkam.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.asProblem">
+      <segment>
+        <source>as problem</source>
+        <target>als Problem</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.asPositive">
+      <segment>
+        <source>as positive</source>
+        <target>als positiv</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.corrMentioned">
+      <segment>
+        <source>mentioned · <ph id="0" equiv="count" disp="count"/> projects</source>
+        <target>genannt · <ph id="0" equiv="count" disp="count"/> Projekte</target>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.corrNotMentioned">
+      <segment>
+        <source>not mentioned · <ph id="0" equiv="count" disp="count"/> projects</source>
+        <target>nicht genannt · <ph id="0" equiv="count" disp="count"/> Projekte</target>
+      </segment>
+    </unit>
+    <unit id="i18n.common.export">
+      <segment>
+        <source>export</source>
+        <target>Export</target>
+      </segment>
+    </unit>
+    <unit id="i18n.common.months">
+      <segment>
+        <source>months</source>
+        <target>Monate</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.addContact">
+      <segment>
+        <source>add contact or company manually</source>
+        <target>Kontakt oder Firma manuell hinzufügen</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.addRule">
+      <segment>
+        <source>add rule</source>
+        <target>Regel hinzufügen</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.atLeast">
+      <segment>
+        <source>at least</source>
+        <target>mindestens</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.atMost">
+      <segment>
+        <source>at most</source>
+        <target>höchstens</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.cols">
+      <segment>
+        <source>columns</source>
+        <target>Spalten</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.companyOnly">
+      <segment>
+        <source>company address</source>
+        <target>Firmenadresse</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.countriesPlaceholder">
+      <segment>
+        <source>countries, e.g. DE, AT, CH</source>
+        <target>Länder, z. B. DE, AT, CH</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.create">
+      <segment>
+        <source>new list</source>
+        <target>Neue Liste</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.createLabels">
+      <segment>
+        <source>create label PDF</source>
+        <target>Etiketten-PDF erstellen</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.customSheet">
+      <segment>
+        <source>custom format…</source>
+        <target>Eigenes Format…</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.dhl.block">
+      <segment>
+        <source>block</source>
+        <target>Block</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.dhl.countryIso3">
+      <segment>
+        <source>country (ISO3)</source>
+        <target>Land (ISO3)</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.dhl.domestic">
+      <segment>
+        <source>Germany</source>
+        <target>Deutschland</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.dhl.download">
+      <segment>
+        <source>download CSV</source>
+        <target>CSV herunterladen</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.dhl.email">
+      <segment>
+        <source>email</source>
+        <target>E-Mail</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.dhl.formatHelp">
+      <segment>
+        <source>Semicolon separated, Windows-1252 – the format the DHL Online-Frankierung expects. Import it under "Adressen › Import".</source>
+        <target>Semikolongetrennt, Windows-1252 – das Format, das die DHL Online-Frankierung erwartet. Import unter „Adressen › Import“.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.dhl.houseNumber">
+      <segment>
+        <source>house no.</source>
+        <target>Hausnr.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.dhl.international">
+      <segment>
+        <source>international</source>
+        <target>International</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.dhl.maxRows">
+      <segment>
+        <source>DHL imports at most 100 records per file. Download the blocks one after another.</source>
+        <target>DHL importiert höchstens 100 Datensätze pro Datei. Lade die Blöcke nacheinander herunter.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.dhl.missing">
+      <segment>
+        <source>missing</source>
+        <target>fehlt</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.dhl.name1">
+      <segment>
+        <source>name / company</source>
+        <target>Name / Firma</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.dhl.name2">
+      <segment>
+        <source>address detail (optional)</source>
+        <target>Adresszusatz (optional)</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.dhl.noHouseNumber">
+      <segment>
+        <source>addresses have no house number – DHL requires one, add it after the import.</source>
+        <target>Adressen ohne Hausnummer – DHL verlangt eine, ergänze sie nach dem Import.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.dhl.noProduct">
+      <segment>
+        <source>choose in DHL after the import</source>
+        <target>in DHL nach dem Import wählen</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.dhl.perFile">
+      <segment>
+        <source>per file</source>
+        <target>pro Datei</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.dhl.preview">
+      <segment>
+        <source>preview</source>
+        <target>Vorschau</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.dhl.product">
+      <segment>
+        <source>product</source>
+        <target>Produkt</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.dhl.recipient">
+      <segment>
+        <source>recipient</source>
+        <target>Empfänger</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.dhl.sender">
+      <segment>
+        <source>sender</source>
+        <target>Absender</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.dhl.senderHelp">
+      <segment>
+        <source>Prefilled from settings › general › company information and remembered on this device.</source>
+        <target>Vorbelegt aus Einstellungen › Allgemein › Firmendaten und auf diesem Gerät gemerkt.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.dhl.senderMissing">
+      <segment>
+        <source>The sender is incomplete. DHL needs name, street, house number, postal code, city and email.</source>
+        <target>Der Absender ist unvollständig. DHL braucht Name, Straße, Hausnummer, PLZ, Ort und E-Mail.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.dhl.skipped">
+      <segment>
+        <source>recipients without a usable address are left out.</source>
+        <target>Empfänger ohne brauchbare Adresse bleiben außen vor.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.dhl.street">
+      <segment>
+        <source>street</source>
+        <target>Straße</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.dhl.title">
+      <segment>
+        <source>DHL Online-Frankierung (CSV)</source>
+        <target>DHL Online-Frankierung (CSV)</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.dhl.zip">
+      <segment>
+        <source>postal code</source>
+        <target>PLZ</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.dhlExport">
+      <segment>
+        <source>DHL Online-Frankierung (CSV)</source>
+        <target>DHL Online-Frankierung (CSV)</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.empty">
+      <segment>
+        <source>no lists yet – create one to collect contacts by search or by rules</source>
+        <target>Noch keine Listen – lege eine an, um Kontakte per Suche oder über Regeln zu sammeln</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.exclude">
+      <segment>
+        <source>exclude from this list</source>
+        <target>Aus dieser Liste ausschließen</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.excluded">
+      <segment>
+        <source>excluded</source>
+        <target>ausgeschlossen</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.exportAll">
+      <segment>
+        <source>CSV with all addresses</source>
+        <target>CSV mit allen Adressen</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.exportEmails">
+      <segment>
+        <source>CSV with email addresses (newsletter)</source>
+        <target>CSV mit E-Mail-Adressen (Newsletter)</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.exportHelp">
+      <segment>
+        <source>Semicolon separated, UTF-8 – opens directly in Excel and imports into common newsletter tools.</source>
+        <target>Semikolon-getrennt, UTF-8 – öffnet direkt in Excel und lässt sich in gängige Newsletter-Tools importieren.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.hPitch">
+      <segment>
+        <source>horizontal pitch (mm)</source>
+        <target>Abstand horizontal (mm)</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.hasNotPurchased">
+      <segment>
+        <source>has not purchased</source>
+        <target>hat nicht gekauft</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.hasPurchased">
+      <segment>
+        <source>has purchased</source>
+        <target>hat gekauft</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.inLast">
+      <segment>
+        <source>in the last</source>
+        <target>in den letzten</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.includeAgain">
+      <segment>
+        <source>include again</source>
+        <target>Wieder aufnehmen</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.is">
+      <segment>
+        <source>is / has</source>
+        <target>ist / hat</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.isNot">
+      <segment>
+        <source>is not / has no</source>
+        <target>ist nicht / hat kein</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.labelHeight">
+      <segment>
+        <source>label height (mm)</source>
+        <target>Etikettenhöhe (mm)</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.labelWidth">
+      <segment>
+        <source>label width (mm)</source>
+        <target>Etikettenbreite (mm)</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.labels">
+      <segment>
+        <source>address labels</source>
+        <target>Adressetiketten</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.labelsCount">
+      <segment>
+        <source>labels</source>
+        <target>Etiketten</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.list">
+      <segment>
+        <source>list</source>
+        <target>Liste</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.manual">
+      <segment>
+        <source>manual</source>
+        <target>manuell</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.marginLeft">
+      <segment>
+        <source>left margin (mm)</source>
+        <target>Rand links (mm)</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.marginTop">
+      <segment>
+        <source>top margin (mm)</source>
+        <target>Rand oben (mm)</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.navTitle">
+      <segment>
+        <source>lists</source>
+        <target>Listen</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.newListName">
+      <segment>
+        <source>name of the new list</source>
+        <target>Name der neuen Liste</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.noAddress">
+      <segment>
+        <source>no address</source>
+        <target>keine Adresse</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.noRecipients">
+      <segment>
+        <source>no recipients yet – add rules or contacts</source>
+        <target>Noch keine Empfänger – füge Regeln oder Kontakte hinzu</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.noRules">
+      <segment>
+        <source>No rules: the list only contains contacts you add manually. With rules, all contacts of matching active companies are included automatically and re-evaluated on every opening.</source>
+        <target>Keine Regeln: Die Liste enthält nur manuell hinzugefügte Kontakte. Mit Regeln werden alle Kontakte passender aktiver Firmen automatisch aufgenommen und bei jedem Öffnen neu ausgewertet.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.offsetX">
+      <segment>
+        <source>shift right (mm)</source>
+        <target>nach rechts verschieben (mm)</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.offsetY">
+      <segment>
+        <source>shift down (mm)</source>
+        <target>nach unten verschieben (mm)</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.outline">
+      <segment>
+        <source>test print with label outlines</source>
+        <target>Testdruck mit Etikettenrahmen</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.perCompany">
+      <segment>
+        <source>only one address per company</source>
+        <target>nur eine Adresse pro Firma</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.perCompanyHelp">
+      <segment>
+        <source>Picks the manually added contact, otherwise the default contact, the invoicing contact or a favorite.</source>
+        <target>Nimmt den manuell hinzugefügten Kontakt, sonst den Standardkontakt, den Rechnungskontakt oder einen Favoriten.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.perCompanyShort">
+      <segment>
+        <source>one per company</source>
+        <target>eine pro Firma</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.printHelp">
+      <segment>
+        <source>Print the PDF at 100 % / "actual size", never "fit to page". Check the first sheet on plain paper against the label sheet.</source>
+        <target>PDF mit 100 % / „Tatsächliche Größe“ drucken, nie „An Seite anpassen“. Den ersten Bogen auf Normalpapier gegen den Etikettenbogen halten.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.reallyDelete">
+      <segment>
+        <source>really delete this list? The contacts themselves are kept.</source>
+        <target>Diese Liste wirklich löschen? Die Kontakte selbst bleiben erhalten.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.recipients">
+      <segment>
+        <source>recipients</source>
+        <target>Empfänger</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.regionHelp">
+      <segment>
+        <source>Uses the company address. Companies without country count as domestic.</source>
+        <target>Verwendet die Firmenadresse. Firmen ohne Land zählen als Inland.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.revenueHelp">
+      <segment>
+        <source>Net revenue of non-cancelled invoices.</source>
+        <target>Netto-Umsatz nicht stornierter Rechnungen.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.rows">
+      <segment>
+        <source>rows</source>
+        <target>Zeilen</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.rulePurchased">
+      <segment>
+        <source>purchased products / product groups</source>
+        <target>Gekaufte Produkte / Produktgruppen</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.ruleRegion">
+      <segment>
+        <source>region (postal code / country)</source>
+        <target>Region (PLZ / Land)</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.ruleRevenue">
+      <segment>
+        <source>revenue in period</source>
+        <target>Umsatz im Zeitraum</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.ruleStatus">
+      <segment>
+        <source>customer status</source>
+        <target>Kundenstatus</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.rules">
+      <segment>
+        <source>rules</source>
+        <target>Regeln</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.rulesAnd">
+      <segment>
+        <source>A company must match all rules.</source>
+        <target>Eine Firma muss alle Regeln erfüllen.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.rulesLocked">
+      <segment>
+        <source>This list filters by revenue. Only users with the financial role can change its rules.</source>
+        <target>Diese Liste filtert nach Umsatz. Nur Nutzer mit der Rolle „Finanzen“ können ihre Regeln ändern.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.sheets">
+      <segment>
+        <source>sheet(s)</source>
+        <target>Bogen</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.startAt">
+      <segment>
+        <source>start at label</source>
+        <target>Start bei Etikett</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.startHelp">
+      <segment>
+        <source>Click the label where printing should start – useful for partially used sheets.</source>
+        <target>Klicke auf das Etikett, bei dem der Druck beginnen soll – praktisch für angebrochene Bögen.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.statusActiveSubscription">
+      <segment>
+        <source>active subscription</source>
+        <target>aktives Abo</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.statusKeyAccount">
+      <segment>
+        <source>key account</source>
+        <target>Key Account</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.statusRunningProject">
+      <segment>
+        <source>running project</source>
+        <target>laufendes Projekt</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.title">
+      <segment>
+        <source>mailing lists</source>
+        <target>Sammel-Listen</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.vPitch">
+      <segment>
+        <source>vertical pitch (mm)</source>
+        <target>Abstand vertikal (mm)</target>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.zipPlaceholder">
+      <segment>
+        <source>postal codes, e.g. 3*, 80000-81999, 90471</source>
+        <target>PLZ, z. B. 3*, 80000-81999, 90471</target>
+      </segment>
+    </unit>
+    <unit id="i18n.consent.add">
+      <segment>
+        <source>record consent</source>
+        <target>Einwilligung erfassen</target>
+      </segment>
+    </unit>
+    <unit id="i18n.consent.grantedBy">
+      <segment>
+        <source>who agreed (name)</source>
+        <target>wer hat zugestimmt (Name)</target>
+      </segment>
+    </unit>
+    <unit id="i18n.consent.method.email">
+      <segment>
+        <source>by e-mail</source>
+        <target>per E-Mail</target>
+      </segment>
+    </unit>
+    <unit id="i18n.consent.method.form">
+      <segment>
+        <source>via form</source>
+        <target>über Formular</target>
+      </segment>
+    </unit>
+    <unit id="i18n.consent.method.inPerson">
+      <segment>
+        <source>in person</source>
+        <target>persönlich</target>
+      </segment>
+    </unit>
+    <unit id="i18n.consent.method.other">
+      <segment>
+        <source>other</source>
+        <target>sonstiger Weg</target>
+      </segment>
+    </unit>
+    <unit id="i18n.consent.method.phone">
+      <segment>
+        <source>on the phone</source>
+        <target>am Telefon</target>
+      </segment>
+    </unit>
+    <unit id="i18n.consent.method.written">
+      <segment>
+        <source>in writing</source>
+        <target>schriftlich</target>
+      </segment>
+    </unit>
+    <unit id="i18n.consent.noEmail">
+      <segment>
+        <source>no e-mail address</source>
+        <target>keine E-Mail-Adresse</target>
+      </segment>
+    </unit>
+    <unit id="i18n.consent.notes">
+      <segment>
+        <source>details, e.g. what exactly was agreed</source>
+        <target>Details, z. B. wozu genau zugestimmt wurde</target>
+      </segment>
+    </unit>
+    <unit id="i18n.consent.recordedBy">
+      <segment>
+        <source>recorded by</source>
+        <target>erfasst von</target>
+      </segment>
+    </unit>
+    <unit id="i18n.consent.revoke">
+      <segment>
+        <source>revoke</source>
+        <target>Widerruf eintragen</target>
+      </segment>
+    </unit>
+    <unit id="i18n.consent.revokedAt">
+      <segment>
+        <source>revoked on</source>
+        <target>widerrufen am</target>
+      </segment>
+    </unit>
+    <unit id="i18n.consent.save">
+      <segment>
+        <source>record consent</source>
+        <target>Einwilligung speichern</target>
+      </segment>
+    </unit>
+    <unit id="i18n.consent.statusCustomer">
+      <segment>
+        <source>marketing e-mails allowed: existing customer</source>
+        <target>Werbe-E-Mails erlaubt: Bestandskunde</target>
+      </segment>
+    </unit>
+    <unit id="i18n.consent.statusGranted">
+      <segment>
+        <source>marketing e-mails allowed: consent recorded</source>
+        <target>Werbe-E-Mails erlaubt: Einwilligung liegt vor</target>
+      </segment>
+    </unit>
+    <unit id="i18n.consent.statusMissing">
+      <segment>
+        <source>no consent – no marketing e-mails, and no e-mail workflows</source>
+        <target>keine Einwilligung – keine Werbe-E-Mails und keine E-Mail-Workflows</target>
+      </segment>
+    </unit>
+    <unit id="i18n.consent.title">
+      <segment>
+        <source>e-mail marketing consent</source>
+        <target>Einwilligung in E-Mail-Werbung</target>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.activityBlocked">
+      <segment>
+        <source>This activity was stopped by a marketing suppression and can no longer be completed.</source>
+        <target>Diese Aktivität wurde durch eine Werbesperre gestoppt und kann nicht mehr abgehakt werden.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.activityStopped">
+      <segment>
+        <source>stopped by marketing suppression or missing consent</source>
+        <target>gestoppt wegen Werbesperre oder fehlender Einwilligung</target>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.addProspect">
+      <segment>
+        <source>add to suppression list</source>
+        <target>auf die Werbesperrliste setzen</target>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.bannerTitle">
+      <segment>
+        <source>marketing suppression – do not contact for marketing</source>
+        <target>Werbesperre – nicht werblich kontaktieren</target>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.checkButton">
+      <segment>
+        <source>check</source>
+        <target>prüfen</target>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.checkPlaceholder">
+      <segment>
+        <source>e-mail address or domain</source>
+        <target>E-Mail-Adresse oder Domain</target>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.checkTitle">
+      <segment>
+        <source>may I contact this address for marketing?</source>
+        <target>Darf ich diese Adresse werblich anschreiben?</target>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.companyHint">
+      <segment>
+        <source>company (optional for addresses and domains – the suppression then also applies to all its contacts)</source>
+        <target>Unternehmen (bei Adresse und Domain optional – die Sperre gilt dann auch für alle seine Kontakte)</target>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.consentMissing">
+      <segment>
+        <source>This workflow sends marketing e-mails. Record the recipient's consent first – or the recipient must be an existing customer.</source>
+        <target>Dieser Workflow verschickt Werbe-E-Mails. Erfasse zuerst die Einwilligung des Empfängers – oder der Empfänger muss Bestandskunde sein.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.create">
+      <segment>
+        <source>new suppression</source>
+        <target>neue Sperre</target>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.date">
+      <segment>
+        <source>date</source>
+        <target>Datum</target>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.emailAllowedConsent">
+      <segment>
+        <source>marketing e-mail: allowed, consent by</source>
+        <target>Werbe-E-Mail: erlaubt, Einwilligung von</target>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.emailAllowedCustomer">
+      <segment>
+        <source>marketing e-mail: allowed, existing customer</source>
+        <target>Werbe-E-Mail: erlaubt, Bestandskunde</target>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.emailBlockedConsent">
+      <segment>
+        <source>marketing e-mail: not allowed – no recorded consent</source>
+        <target>Werbe-E-Mail: nicht erlaubt – keine Einwilligung erfasst</target>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.emailBlockedSuppressed">
+      <segment>
+        <source>marketing e-mail: not allowed – suppressed</source>
+        <target>Werbe-E-Mail: nicht erlaubt – gesperrt</target>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.emailNeedsAddress">
+      <segment>
+        <source>marketing e-mail: enter a full address to check the consent</source>
+        <target>Werbe-E-Mail: für die Prüfung der Einwilligung eine vollständige Adresse eingeben</target>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.empty">
+      <segment>
+        <source>no suppressions</source>
+        <target>keine Sperren</target>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.expiresAt">
+      <segment>
+        <source>limited until</source>
+        <target>befristet bis</target>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.export">
+      <segment>
+        <source>export as CSV</source>
+        <target>als CSV exportieren</target>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.lift">
+      <segment>
+        <source>lift suppression</source>
+        <target>Sperre aufheben</target>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.liftReason">
+      <segment>
+        <source>Why is this suppression lifted? The entry is kept and the reason is logged.</source>
+        <target>Warum wird die Sperre aufgehoben? Der Eintrag bleibt erhalten, die Begründung wird protokolliert.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.lifted">
+      <segment>
+        <source>lifted</source>
+        <target>aufgehoben</target>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.liftedOn">
+      <segment>
+        <source>lifted on</source>
+        <target>aufgehoben am</target>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.listRowSuppressed">
+      <segment>
+        <source>marketing suppression – left out of exports and labels</source>
+        <target>Werbesperre – nicht in Export und Etiketten</target>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.log">
+      <segment>
+        <source>log</source>
+        <target>Protokoll</target>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.logCreated">
+      <segment>
+        <source>created</source>
+        <target>angelegt</target>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.logDeactivated">
+      <segment>
+        <source>lifted</source>
+        <target>aufgehoben</target>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.logUpdated">
+      <segment>
+        <source>changed</source>
+        <target>geändert</target>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.managementOnly">
+      <segment>
+        <source>only the management can change or lift this entry</source>
+        <target>nur die Geschäftsführung kann diesen Eintrag ändern oder aufheben</target>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.navTitle">
+      <segment>
+        <source>suppressions</source>
+        <target>Werbesperren</target>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.newTitle">
+      <segment>
+        <source>new suppression</source>
+        <target>neue Sperre</target>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.noDocuments">
+      <segment>
+        <source>no documents</source>
+        <target>keine Dokumente</target>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.otherAllowed">
+      <segment>
+        <source>call / letter: allowed (calls need a concrete reason)</source>
+        <target>Anruf / Brief: erlaubt (Anrufe brauchen einen konkreten Anlass)</target>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.otherBlocked">
+      <segment>
+        <source>call / letter: not allowed – no marketing on any channel</source>
+        <target>Anruf / Brief: nicht erlaubt – keine Werbung auf irgendeinem Kanal</target>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.permanentHint">
+      <segment>
+        <source>cease-and-desist suppressions are permanent; only the management can lift them</source>
+        <target>Sperren aus Unterlassungserklärungen sind unbefristet; aufheben kann sie nur die Geschäftsführung</target>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.prospectDocuments">
+      <segment>
+        <source>documents</source>
+        <target>Dokumente</target>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.reason.ceaseAndDesist">
+      <segment>
+        <source>cease-and-desist declaration</source>
+        <target>Unterlassungserklärung</target>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.reason.internal">
+      <segment>
+        <source>internal</source>
+        <target>intern</target>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.reason.objection">
+      <segment>
+        <source>objection by the recipient</source>
+        <target>Widerspruch des Empfängers</target>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.reason.unsubscribe">
+      <segment>
+        <source>unsubscribed</source>
+        <target>Abmeldung</target>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.recordedBy">
+      <segment>
+        <source>recorded by</source>
+        <target>erfasst von</target>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.referencePlaceholder">
+      <segment>
+        <source>file number, source or note</source>
+        <target>Aktenzeichen, Fundstelle oder Notiz</target>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.save">
+      <segment>
+        <source>add to suppression list</source>
+        <target>auf die Sperrliste setzen</target>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.scope.all">
+      <segment>
+        <source>all marketing channels</source>
+        <target>alle Werbekanäle</target>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.scope.email">
+      <segment>
+        <source>marketing e-mails only</source>
+        <target>nur Werbung per E-Mail</target>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.showInactive">
+      <segment>
+        <source>show lifted</source>
+        <target>aufgehobene zeigen</target>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.since">
+      <segment>
+        <source>since</source>
+        <target>seit</target>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.target">
+      <segment>
+        <source>level</source>
+        <target>Ebene</target>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.target.company">
+      <segment>
+        <source>company incl. all contacts</source>
+        <target>Unternehmen inkl. aller Kontakte</target>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.target.domain">
+      <segment>
+        <source>domain incl. subdomains</source>
+        <target>Domain inkl. Subdomains</target>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.target.email">
+      <segment>
+        <source>e-mail address</source>
+        <target>E-Mail-Adresse</target>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.title">
+      <segment>
+        <source>marketing suppression list</source>
+        <target>Werbesperrliste</target>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.toList">
+      <segment>
+        <source>suppression list</source>
+        <target>zur Sperrliste</target>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.uploadDocument">
+      <segment>
+        <source>attach document</source>
+        <target>Dokument anhängen</target>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.blocked">
+      <segment>
+        <source><ph id="0" equiv="subject" disp="suppressionSubject(s)"/> is on the marketing suppression list since <ph id="1" equiv="date" disp="localDate(s.effective_at)"/> (<ph id="2" equiv="reason" disp="SUPPRESSION_REASONS[s.reason]"/>, <ph id="3" equiv="scope" disp="SUPPRESSION_SCOPES[s.scope]"/><ph id="4" equiv="reference" disp="s.reference"/>). It cannot be added to this workflow.</source>
+        <target><ph id="0" equiv="subject" disp="suppressionSubject(s)"/> steht seit <ph id="1" equiv="date" disp="localDate(s.effective_at)"/> auf der Werbesperrliste (<ph id="2" equiv="reason" disp="SUPPRESSION_REASONS[s.reason]"/>, <ph id="3" equiv="scope" disp="SUPPRESSION_SCOPES[s.scope]"/><ph id="4" equiv="reference" disp="s.reference"/>) und kann diesem Workflow nicht hinzugefügt werden.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.importSkipped">
+      <segment>
+        <source><ph id="0" equiv="count" disp="blocked"/> rows skipped: suppressed or no e-mail consent</source>
+        <target><ph id="0" equiv="count" disp="blocked"/> Zeilen übersprungen: gesperrt oder keine E-Mail-Einwilligung</target>
+      </segment>
+    </unit>
+    <unit id="i18n.invoice.servicePeriod">
+      <segment>
+        <source>service date or period</source>
+        <target>Leistungsdatum oder -zeitraum</target>
+      </segment>
+    </unit>
+    <unit id="i18n.invoice.servicePeriodTo">
+      <segment>
+        <source>to (optional)</source>
+        <target>bis (optional)</target>
+      </segment>
+    </unit>
+    <unit id="i18n.invoice.servicePeriodPrepaymentHint">
+      <segment>
+        <source>Without a date, the prepayment invoice states no service date.</source>
+        <target>Ohne Datum nennt die Anzahlungsrechnung kein Leistungsdatum.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.invoice.servicePeriodHint">
+      <segment>
+        <source>Without a date, the invoice states today as service date.</source>
+        <target>Ohne Datum nennt die Rechnung das heutige Datum als Leistungsdatum.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.invoice.cancellationInvoice">
+      <segment>
+        <source>cancellation invoice</source>
+        <target>Stornorechnung</target>
+      </segment>
+    </unit>
+    <unit id="i18n.setup.invoicing.taxation">
+      <segment>
+        <source>taxation</source>
+        <target>Besteuerung</target>
+      </segment>
+    </unit>
+    <unit id="i18n.invoice.smallBusiness">
+      <segment>
+        <source>small business (§ 19 UStG), no VAT</source>
+        <target>Kleinunternehmer (§ 19 UStG), keine Umsatzsteuer</target>
+      </segment>
+    </unit>
+    <unit id="i18n.invoice.smallBusinessHint">
+      <segment>
+        <source>All positions are invoiced without VAT. Invoices, quotes and cancellations show one total and the note on the tax exemption.</source>
+        <target>Alle Positionen werden ohne Umsatzsteuer berechnet. Rechnungen, Angebote und Stornos zeigen nur den Gesamtbetrag und den Hinweis auf die Steuerbefreiung.</target>
+      </segment>
+    </unit>
+    <unit id="i18n.setup.company.tradeName">
+      <segment>
+        <source>stage or business name (optional)</source>
+        <target>Künstler- oder Geschäftsname (optional)</target>
+      </segment>
+    </unit>
+    <unit id="i18n.placeholder.salutationLine">
+      <segment>
+        <source>complete salutation line, localized and formal/informal; neutral if there is no contact person</source>
+        <target>vollständige Anredezeile, lokalisiert und formell/informell; neutral, wenn es keinen Ansprechpartner gibt</target>
+      </segment>
+    </unit>
+    <unit id="i18n.settings.pdf.token.companyTradeName">
+      <segment>
+        <source>stage or business name</source>
+        <target>Künstler- oder Geschäftsname</target>
+      </segment>
+    </unit>
+    <unit id="i18n.settings.pdf.token.companyOwnersLabel">
+      <segment>
+        <source>"owner" or "managing directors", depending on the legal form</source>
+        <target>„Inhaber“ oder „Geschäftsführer“, je nach Rechtsform</target>
       </segment>
     </unit>
   </file>

@@ -4,6 +4,7 @@ import { modelListResource, modelResource } from '@models/http/model-resource';
 import { InvoiceItemService } from '@models/invoice/invoice-item.service';
 import { ProjectService } from '@models/project/project.service';
 import { InvoiceItem } from '@models/invoice/invoice-item.model';
+import { isSmallBusiness } from '@models/invoice/vat';
 import { ProductService } from '@models/product/product.service';
 import { InputModalService } from '@app/_modals/modal-input/modal-input.service';
 import { GlobalService } from '@models/global.service';
@@ -280,7 +281,7 @@ export class ProjectPlanningComponent {
         }
         if (product.time_based > 0) {
             if (company) modifiers['vat_rate'] = company.vatRate();
-        } else if (company?.isVatExcempt()) {
+        } else if (isSmallBusiness() || company?.isVatExcempt()) {
             modifiers['vat_rate'] = 0;
         }
 

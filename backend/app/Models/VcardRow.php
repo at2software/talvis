@@ -32,6 +32,10 @@ class VcardRow {
     public function getValues(): array {
         return $this->values;
     }
+    public function setValues(array $values): self {
+        $this->values = $values;
+        return $this;
+    }
     public function hasParameter(string $key, string $value): bool {
         $key = strtoupper($key);
         return isset($this->parameters[$key]) && in_array($value, $this->parameters[$key]);

@@ -1,0 +1,41 @@
+@let _company = company();
+@let _speaker = speaker();
+@let _websiteMissing = !_company.isDraft() && _company.isWebsiteMissing();
+@let _registerMissing = !_company.isDraft() && _company.isCommercialRegisterMissing();
+@let _birthdayMissing = !!_speaker?.isBirthdayMissing();
+@let _linkedinMissing = !!_speaker?.isLinkedinMissing();
+<div class="card mb-3">
+    <div class="card-header">
+        <span i18n="@@i18n.conversation.questions">questions</span>
+    </div>
+    <ul class="list-group">
+        @if (_websiteMissing) {
+            <li class="list-group-item hstack gap-2 text-nowrap">
+                <i class="text-warning">language</i>
+                <span class="flex-fill text-truncate" i18n="@@i18n.conversation.websiteMissing">website missing</span>
+            </li>
+        }
+        @if (_registerMissing) {
+            <li class="list-group-item hstack gap-2 text-nowrap">
+                <i class="text-warning">gavel</i>
+                <span class="flex-fill text-truncate" i18n="@@i18n.conversation.commercialRegisterMissing">commercial register missing</span>
+            </li>
+        }
+        @if (_birthdayMissing) {
+            <li class="list-group-item hstack gap-2 text-nowrap">
+                <i class="text-warning">cake</i>
+                <span class="flex-fill text-truncate" i18n="@@i18n.customers.birthdayMissing">Birthday missing</span>
+            </li>
+        }
+        @if (_linkedinMissing) {
+            <li class="list-group-item hstack gap-2 text-nowrap">
+                <i class="text-warning">link</i>
+                <span class="flex-fill text-truncate" i18n="@@i18n.customers.linkedinMissing">LinkedIn missing</span>
+                <a class="text-primary" [href]="linkedinSearchUrl()" target="_blank" rel="noopener" ngbTooltip="search on LinkedIn" i18n-ngbTooltip="@@i18n.marketing.search_on_linkedin"><i>search</i></a>
+            </li>
+        }
+        @if (!_websiteMissing && !_registerMissing && !_birthdayMissing && !_linkedinMissing) {
+            <li class="list-group-item text-muted" i18n="@@i18n.conversation.noQuestions">no open questions</li>
+        }
+    </ul>
+</div>

@@ -25,3 +25,24 @@
     border-color: rgba(48, 232, 0, 0.3);
     color: var(--tv-accent-green);
 }
+
+.facts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 1rem;
+}
+
+.fact-value {
+    font-size: 1.25rem;
+    white-space: nowrap;
+}
+
+.fact-label {
+    font-size: 0.8rem;
+    color: var(--bs-secondary-color);
+}
+
+.impact-input {
+    width: 90px;
+    flex-shrink: 0;
+}

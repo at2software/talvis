@@ -73,6 +73,7 @@ export class InvoicesTable {
 
     openFile = (inv: Invoice | InvoiceReminder) => this.#fileService.download(inv);
     percentForPaid = (_: Invoice) => _.time_paid().diff(_.createdAt(), 'day') / this.maxPaymentDuration();
-    getCancellationName = (_: Invoice) => (_.cancelles ? this.#global.setting('INVOICE_CANCEL_TITLE') + ' von ' + _.cancelles.name : '');
-    getCancelledByName = (_: Invoice) => (_.cancelled_by ? this.#global.setting('INVOICE_CANCEL_TITLE') + ': ' + _.cancelled_by.name : '');
+    #cancellationTitle = (): string => this.#global.setting('INVOICE_CANCEL_TITLE') || $localize`:@@i18n.invoice.cancellationInvoice:cancellation invoice`;
+    getCancellationName = (_: Invoice) => (_.cancelles ? this.#cancellationTitle() + ' von ' + _.cancelles.name : '');
+    getCancelledByName = (_: Invoice) => (_.cancelled_by ? this.#cancellationTitle() + ': ' + _.cancelled_by.name : '');
 }

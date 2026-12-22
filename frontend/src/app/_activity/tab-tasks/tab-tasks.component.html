@@ -3,11 +3,13 @@
     <div class="container">
         @if (_user) {
             <scrollbar>
-                @if (_user.hasRole('hr')) {
+                @if (_user.hasRole('hr') && moduleEnabled('vacation')) {
                     <tab-tasks-hr (countChanged)="onCount('hr', $event)"></tab-tasks-hr>
                 }
-                <tab-tasks-sentinels (countChanged)="onCount('sentinels', $event)"></tab-tasks-sentinels>
-                @if (_user.hasRole('marketing')) {
+                @if (moduleEnabled('sentinels')) {
+                    <tab-tasks-sentinels (countChanged)="onCount('sentinels', $event)"></tab-tasks-sentinels>
+                }
+                @if (_user.hasRole('marketing') && moduleEnabled('marketing')) {
                     <tab-tasks-remarketing></tab-tasks-remarketing>
                 }
                 <tab-tasks-milestones (countChanged)="onCount('milestones', $event)"></tab-tasks-milestones>
@@ -15,7 +17,7 @@
                     <tab-tasks-missing-git></tab-tasks-missing-git>
                 }
                 <tab-tasks-plugin-tasks [active]="opened()"></tab-tasks-plugin-tasks>
-                @if (_user.hasRole('marketing')) {
+                @if (_user.hasRole('marketing') && moduleEnabled('marketing')) {
                     <tab-tasks-marketing-activities></tab-tasks-marketing-activities>
                 }
             </scrollbar>

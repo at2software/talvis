@@ -51,6 +51,13 @@ export function getAssigneeActions(self: Assignee): NxAction[] {
             on: () => (self.isUser() && self.assignee_id === nx().global.user?.id) || (nx().global.user?.hasRole('project_manager') ?? false),
         },
         {
+            title: $localize`:@@i18n.assignee.changeRole:change role to...`,
+            on: () => nx().global.user?.hasRole('project_manager') ?? false,
+            children: () => nx().global.assignment_roles
+                .filter((role) => !(self.role_ids.length === 1 && self.hasRoleId(role.id)) && (!self.isUser() || !CONTACT_ONLY_ROLES.includes(role.name)))
+                .map((role) => ({ title: role.name, action: () => self.setRole(role.id) })),
+        },
+        {
             title: $localize`:@@i18n.assignee.addRole:add role...`,
             on: () => nx().global.user?.hasRole('project_manager') ?? false,
             children: () => nx().global.assignment_roles

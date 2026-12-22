@@ -22,6 +22,7 @@ export class TabTasksComponent {
     readonly tabComponent = viewChild.required(ActivityTabComponent);
     readonly #global = inject(GlobalService);
     readonly #counts = new Map<string, number>();
+    readonly moduleEnabled = this.#global.moduleEnabled;
     readonly user = toSignal(this.#global.init.pipe(map(() => this.#global.user)));
     readonly opened = signal(false);
 

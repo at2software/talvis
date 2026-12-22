@@ -4,6 +4,7 @@ import { NxAction, NxActionType } from "@models/_core/nx.actions";
 import { nx } from '@models/_core/nx-bridge';
 import { DebriefProblem } from "./debrief-problem.model";
 import { DebriefService } from "./debrief.service";
+import { DebriefTopicActions } from './debrief-topic.actions';
 
 export const DebriefProblemsActions = (that: DebriefProblem): NxAction[] => [
         {
@@ -39,18 +40,7 @@ export const DebriefProblemsActions = (that: DebriefProblem): NxAction[] => [
                     });
             },
         },
-        {
-            title: $localize`:@@i18n.debrief.setCategory:set category`,
-            group: true,
-            children: () => [
-                { title: $localize`:@@i18n.common.none:none`, group: true, action: () => that.update({ debrief_problem_category_id: null }) },
-                ...['customer', 'process', 'technical', 'planning'].map((cat: string, index: number) => ({
-                    title: cat,
-                    group: true,
-                    action: () => that.update({ debrief_problem_category_id: index + 1 }),
-                })),
-            ],
-        },
+        ...DebriefTopicActions(that),
         {
             title: $localize`:@@i18n.common.delete:delete`,
             action: () => that.delete(),

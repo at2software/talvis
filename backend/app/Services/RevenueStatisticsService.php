@@ -13,14 +13,20 @@ class RevenueStatisticsService {
     public static function getCurrentYearRevenue(): array {
         $current = now()->startOfYear();
         $last    = now()->startOfYear()->subYear(1);
+        $byMonth = fn ($query) => $query->whereNotCancelled()->orderBy('month')->get()->map(fn ($_) => $_->only(['month', 'sum']));
         return [
-            'expenses'        => Param::get('CASHFLOW_ANNUAL_EXPENSES')->value,
-            'revenue'         => Invoice::whereBetween('created_at', [$current, now()])->sum('net'),
-            'current'         => Invoice::whereBetween('created_at', [$current, now()])->clusterBy()->get()->map(fn ($_) => $_->only(['month', 'sum'])),
-            'last'            => Invoice::whereBetween('created_at', [$last, $current])->clusterBy('DATE_ADD(created_at, INTERVAL 1 YEAR)')->get()->map(fn ($_) => $_->only(['month', 'sum'])),
-            'revenue12'       => self::paramHistoryByMonth('INVOICE_REVENUE_12M', $current),
-            'expensesByMonth' => self::paramHistoryByMonth('CASHFLOW_ANNUAL_EXPENSES', $current),
+            'expenses'            => Param::get('CASHFLOW_ANNUAL_EXPENSES')->value,
+            'expensesAtYearStart' => self::paramValueBefore('CASHFLOW_ANNUAL_EXPENSES', $current),
+            'revenue'             => Invoice::whereBetween('created_at', [$current, now()])->whereNotCancelled()->sum('net'),
+            'current'             => $byMonth(Invoice::whereBetween('created_at', [$current, now()])->clusterBy()),
+            'last'                => $byMonth(Invoice::where('created_at', '>=', $last)->where('created_at', '<', $current)->clusterBy('DATE_ADD(created_at, INTERVAL 1 YEAR)')),
+            'revenue12'           => self::paramHistoryByMonth('INVOICE_REVENUE_12M', $current),
+            'expensesByMonth'     => self::paramHistoryByMonth('CASHFLOW_ANNUAL_EXPENSES', $current),
         ];
+    }
+    private static function paramValueBefore(string $key, Carbon $before): ?float {
+        $value = Param::get($key)->history()?->where('created_at', '<', $before)->orderByDesc('created_at')->value('value');
+        return $value === null ? null : (float)$value;
     }
     private static function paramHistoryByMonth(string $key, Carbon $since) {
         return Param::get($key)->history()

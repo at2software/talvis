@@ -1,0 +1,218 @@
+@let _suppressions = suppressions();
+@let _check = check();
+<div class="row">
+    <div class="col-12 col-lg-5">
+        <div class="card mb-3">
+            <div class="card-header" i18n="@@i18n.suppression.checkTitle">may I contact this address for marketing?</div>
+            <div class="card-body vstack gap-2">
+                <div class="input-group">
+                    <input class="form-control" [ngModel]="address()" (ngModelChange)="address.set($event)" (keydown.enter)="runCheck()" i18n-placeholder="@@i18n.suppression.checkPlaceholder" placeholder="e-mail address or domain" />
+                    <button type="button" class="btn btn-outline-primary" [disabled]="checking() || !address().trim()" (click)="runCheck()" i18n="@@i18n.suppression.checkButton">check</button>
+                </div>
+                @if (_check) {
+                    <div class="fw-bold">{{ _check.address }}</div>
+                    <div class="hstack gap-2">
+                        <i [class]="_check.allowed.other ? 'text-success' : 'text-danger'">{{ _check.allowed.other ? 'check_circle' : 'block' }}</i>
+                        @if (_check.allowed.other) {
+                            <span i18n="@@i18n.suppression.otherAllowed">call / letter: allowed (calls need a concrete reason)</span>
+                        } @else {
+                            <span i18n="@@i18n.suppression.otherBlocked">call / letter: not allowed – no marketing on any channel</span>
+                        }
+                    </div>
+                    <div class="hstack gap-2">
+                        <i [class]="_check.allowed.email ? 'text-success' : 'text-danger'">{{ _check.allowed.email ? 'check_circle' : 'block' }}</i>
+                        @if (_check.allowed.email) {
+                            @if (_check.consent) {
+                                <span><ng-container i18n="@@i18n.suppression.emailAllowedConsent">marketing e-mail: allowed, consent by</ng-container> {{ _check.consent.granted_by }} ({{ _check.consent.methodLabel() }}, {{ _check.consent.granted_at | date: 'mediumDate' }})</span>
+                            } @else {
+                                <span i18n="@@i18n.suppression.emailAllowedCustomer">marketing e-mail: allowed, existing customer</span>
+                            }
+                        } @else if (_check.suppressions.length) {
+                            <span i18n="@@i18n.suppression.emailBlockedSuppressed">marketing e-mail: not allowed – suppressed</span>
+                        } @else if (!_check.is_email) {
+                            <span i18n="@@i18n.suppression.emailNeedsAddress">marketing e-mail: enter a full address to check the consent</span>
+                        } @else {
+                            <span i18n="@@i18n.suppression.emailBlockedConsent">marketing e-mail: not allowed – no recorded consent</span>
+                        }
+                    </div>
+                    @if (_check.companies.length) {
+                        <div class="small text-muted">
+                            @for (c of _check.companies; track c.id) {
+                                <a [routerLink]="['/customers', c.id]">{{ c.name }}</a>{{ $last ? '' : ', ' }}
+                            }
+                        </div>
+                    }
+                    <marketing-suppression-banner [suppressions]="_check.suppressions"></marketing-suppression-banner>
+                }
+            </div>
+        </div>
+
+        @if (creating()) {
+            <div class="card mb-3">
+                <div class="card-header" i18n="@@i18n.suppression.newTitle">new suppression</div>
+                <div class="card-body vstack gap-2">
+                    <select class="form-select" [ngModel]="target()" (ngModelChange)="target.set($event)">
+                        @for (t of targets; track t[0]) {
+                            <option [value]="t[0]">{{ t[1] }}</option>
+                        }
+                    </select>
+                    @if (target() !== 'company') {
+                        <input class="form-control" [ngModel]="value()" (ngModelChange)="value.set($event)" [placeholder]="target() === 'email' ? 'info@example.com' : 'example.com'" />
+                    }
+                    <div class="small text-muted" i18n="@@i18n.suppression.companyHint">company (optional for addresses and domains – the suppression then also applies to all its contacts)</div>
+                    @if (company(); as _company) {
+                        <div class="hstack gap-2">
+                            <span class="flex-fill">{{ _company.name }}</span>
+                            <button type="button" class="btn btn-sm text-danger" (click)="company.set(null)"><i>close</i></button>
+                        </div>
+                    } @else {
+                        <search-input class="p-0" only="Company,CompanyContact" (itemSelected)="onCompanySelected($event)"></search-input>
+                    }
+                    <select class="form-select" [ngModel]="reason()" (ngModelChange)="reason.set($event)">
+                        @for (r of reasons; track r[0]) {
+                            <option [value]="r[0]">{{ r[1] }}</option>
+                        }
+                    </select>
+                    <select class="form-select" [ngModel]="scope()" (ngModelChange)="scope.set($event)">
+                        @for (s of scopes; track s[0]) {
+                            <option [value]="s[0]">{{ s[1] }}</option>
+                        }
+                    </select>
+                    <div class="input-group">
+                        <span class="input-group-text" i18n="@@i18n.suppression.date">date</span>
+                        <input type="date" class="form-control" [ngModel]="effectiveAt()" (ngModelChange)="effectiveAt.set($event)" />
+                    </div>
+                    @if (reason() === 'cease_and_desist') {
+                        <div class="small text-muted" i18n="@@i18n.suppression.permanentHint">cease-and-desist suppressions are permanent; only the management can lift them</div>
+                    } @else {
+                        <div class="input-group">
+                            <span class="input-group-text" i18n="@@i18n.suppression.expiresAt">limited until</span>
+                            <input type="date" class="form-control" [ngModel]="expiresAt()" (ngModelChange)="expiresAt.set($event)" />
+                        </div>
+                    }
+                    <textarea class="form-control" rows="2" [ngModel]="reference()" (ngModelChange)="reference.set($event)" i18n-placeholder="@@i18n.suppression.referencePlaceholder" placeholder="file number, source or note"></textarea>
+                    <div class="hstack gap-2 justify-content-end">
+                        <button type="button" class="btn btn-sm text-primary" (click)="creating.set(false)" i18n="@@i18n.common.cancel">cancel</button>
+                        <button type="button" class="btn btn-sm btn-outline-primary" [disabled]="!canSave()" (click)="save()" i18n="@@i18n.suppression.save">add to suppression list</button>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="col-12 col-lg-7">
+        <div class="card">
+            <div class="card-header">
+                <span i18n="@@i18n.suppression.title">marketing suppression list</span>
+                <div class="card-header-actions hstack">
+                    <div class="form-check form-switch mb-0 me-2 small">
+                        <input class="form-check-input" type="checkbox" id="showInactive" [ngModel]="showInactive()" (ngModelChange)="showInactive.set($event)" />
+                        <label class="form-check-label" for="showInactive" i18n="@@i18n.suppression.showInactive">show lifted</label>
+                    </div>
+                    <button class="card-header-action btn text-primary" type="button" [disabled]="exporting()" (click)="exportCsv()" i18n-ngbTooltip="@@i18n.suppression.export" ngbTooltip="export as CSV">
+                        <i>download</i>
+                    </button>
+                    @if (!creating()) {
+                        <button class="card-header-action btn text-primary" type="button" (click)="creating.set(true)" i18n-ngbTooltip="@@i18n.suppression.create" ngbTooltip="new suppression">
+                            <i>add</i>
+                        </button>
+                    }
+                </div>
+            </div>
+            @if (loading() && !_suppressions.length) {
+                <spinner class="py-4"></spinner>
+            } @else if (!_suppressions.length) {
+                <empty-state [card]="false" class="filter" i18n-title="@@i18n.suppression.empty" title="no suppressions"></empty-state>
+            } @else {
+                <ul class="list-group list-group-flush">
+                    @for (s of _suppressions; track s.id) {
+                        <li class="list-group-item py-2" [class.text-muted]="!s.is_active">
+                            <div class="hstack gap-3 cursor-pointer" tabindex="0" [nx]="s" (click)="toggle(s)" (keyup.enter)="toggle(s)">
+                                <i [class]="s.is_active ? 'text-danger' : 'text-muted'">{{ s.target === 'company' ? 'domain_disabled' : s.target === 'domain' ? 'public_off' : 'unsubscribe' }}</i>
+                                <div class="flex-fill text-truncate">
+                                    {{ s.subject() }}
+                                    @if (s.target !== 'company' && s.company) {
+                                        <span class="text-muted">· {{ s.company.getName() }}</span>
+                                    }
+                                </div>
+                                <span class="badge bg-dark fw-normal">{{ s.reasonLabel() }}</span>
+                                <span class="badge bg-dark fw-normal">{{ s.scopeLabel() }}</span>
+                                <span class="small text-nowrap">
+                                    {{ s.effective_at | date: 'mediumDate' }}
+                                    @if (!s.is_active) {
+                                        <span class="badge bg-secondary ms-1" i18n="@@i18n.suppression.lifted">lifted</span>
+                                    }
+                                </span>
+                            </div>
+                            @if (isExpanded(s)) {
+                                @let _detail = detail();
+                                <div class="small mt-2 vstack gap-2">
+                                    @if (_detail && isSame(_detail, s)) {
+                                        <div>
+                                            <span class="text-muted" i18n="@@i18n.suppression.target">level</span>: {{ targetLabels[_detail.target] }}
+                                            @if (_detail.created_by) {
+                                                · <span class="text-muted" i18n="@@i18n.suppression.recordedBy">recorded by</span> {{ _detail.created_by.getName() }}
+                                            }
+                                            @if (_detail.expires_at) {
+                                                · <span class="text-muted" i18n="@@i18n.suppression.expiresAt">limited until</span> {{ _detail.expires_at | date: 'mediumDate' }}
+                                            }
+                                        </div>
+                                        @if (!canChange(_detail) && _detail.reference) {
+                                            <div>{{ _detail.reference }}</div>
+                                        }
+                                        @if (canChange(_detail)) {
+                                            <textarea class="form-control form-control-sm" rows="2" [ngModel]="detailReference()" (ngModelChange)="detailReference.set($event)" (blur)="saveReference(_detail)" i18n-placeholder="@@i18n.suppression.referencePlaceholder" placeholder="file number, source or note"></textarea>
+                                        }
+                                        <div class="hstack gap-2">
+                                            @if (_detail.file) {
+                                                <a class="cursor-pointer" tabindex="0" (click)="download(_detail)" (keyup.enter)="download(_detail)"><i class="small align-middle">attach_file</i> {{ _detail.file.name }}</a>
+                                            }
+                                            @if (canChange(_detail)) {
+                                                <label class="text-primary cursor-pointer mb-0">
+                                                    <i class="small align-middle">upload_file</i>
+                                                    <ng-container i18n="@@i18n.suppression.uploadDocument">attach document</ng-container>
+                                                    <input type="file" class="d-none" (change)="upload(_detail, $event)" />
+                                                </label>
+                                                <button type="button" class="btn btn-sm text-danger ms-auto" (click)="deactivate(_detail)" i18n="@@i18n.suppression.lift">lift suppression</button>
+                                            } @else if (_detail.is_active && _detail.isPermanent()) {
+                                                <span class="text-muted ms-auto" i18n="@@i18n.suppression.managementOnly">only the management can change or lift this entry</span>
+                                            }
+                                        </div>
+                                        @if (!_detail.is_active) {
+                                            <div class="text-danger">
+                                                <ng-container i18n="@@i18n.suppression.liftedOn">lifted on</ng-container> {{ _detail.deactivated_at | date: 'medium' }}
+                                                @if (_detail.deactivated_by) {
+                                                    · {{ _detail.deactivated_by.getName() }}
+                                                }
+                                                · {{ _detail.deactivation_reason }}
+                                            </div>
+                                        }
+                                        <div class="text-muted text-uppercase" i18n="@@i18n.suppression.log">log</div>
+                                        @for (log of _detail.logs; track log.id) {
+                                            <div class="hstack gap-2 align-items-start">
+                                                <span class="text-nowrap text-muted">{{ log.created_at | date: 'short' }}</span>
+                                                <span class="text-nowrap">{{ log.user?.name ?? '–' }}</span>
+                                                <span class="flex-fill">
+                                                    @switch (log.action) {
+                                                        @case ('created') { <ng-container i18n="@@i18n.suppression.logCreated">created</ng-container> }
+                                                        @case ('updated') { <ng-container i18n="@@i18n.suppression.logUpdated">changed</ng-container> }
+                                                        @case ('deactivated') { <ng-container i18n="@@i18n.suppression.logDeactivated">lifted</ng-container> }
+                                                    }
+                                                    @if (log.action !== 'created' && log.changes) {
+                                                        <span class="text-muted">{{ log.changes | json }}</span>
+                                                    }
+                                                </span>
+                                            </div>
+                                        }
+                                    } @else {
+                                        <spinner></spinner>
+                                    }
+                                </div>
+                            }
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+</div>

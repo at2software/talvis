@@ -59,6 +59,13 @@ export const SETTINGS_ROUTES: Routes = [
                 title: $localize`:@@i18n.settings.pdf.title:PDF template`,
             },
             {
+                path: 'modules',
+                loadComponent: () => import('./modules/settings-modules.component').then((m) => m.SettingsModulesComponent),
+                canActivate: [PermissionsGuard],
+                data: { roles: 'admin', fallback: ['settings'] },
+                title: $localize`:@@i18n.settings.modules.title:modules`,
+            },
+            {
                 path: 'integrations',
                 loadComponent: () => import('./integrations/settings-integrations.component').then((m) => m.SettingsIntegrationsComponent),
                 canActivate: [PermissionsGuard],

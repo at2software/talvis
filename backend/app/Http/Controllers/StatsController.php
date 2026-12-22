@@ -29,7 +29,7 @@ class StatsController extends Controller {
         return TeamStatisticsService::getTeamStatus();
     }
     public function apiTeamMonitor() {
-        return response()->json(TeamStatisticsService::getTeamMonitorData());
+        return response()->json(TeamStatisticsService::getTeamMonitorPayload());
     }
     public function showMyWorkingTime() {
         return WorkingTimeService::getWorkingTimeFor(request()->user());

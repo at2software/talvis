@@ -4,6 +4,7 @@ import { APP_BASE_HREF } from '@angular/common';
 import { environment } from '@environments/environment';
 import { User } from '@models/user/user.model';
 import { Param } from '@models/param/param.model';
+import { ModuleKey, MODULES_DISABLED, parseDisabledModules } from '@constants/modules';
 import { BehaviorSubject, ReplaySubject, Subject, filter, firstValueFrom, map, tap } from 'rxjs';
 import { Encryption } from '@models/encryption/encryption.model';
 import { AuthenticationService } from './auth.service';
@@ -88,6 +89,7 @@ export class GlobalService extends TalvisHttpService<Serializable> {
     readonly isSeedAdmin = signal(false);
     readonly navigationItems = signal<NavigationItem[]>([]);
     readonly bottomNavigationItems = signal<NavigationItem[]>([]);
+    readonly disabledModules = signal<ModuleKey[]>([]);
     readonly onActionsResolved = new Subject<{ object: INxContextMenu; action: NxAction }>();
     readonly onInvoiceCreated = new Subject<void>();
     readonly env = environment;
@@ -189,6 +191,7 @@ export class GlobalService extends TalvisHttpService<Serializable> {
         this.team = t.filter((_) => !_.is_retired);
         this.teamAll = t;
         this.settings = env.settings;
+        this.disabledModules.set(parseDisabledModules(env.settings[MODULES_DISABLED]));
         this.enum = env.enums;
         this.tables = env.tables;
         this.relations = env.relations;
@@ -236,6 +239,13 @@ export class GlobalService extends TalvisHttpService<Serializable> {
     Enum = (key: string): Enum => new Enum(this.enum[key] as never);
     setting = (_: string) => (this.settings && _ in this.settings ? this.settings[_] : undefined);
     currencySymbol = () => this.setting('SYS_CURRENCY');
+    moduleEnabled = (key: ModuleKey) => !this.disabledModules().includes(key);
+
+    setDisabledModules = (keys: ModuleKey[]) => {
+        this.disabledModules.set(keys);
+        this.settings[MODULES_DISABLED] = JSON.stringify(keys);
+        this.#initializeNavigationItems();
+    };
 
     settingParam = async (key: string) => {
         await firstValueFrom(this.init);
@@ -319,12 +329,12 @@ export class GlobalService extends TalvisHttpService<Serializable> {
         this.navigationItems.set([
             { logo: 'logo', tooltip: i18nDashboard, link: '/dashboard', visible: true },
             { logo: 'contact', tooltip: i18nContacts, link: '/customers', visible: this.#hasRole('user') },
-            { logo: 'marketing', tooltip: i18nMarketing, link: '/marketing', visible: this.#hasRole('marketing') },
+            { logo: 'marketing', tooltip: i18nMarketing, link: '/marketing', visible: this.#hasRole('marketing') && this.moduleEnabled('marketing') },
             { logo: 'project_outline', tooltip: i18nProjects, link: '/projects', visible: this.#hasRole('user') },
             { logo: 'invoice', tooltip: i18nInvoices, link: '/financial', visible: this.#hasRole('invoicing|financial') },
-            { logo: 'product', tooltip: i18nProducts, link: '/products', visible: this.#hasRole('product_manager') },
-            { logo: 'team', tooltip: i18nTeam, link: '/hr', visible: this.#hasAnyRole(['hr', 'project_manager']) },
-            { logo: 'calendar', tooltip: i18nCalendar, link: '/calendar', visible: this.#hasRole('user') },
+            { logo: 'product', tooltip: i18nProducts, link: '/products', visible: this.#hasRole('product_manager') && this.moduleEnabled('products') },
+            { logo: 'team', tooltip: i18nTeam, link: '/hr', visible: this.#hasAnyRole(['hr', 'project_manager']) && this.moduleEnabled('hr') },
+            { logo: 'calendar', tooltip: i18nCalendar, link: '/calendar', visible: this.#hasRole('user') && this.moduleEnabled('calendar') },
             ...EXTENSIONS.flatMap((_) => _.navigation ?? []).map(({ roles, ...item }) => ({ ...item, visible: this.#hasRole(roles) })),
         ]);
 

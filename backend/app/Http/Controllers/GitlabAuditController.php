@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\GitlabAuditProject;
-use App\Models\PluginLink;
 use App\Models\Project;
 use Closure;
 use Cron\CronExpression;
@@ -19,31 +18,13 @@ class GitlabAuditController extends Controller {
         return $auditProjects;
     }
     private function linkedProjects(GitlabAuditProject $ap): array {
-        if (! $ap->gitlab_project_id) {
-            return [];
-        }
-        $gitUrl = $ap->gitlab_url.'projects/'.$ap->gitlab_project_id;
-        return PluginLink::where('type', 'git')
-            ->where('url', $gitUrl)
-            ->where('parent_type', Project::class)
-            ->get()
-            ->map(function ($link) {
-                $project = Project::find($link->parent_id);
-                if (! $project) {
-                    return null;
-                }
-                $hasChat = $project->pluginLinks()
-                    ->whereIn('type', ['mattermost', 'slack'])
-                    ->exists();
-                return [
-                    'id'       => $project->id,
-                    'name'     => $project->name,
-                    'has_chat' => $hasChat,
-                ];
-            })
-            ->filter()
-            ->values()
-            ->toArray();
+        return $ap->linkedProjects()
+            ->map(fn (Project $project) => [
+                'id'       => $project->id,
+                'name'     => $project->name,
+                'has_chat' => $project->pluginLinks()->whereIn('type', ['mattermost', 'slack'])->exists(),
+            ])
+            ->all();
     }
     public function store(Request $request) {
         $data = $request->validate([

@@ -6,5 +6,5 @@ import { TalvisHttpService } from '../http/http.talvis';
 export class ContactService extends TalvisHttpService<Contact> {
     apiPath = 'contacts';
     override readonly model = Contact;
-    maintenanceMissingBirthdays = () => this.aget('contacts/maintenance/birthdays');
+    maintenanceMissingBirthdays = (revenue_months: number) => this.aget('contacts/maintenance/birthdays', { revenue_months });
 }

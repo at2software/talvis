@@ -84,7 +84,7 @@ class FixCompanyRevenue12M extends Command {
     private function calculateRevenue(Company $company, Carbon $asOf): float {
         return $company->invoices()
             ->whereBetween('created_at', [$asOf->copy()->subYear(), $asOf])
-            ->where(fn ($q) => $q->where('is_cancelled', false)->orWhereNull('is_cancelled'))
+            ->whereNotCancelled()
             ->get()
             ->append('net')
             ->sum('net');

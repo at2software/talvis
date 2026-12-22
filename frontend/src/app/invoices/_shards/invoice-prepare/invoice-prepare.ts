@@ -10,6 +10,7 @@ import { InvoiceItemType } from '@enums/invoice-item.type';
 import { Product } from '@models/product/product.model';
 import { Company } from '@models/company/company.model';
 import { Invoice } from '@models/invoice/invoice.model';
+import { isSmallBusiness } from '@models/invoice/vat';
 import { HOURS_PER_PERSON_DAY, InvoiceItem } from '@models/invoice/invoice-item.model';
 import { InputModalService } from '@app/_modals/modal-input/modal-input.service';
 import { moveInvoiceItems, reindexInvoiceItems } from './invoice-item.reorder.const';
@@ -96,6 +97,7 @@ export class InvoicePrepare {
             ),
     );
     loading = this.#itemsResource.isLoading;
+    isSmallBusiness = isSmallBusiness;
 
     extIssues = signal<Record<string, ExtIssueRef>>({});
 
@@ -323,8 +325,8 @@ export class InvoicePrepare {
         if (company?.getParam('INVOICE_DISCOUNT')) {
             data['discount'] = parseFloat(company.getParam('INVOICE_DISCOUNT') ?? '0');
         }
-        if (company?.isVatExcempt()) {
-            data['vat_rate'] = 0;
+        if (company) {
+            data['vat_rate'] = company.vatRate();
         }
         return InvoiceItem.fromJson(data);
     };

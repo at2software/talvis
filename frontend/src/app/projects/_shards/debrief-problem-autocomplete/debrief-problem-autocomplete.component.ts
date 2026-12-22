@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { NgbDropdownModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
+import { NgbDropdownModule } from '@ng-bootstrap/ng-bootstrap';
 import { debounceTime, distinctUntilChanged, of, switchMap } from 'rxjs';
 import { DebriefService } from '@models/project/debrief.service';
 import { DebriefProblem } from '@models/project/debrief-problem.model';
@@ -10,7 +10,7 @@ import { SpinnerComponent } from '@shards/spinner/spinner.component';
 
 @Component({
     selector: 'debrief-problem-autocomplete',
-    imports: [FormsModule, NgbDropdownModule, NgbTooltipModule, SpinnerComponent],
+    imports: [FormsModule, NgbDropdownModule, SpinnerComponent],
     templateUrl: './debrief-problem-autocomplete.component.html',
     styleUrls: ['./debrief-problem-autocomplete.component.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -38,7 +38,6 @@ export class DebriefProblemAutocompleteComponent {
                 switchMap((term) => {
                     if (!term || term.length < 2) {
                         this.searchResults.set([]);
-                        this.showDropdown.set(false);
                         return of(null);
                     }
                     this.isSearching.set(true);
@@ -56,7 +55,7 @@ export class DebriefProblemAutocompleteComponent {
     }
 
     onFocus() {
-        if (this.searchTerm().length >= 2) this.showDropdown.set(true);
+        this.showDropdown.set(true);
     }
 
     onBlur() {

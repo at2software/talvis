@@ -2,3 +2,6 @@ ignore:
   - vulnerability: GHSA-86w9-cpqp-85rv
     package:
       name: node-forge
+  - vulnerability: GHSA-c6wh-w8c3-cv3g
+    package:
+      name: glob

@@ -8,6 +8,7 @@ import { GlobalService } from '@models/global.service';
 import { ProductService } from '@models/product/product.service';
 import { Company } from '@models/company/company.model';
 import { InvoiceItem } from '@models/invoice/invoice-item.model';
+import { isSmallBusiness } from '@models/invoice/vat';
 import { ProductDetailGuard } from '../product-details.guard';
 import { AutosaveDirective } from '@directives/autosave.directive';
 import { RteComponent } from '@shards/rte/rte.component';
@@ -29,6 +30,7 @@ export class ProductDetailOverviewComponent {
     readonly parent = inject(ProductDetailGuard);
  readonly object = tracked(this.parent.object);
     readonly global = inject(GlobalService);
+    readonly isSmallBusiness = isSmallBusiness();
 
     readonly #productService = inject(ProductService);
     readonly #customersData = modelResource(

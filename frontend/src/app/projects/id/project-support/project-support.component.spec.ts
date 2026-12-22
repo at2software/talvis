@@ -119,4 +119,58 @@ describe('ProjectSupportComponent', () => {
         expect(focusService.createInvoiceItemsFor).toHaveBeenCalledTimes(1);
         expect(focusService.linkToInvoiceItem).not.toHaveBeenCalled();
     });
+
+    it('creates only one item when "+" is triggered twice in a row', async () => {
+        const { component, focusService, foci, select, el, fixture } = await render(runningProject(), [open()]);
+        await select(foci);
+        component.selectionProduct.set(Product.fromJson({ id: '5', name: 'Support' }));
+        fixture.detectChanges();
+
+        const button = el.querySelector<HTMLButtonElement>('[data-test="create-support-item"]')!;
+        button.click();
+        button.click();
+
+        expect(focusService.createInvoiceItemsFor).toHaveBeenCalledTimes(1);
+        expect(component.selection()).toEqual([]);
+    });
+
+    it('creates the item on CTRL+ENTER', async () => {
+        const { component, focusService, foci, select, fixture } = await render(runningProject(), [open()]);
+        await select(foci);
+        component.selectionProduct.set(Product.fromJson({ id: '5', name: 'Support' }));
+        fixture.detectChanges();
+
+        window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true }));
+
+        expect(focusService.createInvoiceItemsFor).toHaveBeenCalledTimes(1);
+    });
+
+    it('rounds the sum up to the next quarter hour', async () => {
+        const { component } = await render(runningProject(), [open()]);
+
+        for (const [sum, rounded] of [['3', '3'], ['3.1', '3.25'], ['3.25', '3.25'], ['3.26', '3.5'], ['0.3', '0.5']]) {
+            component.selectionSum.set(sum);
+            component.roundUpSelectionSum();
+            expect(component.selectionSum()).toBe(rounded);
+        }
+    });
+
+    it('selects all foci of last month', async () => {
+        const project = runningProject();
+        const lastMonth = new Date();
+        lastMonth.setDate(1);
+        lastMonth.setMonth(lastMonth.getMonth() - 1);
+        const earlier = new Date(lastMonth);
+        earlier.setMonth(earlier.getMonth() - 2);
+        const inLastMonth = Focus.fromJson({ id: '201', duration: 2, started_at: lastMonth.toISOString(), comment: 'last month' }).adoptParent(project);
+        const older = Focus.fromJson({ id: '202', duration: 2, started_at: earlier.toISOString(), comment: 'older' }).adoptParent(project);
+        const { component, fixture } = await render(project, [open()]);
+        component.allFoci.set([older, inLastMonth]);
+        fixture.detectChanges();
+
+        component.selectLastMonth();
+        await new Promise((r) => setTimeout(r));
+
+        expect(component.selection().map((_) => _.id)).toEqual(['201']);
+    });
 });

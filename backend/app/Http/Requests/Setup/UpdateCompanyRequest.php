@@ -19,6 +19,7 @@ class UpdateCompanyRequest extends FormRequest {
     public function rules(): array {
         return [
             'name'       => 'required|string|max:255',
+            'trade_name' => 'nullable|string|max:255',
             'legal_form' => 'nullable|string|max:50',
             'owners'     => 'nullable|string|max:255',
             'street'     => 'required|string|max:255',
@@ -27,7 +28,7 @@ class UpdateCompanyRequest extends FormRequest {
             'country'    => 'required|string|size:2|alpha',
             'url'        => 'nullable|string|max:255',
             'email'      => 'required|email|max:255',
-            'phone'      => 'nullable|string|max:64',
+            'phone'      => ['required', 'string', 'max:64', 'regex:/(\D*\d){3}/'],
             'iban'       => ['required', 'regex:/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/', fn ($attribute, $value, $fail) => self::ibanChecksumValid($value) || $fail('The IBAN checksum is invalid.')],
             'bic'        => ['nullable', 'regex:/^[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?$/'],
             'tax_id'     => 'required_without:vat_id|nullable|string|max:32',

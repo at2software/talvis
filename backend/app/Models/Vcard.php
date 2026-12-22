@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\PhoneNumber;
 use Carbon\Carbon;
 use Illuminate\Contracts\Support\Arrayable;
 use JsonSerializable;
@@ -203,6 +204,35 @@ class Vcard implements Arrayable, JsonSerializable {
             return null;
         }
         return strtoupper(trim($adr[6] ?? ''));
+    }
+    public function phoneCountryContext(): string {
+        $countryCode = $this->getCountryCode();
+        return $countryCode && array_key_exists($countryCode, config('phone-countries.country_codes', []))
+            ? $countryCode
+            : config('phone-countries.default_country', 'DE');
+    }
+
+    /** @return array{current: string, suggested: string}[] */
+    public function phoneNumberCorrections(): array {
+        $context = $this->phoneCountryContext();
+        return collect($this->getAttr('TEL'))
+            ->map(fn ($values) => $values[0] ?? '')
+            ->filter(fn ($current) => $current !== '' && ! PhoneNumber::isNormalized($current))
+            ->unique()
+            ->map(fn ($current) => ['current' => $current, 'suggested' => PhoneNumber::normalize($current, $context)])
+            ->values()
+            ->all();
+    }
+
+    public function replacePhoneNumber(string $from, string $to): bool {
+        $matches = fn (VcardRow $row) => $row->getName() === 'TEL' && ($row->getValues()[0] ?? null) === $from;
+        $found   = collect($this->rows)->contains($matches);
+        if ($to === '') {
+            $this->removeWhere($matches);
+        } else {
+            collect($this->rows)->filter($matches)->each(fn (VcardRow $row) => $row->setValues([$to]));
+        }
+        return $found;
     }
     public function needsVatHandling(): bool {
         $countryCode = $this->getCountryCode();

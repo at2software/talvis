@@ -8,6 +8,7 @@ import { Environment404Component } from './app/environment404/environment404.com
 import { AuthenticationService } from '@models/auth.service';
 import { moduleLoadError } from '@constants/ChunkErrorHandler';
 import { EXTENSIONS } from '@app/extensions';
+import { moduleGuard } from '@guards/module.guard';
 
 export const routes = (): Routes => [
     { path: 'login', component: LoginComponent },
@@ -41,13 +42,13 @@ export const routes = (): Routes => [
             },
             {
                 path: 'marketing',
-                canActivate: [PermissionsGuard],
+                canActivate: [PermissionsGuard, moduleGuard('marketing')],
                 data: { roles: 'marketing' },
                 loadChildren: () => import('./marketing/marketing.routes').then((m) => m.MARKETING_ROUTES).catch((err) => moduleLoadError(err)),
             },
             {
                 path: 'hr',
-                canActivate: [PermissionsGuard],
+                canActivate: [PermissionsGuard, moduleGuard('hr')],
                 data: { roles: 'hr|project_manager' },
                 loadChildren: () => import('./hr/hr.routes').then((m) => m.HR_ROUTES).catch((err) => moduleLoadError(err)),
             },
@@ -66,7 +67,7 @@ export const routes = (): Routes => [
             },
             {
                 path: 'products',
-                canActivate: [PermissionsGuard],
+                canActivate: [PermissionsGuard, moduleGuard('products')],
                 data: { roles: 'product_manager' },
                 loadChildren: () => import('./products/products.routes').then((m) => m.PRODUCTS_ROUTES).catch((err) => moduleLoadError(err)),
             },
@@ -90,7 +91,7 @@ export const routes = (): Routes => [
             {
                 title: $localize`:@@i18n.common.calendar:calendar`,
                 path: 'calendar',
-                canActivate: [PermissionsGuard],
+                canActivate: [PermissionsGuard, moduleGuard('calendar')],
                 data: { roles: 'user' },
                 loadChildren: () => import('./calendar/calendar.routes').then((m) => m.CALENDAR_ROUTES).catch((err) => moduleLoadError(err)),
             },
@@ -99,7 +100,7 @@ export const routes = (): Routes => [
                 title: $localize`:@@i18n.common.vacationRequest:vacation request`,
                 path: 'vacation/:id',
                 component: VacationDetailsComponent,
-                canActivate: [VacationGuardComponent],
+                canActivate: [moduleGuard('vacation'), VacationGuardComponent],
             },
             {
                 path: '**',

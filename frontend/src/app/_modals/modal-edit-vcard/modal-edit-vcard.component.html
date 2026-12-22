@@ -1,0 +1,19 @@
+@let _company = company();
+@let _contact = contact();
+<div class="modal-header">
+    <span class="modal-title flex-fill">{{ (_contact ?? _company)?.getName() }}</span>
+    <button type="button" class="btn-close" (click)="dismiss()" i18n-aria-label="@@i18n.common.close" aria-label="Close"></button>
+</div>
+<div class="modal-body">
+    @if (_contact) {
+        <div class="text-muted small text-uppercase fw-semibold mb-1 ms-1" i18n="@@i18n.contacts.personalDetails">personal details</div>
+        <app-vcard [object]="_contact.contact" type="home"></app-vcard>
+        <div class="text-muted small text-uppercase fw-semibold mb-1 ms-1">
+            <span i18n="@@i18n.contacts.employmentAt">employment at</span> {{ employer()?.getName() }}
+        </div>
+        <app-vcard [object]="_contact"></app-vcard>
+    }
+    @if (_company) {
+        <app-vcard [object]="_company"></app-vcard>
+    }
+</div>

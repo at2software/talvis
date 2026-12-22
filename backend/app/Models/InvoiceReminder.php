@@ -26,8 +26,8 @@ class InvoiceReminder extends BaseModel {
     public static function createForInvoice(Invoice $invoice) {
         $f = fn ($_): string => number_format($_, 2, ',', '.').' €';
 
-        $INVOICE_OVERDRAFT_INTEREST = Param::get('INVOICE_OVERDRAFT_INTEREST')->value;
-        $INVOICE_REMINDER_FEE       = Param::get('INVOICE_REMINDER_FEE')->value;
+        $INVOICE_OVERDRAFT_INTEREST = (float)Param::get('INVOICE_OVERDRAFT_INTEREST')->value;
+        $INVOICE_REMINDER_FEE       = (float)Param::get('INVOICE_REMINDER_FEE')->value;
         $OVERDUE_DAYS               = floor(max(0, $invoice->due_at->diffInDays(now(), false)));
         $OVERDUE_INTEREST           = $INVOICE_OVERDRAFT_INTEREST * $OVERDUE_DAYS / 36000;
         $overdueInterest            = $OVERDUE_INTEREST * $invoice->gross;
@@ -77,7 +77,7 @@ class InvoiceReminder extends BaseModel {
 
         $template = Document::getPdfTemplate($title, lang: $lang);
         $template = str_replace('[content]', $content, $template);
-        $template = Document::personalized($template, $invoice->company);
+        $template = Document::personalized($template, $invoice->company, correspondent: $invoice->company->correspondent($invoice->project()));
 
         File::saveTo($filename, Document::renderPdf($template), $reminder, 'invoices.values');
         return $reminder;

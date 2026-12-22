@@ -1,0 +1,120 @@
+<div class="modal d-block" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="modal-title" i18n="@@i18n.contactLists.dhl.title">DHL Online-Frankierung (CSV)</span>
+                <button type="button" class="btn-close" i18n-aria-label="@@i18n.common.close" aria-label="Close" (click)="dismiss()"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-4">
+                    <div class="col-md-5 vstack gap-2">
+                        <div class="form-label small text-muted mb-0" i18n="@@i18n.contactLists.dhl.sender">sender</div>
+                        @let _sender = sender();
+                        <div class="row g-1 small">
+                            @for (field of senderFields; track field.key) {
+                                <div [class]="field.cols">
+                                    <label class="w-100">
+                                        <span class="text-muted">{{ field.title }}</span>
+                                        <input
+                                            class="form-control form-control-sm"
+                                            [class.is-invalid]="field.required && !_sender[field.key].trim()"
+                                            [ngModel]="_sender[field.key]"
+                                            (ngModelChange)="setSender(field.key, $event)"
+                                        />
+                                    </label>
+                                </div>
+                            }
+                        </div>
+                        <div class="small text-muted" i18n="@@i18n.contactLists.dhl.senderHelp">Prefilled from settings › general › company information and remembered on this device.</div>
+
+                        <label class="w-100 mt-2">
+                            <span class="text-muted small" i18n="@@i18n.contactLists.dhl.product">product</span>
+                            <select class="form-select form-select-sm" [ngModel]="product()" (ngModelChange)="product.set($event)">
+                                <option value="" i18n="@@i18n.contactLists.dhl.noProduct">choose in DHL after the import</option>
+                                <optgroup i18n-label="@@i18n.contactLists.dhl.domestic" label="Germany">
+                                    @for (option of domesticProducts; track option.key) {
+                                        <option [value]="option.key">{{ option.title }}</option>
+                                    }
+                                </optgroup>
+                                <optgroup i18n-label="@@i18n.contactLists.dhl.international" label="international">
+                                    @for (option of internationalProducts; track option.key) {
+                                        <option [value]="option.key">{{ option.title }}</option>
+                                    }
+                                </optgroup>
+                            </select>
+                        </label>
+
+                        @let _blocks = blocks();
+                        @if (_blocks.length) {
+                            <label class="w-100">
+                                <span class="text-muted small"><ng-container i18n="@@i18n.contactLists.dhl.block">block</ng-container> ({{ MAX }} <ng-container i18n="@@i18n.contactLists.dhl.perFile">per file</ng-container>)</span>
+                                <select class="form-select form-select-sm" [ngModel]="block()" (ngModelChange)="block.set(+$event)">
+                                    @for (option of _blocks; track option.index) {
+                                        <option [value]="option.index">{{ option.title }}</option>
+                                    }
+                                </select>
+                            </label>
+                            <div class="small text-warning" i18n="@@i18n.contactLists.dhl.maxRows">DHL imports at most 100 records per file. Download the blocks one after another.</div>
+                        }
+                    </div>
+
+                    <div class="col-md-7 vstack gap-2">
+                        <div class="form-label small text-muted mb-0">
+                            <ng-container i18n="@@i18n.contactLists.dhl.preview">preview</ng-container>
+                            <span class="ms-1">({{ blockRows().length }})</span>
+                        </div>
+                        <div class="preview table-responsive">
+                            <table class="table table-sm small align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th i18n="@@i18n.contactLists.dhl.recipient">recipient</th>
+                                        <th i18n="@@i18n.contactLists.dhl.street">street</th>
+                                        <th i18n="@@i18n.contactLists.dhl.houseNumber">house no.</th>
+                                        <th i18n="@@i18n.common.city">city</th>
+                                        <th i18n="@@i18n.contactLists.dhl.countryIso3">country (ISO3)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @for (row of blockRows(); track row.key) {
+                                        <tr>
+                                            <td class="text-truncate" style="max-width: 11rem">
+                                                {{ row.name1 }}
+                                                @if (row.name2) {
+                                                    <div class="text-muted">{{ row.name2 }}</div>
+                                                }
+                                            </td>
+                                            <td class="text-truncate" style="max-width: 9rem">{{ row.street }}</td>
+                                            <td>
+                                                @if (row.housenumber) {
+                                                    {{ row.housenumber }}
+                                                } @else {
+                                                    <span class="text-warning" i18n="@@i18n.contactLists.dhl.missing">missing</span>
+                                                }
+                                            </td>
+                                            <td class="text-truncate" style="max-width: 9rem">{{ row.zip }} {{ row.city }}</td>
+                                            <td>{{ row.country }}</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                        @if (skipped()) {
+                            <div class="small text-warning">{{ skipped() }} <ng-container i18n="@@i18n.contactLists.dhl.skipped">recipients without a usable address are left out.</ng-container></div>
+                        }
+                        @if (withoutHouseNumber()) {
+                            <div class="small text-warning">{{ withoutHouseNumber() }} <ng-container i18n="@@i18n.contactLists.dhl.noHouseNumber">addresses have no house number – DHL requires one, add it after the import.</ng-container></div>
+                        }
+                        @if (senderMissing()) {
+                            <div class="small text-warning" i18n="@@i18n.contactLists.dhl.senderMissing">The sender is incomplete. DHL needs name, street, house number, postal code, city and email.</div>
+                        }
+                        <div class="small text-muted" i18n="@@i18n.contactLists.dhl.formatHelp">Semicolon separated, Windows-1252 – the format the DHL Online-Frankierung expects. Import it under "Adressen › Import".</div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn" (click)="dismiss()" i18n="@@i18n.common.cancel">cancel</button>
+                <button type="button" class="btn btn-primary" [disabled]="!canExport()" (click)="download()" i18n="@@i18n.contactLists.dhl.download">download CSV</button>
+            </div>
+        </div>
+    </div>
+</div>

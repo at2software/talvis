@@ -99,7 +99,7 @@ class BackfillForecastRevenue12 extends Command {
     }
     private function computeRevenue(Carbon $asOf): float {
         return Invoice::whereBetween('created_at', [$asOf->copy()->subYear(), $asOf])
-            ->where(fn ($q) => $q->where('is_cancelled', false)->orWhereNull('is_cancelled'))
+            ->whereNotCancelled()
             ->get()
             ->append('net')
             ->sum('net');

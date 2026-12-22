@@ -1,7 +1,7 @@
 import type { NxAction } from '@models/_core/nx.actions';
 import { Serializable } from '@models/_core/serializable';
 import { DebriefService } from './debrief.service';
-import { DebriefProblemCategory } from './debrief-problem-category.model';
+import { DebriefProblemCategory, DebriefSide } from './debrief-problem-category.model';
 import { DebriefSolution } from './debrief-solution.model';
 import { User } from '@models/user/user.model';
 import { signal, computed } from '@angular/core';
@@ -23,17 +23,22 @@ export class DebriefProblem extends Serializable {
     debrief_problem_category_id: string = '';
     created_by_user_id?: string;
     usage_count: number = 0;
+    side?: DebriefSide | null;
     _parent = signal<{id: string} | undefined>(undefined);
     debrief_project_debrief_id = computed(() => this._parent()?.id ?? '');
     severity: 'low' | 'medium' | 'high' | 'critical' | undefined = undefined;
     category_name?: string;
     category_color?: string;
 
-    pivot?: { severity?: string; context_notes?: string };
+    pivot?: { severity?: string; context_notes?: string; impact_hours?: string | number | null };
 
     context_notes = computed(() => this.snapshot()['pivot']?.context_notes ?? '');
+    impactHours = computed((): number | null => {
+        const value = this.snapshot()['pivot']?.impact_hours;
+        return value === null || value === undefined || value === '' ? null : Number(value);
+    });
 
-    @Type(()=>DebriefProblemCategory) category!: DebriefProblemCategory;
+    @Type(()=>DebriefProblemCategory) category?: DebriefProblemCategory;
     @Type(()=>User) created_by?: User;
     @Type(()=>DebriefSolution) solutions: DebriefSolution[] = [];
 

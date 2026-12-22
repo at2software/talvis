@@ -4,8 +4,15 @@ namespace App\Services;
 
 use App\Models\Project;
 use App\Models\User;
+use Illuminate\Support\Collection;
 
 class TeamStatisticsService {
+    private const TEAM_MONITOR_FIELDS = [
+        'id', 'current_focus_id', 'availability', 'is_sick', 'is_on_vacation',
+        'focus_name', 'focus_color', 'focus_icon',
+        'workinfo', 'average', 'averageClass', 'required_hours',
+    ];
+
     public static function getTeamStatus() {
         return User::whereEmployed()
             ->with(['current_focus', 'activeVacations', 'active_sick_notes', 'activeEmployments'])
@@ -44,25 +51,27 @@ class TeamStatisticsService {
                 ];
             })->values();
     }
-    public static function getTeamMonitorData() {
-        $data = User::whereEmployed()
-            ->with(['current_focus', 'vacations', 'activeVacations', 'active_sick_notes', 'activeEmployments'])
+    public static function getTeamMonitorData(): Collection {
+        return User::whereEmployed()
+            ->with(['current_focus', 'activeVacations', 'active_sick_notes', 'activeEmployments'])
             ->get()
-            ->append(['availability_status', 'is_sick', 'is_on_vacation']);
+            ->each(function (User $user) {
+                $focusData          = $user->getFocusDisplayData();
+                $user->focus_name   = $focusData['focus_name'];
+                $user->focus_color  = $focusData['focus_color'];
+                $user->availability = $focusData['availability'];
+                $user->focus_icon   = $user->current_focus?->icon ?? null;
 
-        foreach ($data as &$d) {
-            $focusData       = $d->getFocusDisplayData();
-            $d->focus_name   = $focusData['focus_name'];
-            $d->focus_color  = $focusData['focus_color'];
-            $d->availability = $focusData['availability'];
-            $d->focus_icon   = $d->current_focus?->icon ?? null;
-
-            $work              = WorkingTimeService::getWorkingTimeFor($d);
-            $d->workinfo       = $work['workinfo'];
-            $d->average        = $work['average'];
-            $d->averageClass   = $work['averageClass'];
-            $d->required_hours = $work['required_hours'];
-        }
-        return $data->sort(fn ($a, $b) => $b->availability_status - $a->availability_status)->values();
+                $work                 = WorkingTimeService::getWorkingTimeFor($user);
+                $user->workinfo       = $work['workinfo'];
+                $user->average        = $work['average'];
+                $user->averageClass   = $work['averageClass'];
+                $user->required_hours = $work['required_hours'];
+            })
+            ->sortByDesc('availability_status')
+            ->values();
+    }
+    public static function getTeamMonitorPayload(): Collection {
+        return self::getTeamMonitorData()->map->only(self::TEAM_MONITOR_FIELDS);
     }
 }

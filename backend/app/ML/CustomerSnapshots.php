@@ -27,7 +27,7 @@ class CustomerSnapshots {
      */
     public static function invoicesFor(Company $company): Collection {
         return $company->invoices()
-            ->where(fn ($q) => $q->where('is_cancelled', false)->orWhereNull('is_cancelled'))
+            ->whereNotCancelled()
             ->orderBy('created_at')
             ->with('invoiceItems')
             ->get();

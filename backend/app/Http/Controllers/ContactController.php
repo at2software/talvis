@@ -26,7 +26,7 @@ class ContactController extends Controller {
         CompanyContact::whereCompanyId($company->id)->whereContactId($_->id)->delete();
         return response()->json(true);
     }
-    public function maintenanceMissingBirthday() {
-        return Contact::whereHasActiveCompanies()->whereMissingBirthday()->with('companies')->get();
+    public function maintenanceMissingBirthday(Request $request) {
+        return Contact::whereHasActiveCompanies()->whereMissingBirthday()->whereRevenueWithinMonths($request->integer('revenue_months') ?: null)->with('companies')->get();
     }
 }

@@ -7,7 +7,7 @@ use App\Models\Param;
 use Illuminate\Http\UploadedFile;
 
 class Letterhead {
-    public const SENDER_TOKENS   = ['companyName', 'companyAddress', 'companyStreet', 'companyPostcode', 'companyCity', 'companyCountry', 'companyWeb', 'companyMail', 'companyPhone', 'companyFax', 'companyOwners', 'companyRegisterNumber', 'companyRegisterCourt', 'companyVatId', 'companyTaxId', 'companyIban', 'companyBic', 'companyContact', 'companyRegistration', 'companyBankDetails', 'companyHeader', 'senderAddress', 'place', 'logo'];
+    public const SENDER_TOKENS   = ['companyName', 'companyTradeName', 'companyAddress', 'companyStreet', 'companyPostcode', 'companyCity', 'companyCountry', 'companyWeb', 'companyMail', 'companyPhone', 'companyFax', 'companyOwners', 'companyOwnersLabel', 'companyRegisterNumber', 'companyRegisterCourt', 'companyVatId', 'companyTaxId', 'companyIban', 'companyBic', 'companyContact', 'companyRegistration', 'companyBankDetails', 'companyHeader', 'senderAddress', 'place', 'logo'];
     public const DOCUMENT_TOKENS = ['documentTitle', 'address', 'headerInfo', 'dayNow', 'content', 'footerContext', 'pageLabel', 'pageOfLabel', 'pageCount'];
     public const LOGO_SOURCES    = ['[logo]', 'pdf/logo.png', 'pdf/at2_logo.png'];
     private const SHIPPED_DIR    = 'pdf';
@@ -61,7 +61,7 @@ class Letterhead {
     public static function render(?string $html = null, ?string $css = null, string $lang = 'de'): string {
         $html ??= self::html();
         $css ??= self::css();
-        $css   = preg_replace('/url\(\s*([\'"]?)(?!https?:|data:|\/|#)/i', 'url($1'.self::SHIPPED_DIR.'/', $css);
+        $css   = preg_replace('/url\(\s*([\'"]?)(?![\'"\s]|[a-z][a-z0-9+.-]*:|\/|#)/i', 'url($1'.self::SHIPPED_DIR.'/', $css);
         $style = "<style>\n$css\n</style>";
         $link  = '/<link\b[^>]*href=["\'][^"\']*styles\.css["\'][^>]*>/i';
         $html  = preg_match($link, $html)
@@ -78,9 +78,11 @@ class Letterhead {
         $sender  = Company::senderData();
         $param   = fn (string $key) => trim((string)(Param::get($key)->value ?? ''));
         $esc     = fn (array $values) => array_map(fn ($_) => e($_), $values);
-        $country = config('country-codes')[$sender['country']] ?? $sender['country'];
+        $country = CountryName::for($sender['country'], $lang) ?? $sender['country'];
+        $owners  = __(Company::isSoleProprietorship() ? 'pdf.company_owner' : 'pdf.company_owners', [], $lang);
         $values  = $esc([
             'companyName'           => $sender['name'],
+            'companyTradeName'      => $sender['trade_name'],
             'companyStreet'         => $sender['street'],
             'companyPostcode'       => $sender['zip'],
             'companyCity'           => $sender['city'],
@@ -90,6 +92,7 @@ class Letterhead {
             'companyPhone'          => $sender['phone'],
             'companyFax'            => $param('ME_FAX'),
             'companyOwners'         => $sender['owners'],
+            'companyOwnersLabel'    => $owners,
             'companyRegisterNumber' => $param('ME_HREG_NO'),
             'companyRegisterCourt'  => $param('ME_HREG_NAME'),
             'companyVatId'          => $sender['vat_id'] ?: $param('ME_VATID'),
@@ -104,7 +107,7 @@ class Letterhead {
         };
 
         $values['companyAddress']      = implode(' | ', array_filter([$values['companyStreet'], trim($values['companyPostcode'].' '.$values['companyCity']), $values['companyCountry']]));
-        $values['senderAddress']       = implode(' | ', array_filter([$values['companyName'], $values['companyAddress']]));
+        $values['senderAddress']       = implode(' | ', array_filter([$values['companyTradeName'], $values['companyName'], $values['companyAddress']]));
         $values['place']               = $values['companyCity'];
         $values['city']                = $values['companyCity'];
         $values['companyContact']      = $lines([
@@ -116,7 +119,7 @@ class Letterhead {
         $values['companyRegistration'] = $lines([
             $label('register_number') => $values['companyRegisterNumber'],
             $values['companyRegisterCourt'],
-            $label('company_owners')  => $values['companyOwners'],
+            $owners                   => $values['companyOwners'],
             $label('vat_id')          => $values['companyVatId'],
             $label('tax_id')          => $values['companyTaxId'],
         ]);

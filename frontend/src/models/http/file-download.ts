@@ -2,13 +2,14 @@ import { HttpErrorResponse, HttpResponse } from '@angular/common/http';
 import { Toast } from '@shards/toast/toast';
 import { Dictionary } from '@constants/constants';
 import { escapeHtml } from '@constants/html/escape-html';
+import { marketingBlockMessage } from '@constants/marketing-suppression';
 
 export const httpErrorMessage = (err: HttpErrorResponse): string | undefined => bodyMessage(err.error) ?? err.statusText;
 
 const bodyMessage = (body: unknown): string | undefined => {
     if (!body || typeof body !== 'object') return plainTextBody(body);
     const { message, error_description, error } = body as { message?: string; error_description?: string; error?: unknown };
-    return message ?? error_description ?? (typeof error === 'string' ? error : undefined);
+    return marketingBlockMessage(body) ?? message ?? error_description ?? (typeof error === 'string' ? error : undefined);
 };
 
 const plainTextBody = (body: unknown): string | undefined => (typeof body === 'string' && body.trim() && !body.trimStart().startsWith('<') ? body.trim() : undefined);

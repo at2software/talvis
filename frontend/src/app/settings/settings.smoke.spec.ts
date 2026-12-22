@@ -11,6 +11,7 @@ import { SettingsSystemComponent } from '@app/settings/system/settings-system.co
 import { SettingsPdfComponent } from '@app/settings/pdf/settings-pdf.component';
 import { UsersComponent } from '@app/settings/roles/roles.component';
 import { SettingsConnectorsComponent } from '@app/settings/settings-connectors/settings-connectors.component';
+import { SettingsModulesComponent } from '@app/settings/modules/settings-modules.component';
 import { SettingsProjectsNotificationsComponent } from '@app/settings/settings-projects/settings-projects-notifications/settings-projects-notifications.component';
 
 const components: [string, Type<unknown>][] = [
@@ -25,6 +26,7 @@ const components: [string, Type<unknown>][] = [
     ['UsersComponent', UsersComponent],
     ['SettingsConnectorsComponent', SettingsConnectorsComponent],
     ['SettingsProjectsNotificationsComponent', SettingsProjectsNotificationsComponent],
+    ['SettingsModulesComponent', SettingsModulesComponent],
 ];
 
 // Every component here loads through the Resource API. Nothing resolves under the testing

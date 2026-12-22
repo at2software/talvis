@@ -1,3 +1,4 @@
+import { GlobalService } from '@models/global.service';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, inject, linkedSignal, signal, untracked, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { fromEvent } from 'rxjs';
@@ -71,6 +72,7 @@ export class CalendarDetailComponent {
     );
 
     confirmation = inject(ConfirmationService);
+    readonly global = inject(GlobalService);
 
     constructor() {
         const destroyRef = inject(DestroyRef);

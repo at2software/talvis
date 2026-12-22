@@ -24,6 +24,9 @@ class CompanyBuilder extends BaseBuilder {
             }
         }], 'net');
     }
+    public function whereRevenueWithinMonths(?int $months) {
+        return $months ? $this->whereHas('invoices', fn ($q) => $q->whereAfter(now()->subMonths($months))->where('net', '>', 0)) : $this;
+    }
     public function whereNotMe() {
         return $this->whereNot('companies.id', Param::get('ME_ID')->value);
     }
@@ -41,7 +44,7 @@ class CompanyBuilder extends BaseBuilder {
         if ($digits === '') {
             return null;
         }
-        return $this->whereDraft()->where('vcard', 'LIKE', '%X-KNOWNSEQ-DRAFT:'.$digits.'%')->first();
+        return $this->whereDraft()->where('vcard', 'LIKE', '%X-CONVERSATION-DRAFT:'.$digits.'%')->first();
     }
     public function whereCorporation() {
         return $this->whereRaw('vcard REGEXP ?', ['(?i)(^|\n)ORG.*:.* (GmbH|AG|KG)(\s+.*)?($|\n)']);

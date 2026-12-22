@@ -8,6 +8,7 @@ use App\Models\Document;
 use App\Models\Invoice;
 use App\Models\Param;
 use App\Models\Project;
+use App\Support\ServicePeriod;
 use horstoeko\zugferd\codelists\ZugferdInvoiceType;
 use horstoeko\zugferd\ZugferdDocumentBuilder;
 use horstoeko\zugferd\ZugferdDocumentPdfMerger;
@@ -17,11 +18,10 @@ use Illuminate\Support\Collection;
 class ZugferdInvoiceBuilder {
     private const TOTALS_TOLERANCE = 0.01;
 
-    public static function build($pdf, $items, Company $company, $id = 0, string $documentTypeCode = ZugferdInvoiceType::INVOICE, ?Project $project = null): string {
-        $params = $company->getParamsAttribute();
-        $p      = Document::personalizationArray($company);
+    public static function build($pdf, $items, Company $company, $id = 0, string $documentTypeCode = ZugferdInvoiceType::INVOICE, ?Project $project = null, ?string $vatCategory = null, ?ServicePeriod $servicePeriod = null, ?Invoice $cancelledInvoice = null): string {
+        $p = Document::personalizationArray($company);
 
-        $missingSenderData = array_diff(Company::senderReadiness(), ['email']);
+        $missingSenderData = array_diff(Company::senderReadiness(), ['email', 'phone']);
         if ($missingSenderData) {
             throw new InvoiceDataException('Your company data is incomplete ('.implode(', ', $missingSenderData).'). Complete it on the dashboard under "Getting started" → "Your company".');
         }
@@ -41,10 +41,16 @@ class ZugferdInvoiceBuilder {
         }
 
         $sellerName   = Company::myName();
-        $vatCategory  = $company->vatCategory($me);
+        $sellerVatId  = trim((string)Param::get('ME_VAT_ID')->value);
+        $sellerTaxId  = trim((string)Param::get('ME_TAX_ID')->value);
+        $vatCategory ??= $company->vatCategory($me);
+        if ($vatCategory === 'AE' && $sellerVatId === '') {
+            throw new InvoiceDataException('Reverse charge invoices must state your own VAT ID (§ 14a UStG). Add it on the dashboard under "Getting started" → "Your company".');
+        }
         $vatExemption = match ($vatCategory) {
             'AE'    => [__('pdf.vat_reverse_charge', [], 'de'), 'VATEX-EU-AE'],
             'O'     => [__('pdf.vat_not_taxable', [], 'de'), 'VATEX-EU-O'],
+            'E'     => [__('pdf.vat_small_business', [], 'de')],
             default => null,
         };
 
@@ -57,23 +63,31 @@ class ZugferdInvoiceBuilder {
         $iban = Param::get('ME_IBAN')->value;
 
         $document
-            ->setDocumentInformation($id, $documentTypeCode, new \DateTime, 'EUR')
-            ->setDocumentSupplyChainEvent(new \DateTime);
+            ->setDocumentInformation($id, $documentTypeCode, new \DateTime, 'EUR');
+        if ($servicePeriod?->isSingleDay()) {
+            $document->setDocumentSupplyChainEvent($servicePeriod->from);
+        } elseif ($servicePeriod) {
+            $document->setDocumentBillingPeriod($servicePeriod->from, $servicePeriod->to, null);
+        }
 
         $adr = Document::rfc6350toFacturX($me->vcard->getFirstAttr('ADR'));
         $document
-            ->setDocumentSeller($sellerName, Param::get('ME_TAX_ID')->value)
-            ->addDocumentSellerGlobalId(Param::get('ME_SWIFT')->value, '0021')
-            ->addDocumentSellerTaxRegistration('FC', Param::get('ME_TAX_ID')->value);
-
-        if ($vatCategory !== 'O') {
-            $document->addDocumentSellerTaxRegistration('VA', Param::get('ME_VAT_ID')->value);
+            ->setDocumentSeller($sellerName, $sellerTaxId)
+            ->addDocumentSellerGlobalId(Param::get('ME_SWIFT')->value, '0021');
+        if ($sellerTaxId !== '') {
+            $document->addDocumentSellerTaxRegistration('FC', $sellerTaxId);
+        }
+        if ($vatCategory !== 'O' && $sellerVatId !== '') {
+            $document->addDocumentSellerTaxRegistration('VA', $sellerVatId);
+        }
+        if ($tradeName = trim((string)Param::get('ME_TRADE_NAME')->value)) {
+            $document->setDocumentSellerLegalOrganisation(null, null, $tradeName);
         }
 
         $document
             ->setDocumentSellerAddress(...$adr)
             ->setDocumentSellerContact(
-                Param::get('ME_COMPANY_OWNERS')->value,
+                trim((string)Param::get('ME_COMPANY_OWNERS')->value) ?: $sellerName,
                 Param::get('ME_DEPARTMENT')->value,
                 Param::get('ME_PHONE')->value,
                 Param::get('ME_FAX')->value,
@@ -83,7 +97,7 @@ class ZugferdInvoiceBuilder {
         $adr = Document::rfc6350toFacturX($p['address_array']);
         $document
             ->setDocumentBuyer($p['companyName'], $p['customerNumber'])
-            ->setDocumentBuyerReference($p['customerNumber'])
+            ->setDocumentBuyerReference($p['customerNumber'] ?: $p['companyName'])
             ->setDocumentBuyerAddress(...$adr)
             ->setDocumentBuyerContact('', '', '', '', $buyerEmail)
             ->setDocumentBuyerCommunication('EM', $buyerEmail);
@@ -151,6 +165,9 @@ class ZugferdInvoiceBuilder {
             $document->addDocumentPaymentTerm(null, $due_date->toDateTime());
         }
 
+        if ($cancelledInvoice) {
+            $document->setDocumentInvoiceReferencedDocument($cancelledInvoice->name, null, $cancelledInvoice->created_at);
+        }
         if ($project && $project->po_number) {
             $document->setDocumentProcuringProject($project->po_number, $project->name);
         }
@@ -161,9 +178,9 @@ class ZugferdInvoiceBuilder {
     }
     private static function lineVatRate(string $vatCategory, float $rate): ?float {
         return match ($vatCategory) {
-            'O'     => null,
-            'AE'    => 0.0,
-            default => $rate,
+            'O'       => null,
+            'AE', 'E' => 0.0,
+            default   => $rate,
         };
     }
     private static function billableItems($items): Collection {

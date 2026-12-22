@@ -17,7 +17,7 @@ import { SpinnerComponent } from '@shards/spinner/spinner.component';
 export class ModalSetupCompanyComponent extends ModalBaseComponent<boolean> {
     static override modalOptions: NgbModalOptions = { size: 'lg' };
 
-    readonly LEGAL_FORMS = ['e.K.', 'GbR', 'GmbH', 'UG (haftungsbeschränkt)', 'PartG', 'OHG', 'KG', 'AG'];
+    readonly LEGAL_FORMS = ['Einzelunternehmen', 'Freiberufler', 'e.K.', 'GbR', 'GmbH', 'UG (haftungsbeschränkt)', 'PartG', 'OHG', 'KG', 'AG'];
 
     #setup = inject(SetupService);
     #global = inject(GlobalService);

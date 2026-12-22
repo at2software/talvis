@@ -14,6 +14,7 @@ class DebriefProblemRequest extends FormRequest {
         $rules = [
             'severity'      => 'sometimes|in:low,medium,high,critical',
             'context_notes' => 'nullable|string',
+            'impact_hours'  => 'nullable|numeric|min:0|max:100000',
         ];
 
         if ($isStore) {

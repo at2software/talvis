@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\TouchpointChannel;
+use App\Traits\HasFilesTrait;
 use App\Traits\VcardGenderTrait;
 use App\Traits\VcardTrait;
 use Carbon\Carbon;
@@ -13,6 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class MarketingProspect extends BaseModel {
+    use HasFilesTrait;
     use VcardGenderTrait;
     use VcardTrait;
 
@@ -42,6 +45,13 @@ class MarketingProspect extends BaseModel {
 
     protected $appends = ['icon', 'class', 'gender'];
 
+    protected static function booted(): void {
+        static::updated(function (self $prospect) {
+            if ($prospect->wasChanged(['company_id', 'company_contact_id', 'vcard'])) {
+                $prospect->syncOutreachBlocks();
+            }
+        });
+    }
     public function marketingInitiative(): BelongsTo {
         return $this->belongsTo(MarketingInitiative::class);
     }
@@ -81,6 +91,94 @@ class MarketingProspect extends BaseModel {
             }
             return $touchpoint;
         });
+    }
+
+    /** @return string[] */
+    public function contactEmails(): array {
+        return MarketingSuppression::emailsOf($this->vcard, $this->companyContact?->vcard, $this->companyContact?->contact?->vcard);
+    }
+
+    public function contactCompany(): ?Company {
+        if ($this->companyContact?->company) {
+            return $this->companyContact->company;
+        }
+        if (! $this->company_id) {
+            return null;
+        }
+        return $this->relationLoaded('company') ? $this->getRelation('company') : $this->company()->first();
+    }
+
+    /** @return Collection<int, MarketingSuppression> */
+    public function suppressions(?Collection $active = null): Collection {
+        $active ??= MarketingSuppression::activeEntries();
+        $company  = $this->contactCompany();
+        $own      = MarketingSuppression::matching($this->contactEmails(), [], [$company?->id], $active);
+        return $company ? $own->merge(MarketingSuppression::forCompany($company, $active))->unique('id')->values() : $own;
+    }
+
+    public function isExistingCustomer(): bool {
+        return (bool)$this->contactCompany()?->invoices()->exists();
+    }
+
+    /** @return Collection<int, MarketingConsent> */
+    public function consents(): Collection {
+        return MarketingConsent::forEmails($this->contactEmails());
+    }
+
+    public function hasEmailConsent(): bool {
+        return $this->consents()->contains(fn (MarketingConsent $_) => $_->is_active);
+    }
+    public function outreachBlock(?TouchpointChannel $channel, ?Collection $active = null): ?array {
+        $suppression = $this->suppressions($active)->first(fn (MarketingSuppression $_) => $_->blocks($channel));
+        if ($suppression) {
+            return ['code' => 'marketing_suppressed', 'error' => $suppression->message(), 'channel' => $channel?->value, 'suppression' => $suppression->summary()];
+        }
+        if ($channel === TouchpointChannel::Email && ! $this->hasEmailConsent() && ! $this->isExistingCustomer()) {
+            return ['code' => 'marketing_consent_missing', 'error' => 'E-mail marketing needs a recorded consent or an existing customer', 'channel' => $channel->value];
+        }
+        return null;
+    }
+    public function admissionBlock(MarketingInitiative $initiative): ?array {
+        $active   = MarketingSuppression::activeEntries();
+        $channels = $initiative->initiativeActivities()->pluck('quick_action')
+            ->map(fn ($_) => TouchpointChannel::fromQuickAction($_))
+            ->filter()
+            ->unique()
+            ->sortBy(fn (TouchpointChannel $_) => $_ === TouchpointChannel::Email ? 1 : 0);
+        foreach ([null, ...$channels->all()] as $channel) {
+            if ($block = $this->outreachBlock($channel, $active)) {
+                return $block;
+            }
+        }
+        return null;
+    }
+    public static function assertAdmissible(array $data): void {
+        $initiative = MarketingInitiative::find($data['marketing_initiative_id'] ?? null);
+        if ($initiative && ($block = (new static($data))->admissionBlock($initiative))) {
+            abort(response()->json($block, 422));
+        }
+    }
+    public function appendOutreachStatus(): static {
+        $active = MarketingSuppression::activeEntries();
+        return $this->setAttribute('marketing_suppressions', $this->suppressions($active)->load(['company:id,vcard', 'file:id,name,mime'])->values())
+            ->setAttribute('marketing_consents', $this->consents()->load('recordedBy:id,name', 'revokedBy:id,name')->values())
+            ->setAttribute('is_existing_customer', $this->isExistingCustomer())
+            ->setAttribute('contact_emails', $this->contactEmails());
+    }
+    public function blockPendingActivities(callable $blocksChannel, string $note): int {
+        $blocked = $this->pendingActivities()->with('marketingInitiativeActivity')->get()
+            ->filter(fn (MarketingProspectActivity $_) => $blocksChannel($_->channel()));
+        $blocked->each(fn (MarketingProspectActivity $_) => $_->update(['status' => 'blocked', 'notes' => trim($note.'
+'.$_->notes)]));
+        return $blocked->count();
+    }
+    public function syncOutreachBlocks(): int {
+        $active = MarketingSuppression::activeEntries();
+        $cache  = [];
+        return $this->blockPendingActivities(function (?TouchpointChannel $channel) use ($active, &$cache) {
+            $key = $channel?->value ?? '';
+            return $cache[$key] ??= $this->outreachBlock($channel, $active) !== null;
+        }, 'Marketing suppression or missing e-mail consent');
     }
     public function activities(): HasMany {
         return $this->hasMany(MarketingProspectActivity::class, 'marketing_prospect_id');
@@ -146,7 +244,7 @@ class MarketingProspect extends BaseModel {
     public function markActivityCompleted(int $activityId, ?string $notes = null, ?float $performanceValue = null): bool {
         $activity = $this->activities()->with('marketingInitiativeActivity')->find($activityId);
 
-        if (! $activity || $activity->status !== 'pending') {
+        if (! $activity || $activity->status !== 'pending' || $activity->outreachBlock()) {
             return false;
         }
 
@@ -504,6 +602,7 @@ class MarketingProspect extends BaseModel {
             }
         }
 
+        static::assertAdmissible($validated);
         $validated['added_via'] = 'addon';
         $validated['user_id']   = $user->id;
         $prospect               = static::create($validated);

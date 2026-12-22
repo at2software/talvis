@@ -8,7 +8,14 @@
                 <input-settings-group id="INVOICE_HOUR_UNIT" i18n="@@i18n.invoice.defaultUnitHours">default unit: hours</input-settings-group>
                 <input-settings-group id="INVOICE_DAY_UNIT" i18n="@@i18n.invoice.defaultUnitDays">default unit: days</input-settings-group>
                 <input-settings-group id="INVOICE_PERC_UNIT" i18n="@@i18n.invoice.defaultUnitPercent">default unit: percent</input-settings-group>
-                <input-settings-group id="INVOICE_DEFAULT_VAT" i18n="@@i18n.invoice.defaultVatRate">default VAT rate</input-settings-group>
+            </div>
+        </div>
+        <div class="card mb-3">
+            <div class="card-header" i18n="@@i18n.setup.invoicing.taxation">taxation</div>
+            <div class="card-body">
+                <input-settings-group id="INVOICE_DEFAULT_VAT" [suffix]="percent()" i18n="@@i18n.invoice.defaultVatRate">default VAT rate</input-settings-group>
+                <input-switch-group key="INVOICE_SMALL_BUSINESS" [global]="true" i18n="@@i18n.invoice.smallBusiness">small business (§ 19 UStG), no VAT</input-switch-group>
+                <p class="text-muted small mb-0" i18n="@@i18n.invoice.smallBusinessHint">All positions are invoiced without VAT. Invoices, quotes and cancellations show one total and the note on the tax exemption.</p>
             </div>
         </div>
     </div>

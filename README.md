@@ -61,12 +61,12 @@ Open <http://localhost:3200>, sign in with the admin account from `.env`, and le
 
 | Module | What it does |
 |---|---|
-| **CRM** | Company and contact management, company network with typed relationships and key accounts, revenue analytics |
+| **CRM** | Company and contact management, company network with typed relationships and key accounts, mailing lists with address labels, revenue analytics |
 | **Projects** | Gantt planning, milestone planner with inbox, team and Outlook/iCal calendars and daily workload, tasks, team assignments, budget tracking |
-| **Invoicing** | PDF generation, ZUGFeRD/Factur-X, recurring billing, SEPA direct debit (pain.008), accounting inbox for DATEV, Lexware Office or sevDesk, period archive export, cash flow |
+| **Invoicing** | PDF generation, ZUGFeRD/Factur-X, German small business scheme (§ 19 UStG), recurring billing, SEPA direct debit (pain.008), accounting inbox for DATEV, Lexware Office or sevDesk, period archive export, cash flow |
 | **Time Tracking** | Focus sessions, break management, workload heatmaps, billable hours |
 | **HR** | Vacation, sick leave, travel expenses, team capacity analytics |
-| **Marketing** | Prospect pipeline, outreach queue with call, email and LinkedIn touchpoints, campaign management, Sankey funnel charts |
+| **Marketing** | Prospect pipeline, outreach queue with call, email and LinkedIn touchpoints, suppression list and consents, campaign management, Sankey funnel charts |
 | **AI Insights** | Machine-learning predictions — customer churn, revenue forecasts, project overrun risk |
 | **Sentinels** | Visual no-code automation — triggers, conditions, commands |
 | **Uptime Monitoring** | HTTP health checks with alerting via email and team chat |
@@ -195,7 +195,7 @@ docker compose up -d
 
 The first start downloads the image (about 140 MB), creates the database and seeds the admin account. Once the image is downloaded, TALVIS answers on port 3200 within about 15 seconds on a fresh database.
 
-To pin a version instead of `latest`, set `TALVIS_VERSION=1.8.0` (or `1.8` for patch updates only) in `.env`.
+To pin a version instead of `latest`, set `TALVIS_VERSION=1.9.0` (or `1.9` for patch updates only) in `.env`.
 
 ### 3. Open in browser
 

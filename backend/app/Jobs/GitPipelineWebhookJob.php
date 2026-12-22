@@ -13,7 +13,7 @@ use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Collection;
 
 /**
- * @method static \Illuminate\Foundation\Bus\PendingDispatch dispatch(\Illuminate\Support\Collection $links, array{id: int, name: string, web_url: string} $project, array{status: string, ref: string, id: int} $objectAttributes, array<int, array{id: int, name: string, status: string, stage?: string}> $builds)
+ * @method static \Illuminate\Foundation\Bus\PendingDispatch dispatch(\Illuminate\Support\Collection $links, array{id: int, name: string, web_url: string, default_branch?: string} $project, array{status: string, ref: string, id: int, tag?: bool} $objectAttributes, array<int, array{id: int, name: string, status: string, stage?: string}> $builds)
  */
 class GitPipelineWebhookJob implements ShouldQueue {
     use Dispatchable;
@@ -26,8 +26,8 @@ class GitPipelineWebhookJob implements ShouldQueue {
 
     /**
      * @param Collection<int, PluginLink> $links
-     * @param array{id: int, name: string, web_url: string} $project
-     * @param array{status: string, ref: string, id: int} $objectAttributes
+     * @param array{id: int, name: string, web_url: string, default_branch?: string} $project
+     * @param array{status: string, ref: string, id: int, tag?: bool} $objectAttributes
      * @param array<int, array{id: int, name: string, status: string, stage?: string}> $builds
      */
     public function __construct(
@@ -69,11 +69,22 @@ class GitPipelineWebhookJob implements ShouldQueue {
             $this->notifyProjectManager("⚠️ **{$this->project['web_url']}** is building but has no chat channel configured.");
         }
 
-        if (! $vulnExempt && ! $builds->contains('name', 'vuln_scan')) {
+        if ($this->shouldCheckVulnScan() && ! $vulnExempt && ! $builds->contains('name', 'vuln_scan')) {
             $this->notifyProjectManager(
                 "⚠️ **{$this->project['web_url']}** was pushed but the pipeline has no `vuln_scan` job configured.",
                 'git_vuln_scan_missing_'.$this->objectAttributes['id'],
             );
         }
+    }
+
+    /**
+     * Only pipelines on the default branch (and, for now, tag pipelines) must run vuln_scan;
+     * on other branches the job is usually left out on purpose.
+     */
+    private function shouldCheckVulnScan(): bool {
+        if (($this->objectAttributes['tag'] ?? false) === true) {
+            return true;
+        }
+        return $this->objectAttributes['ref'] === ($this->project['default_branch'] ?? 'main');
     }
 }

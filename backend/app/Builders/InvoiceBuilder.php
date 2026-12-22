@@ -10,8 +10,11 @@ class InvoiceBuilder extends BaseBuilder {
     public function last12(Carbon $date) {
         return $this
             ->whereBetween('created_at', [$date->copy()->subYear(), $date])
-            ->where(fn ($q) => $q->where('is_cancelled', false)->orWhereNull('is_cancelled'))
+            ->whereNotCancelled()
             ->get()->append('net');
+    }
+    public function whereNotCancelled() {
+        return $this->where(fn ($q) => $q->where('is_cancelled', false)->orWhereNull('is_cancelled'));
     }
     public function revenue_12(Carbon $date) {
         return $this->last12($date)->sum(fn ($_) => $_->unmaskedNet());

@@ -1,9 +1,9 @@
-@if (active() !== undefined && rolesAllowed) {
+@if (active() !== undefined && allowed()) {
     <a class="nav-link" placement="right" tabindex="-1" [routerLink]="routerLink()" [class.active]="active()">
         {{ title() }}
     </a>
 }
-@if (active() === undefined && rolesAllowed) {
+@if (active() === undefined && allowed()) {
     <a class="nav-link" placement="right" tabindex="-1" [routerLink]="routerLink()" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: exact() }">
         {{ title() }}
     </a>

@@ -44,6 +44,9 @@ trait MarketingControllerHelpers {
         ];
     }
     protected function applyActivityStatusUpdate(MarketingProspectActivity $activity, MarketingProspect $prospect, array $validated): bool {
+        if ($activity->status === 'blocked' || in_array($validated['status'], ['completed', 'pending', 'overdue'])) {
+            $activity->assertNotBlocked();
+        }
         if ($validated['status'] === 'completed') {
             return (bool)$prospect->markActivityCompleted(
                 $activity->id,

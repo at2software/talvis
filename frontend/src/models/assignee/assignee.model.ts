@@ -48,6 +48,7 @@ export class Assignee extends Serializable {
 
     hasRoleId = (roleId: number): boolean => this.role_ids.includes(roleId);
     addRole = (roleId: number) => this.update({ role_ids: [...this.role_ids, roleId] });
+    setRole = (roleId: number) => this.update({ role_ids: [roleId] });
     removeRole = (roleId: number) => this.update({ role_ids: this.role_ids.filter((_) => _ !== roleId) });
 
     isUser = () => this.assignee?.class === 'User';

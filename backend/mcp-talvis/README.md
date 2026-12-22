@@ -74,9 +74,10 @@ Run `login` once in a terminal with the same environment before starting Claude 
 
 | Tool | REST calls |
 |---|---|
-| `talvis_search` | `POST search` |
+| `talvis_search` | `POST search`, `POST marketing-suppressions/status` |
+| `talvis_check_marketing_address` | `GET marketing-suppressions/check` |
 | `talvis_get_company` | `GET companies/{id}`, `GET companies/{id}/projects` |
-| `talvis_create_company` | `POST companies`, `PUT companies/{id}` |
+| `talvis_create_company` | `POST companies`, `PUT companies/{id}`, `POST marketing-suppressions/status` |
 | `talvis_update_company` | `GET` + `PUT companies/{id}` (vCard merged: address replaced, website/e-mail/phone only added) |
 | `talvis_add_contact` | `POST companies/{id}/employees`, `PUT company_contacts/{id}` |
 | `talvis_create_project` | `POST companies/{id}/projects`, `PUT projects/{id}` |
@@ -88,9 +89,21 @@ Run `login` once in a terminal with the same environment before starting Claude 
 | `talvis_update_quote_item` | `PUT invoice_items/{id}` |
 | `talvis_delete_quote_item` | `DELETE invoice_items/{id}` (open quote items only) |
 | `talvis_reorder_quote_items` | `PUT invoice_items/reorder` |
+| `talvis_list_milestones` | `GET projects/{id}`, `GET projects/{id}/milestones` |
+| `talvis_add_milestones` | `POST projects/{id}/milestones` (appended), `PUT milestones/{id}` for description and assignee; on failure `DELETE` of the ones already created |
+| `talvis_update_milestone` | `PUT milestones/{id}` |
+| `talvis_delete_milestone` | `GET` + `DELETE milestones/{id}` |
+| `talvis_get_estimates` | `GET projects/{id}`, `GET projects/{id}/invoice-items/estimation`, `GET projects/{id}/invoice-items/stats` |
+| `talvis_get_estimation_accuracy` | `GET stats/prediction-accuracy` |
 
 Required roles: `project_manager` or `marketing` for companies and contacts, `project_manager` for
-project updates, `invoicing` or `project_manager` for quote items.
+project updates, `invoicing` or `project_manager` for quote items. Milestones need no role, like on
+the project's milestone board. Estimates need no role either, like the project's planning page;
+estimation accuracy needs `hr` or `project_manager`.
+
+Milestone dates are returned as calendar days in Europe/Berlin (the API serializes them as UTC
+midnight-of-the-previous-day timestamps). `description` maps to the milestone's plain-text
+`comments`, `workload_hours` is the planned effort in hours.
 
 ## Prompt
 

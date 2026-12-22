@@ -26,9 +26,11 @@ export interface ComponentTestOptions<T = unknown> {
 const schema = (tables: Record<string, string[]>): TableSchemaDto[] =>
     Object.entries(tables).map(([name, fields]) => ({ name, columns: fields.map((Field) => ({ Field }) as TableColumnDto) }));
 
+const anyUrl: Routes = [{ path: '**', children: [] }];
+
 const appProviders = (routes: Routes): (Provider | EnvironmentProviders)[] => [
     provideZonelessChangeDetection(),
-    provideRouter(routes),
+    provideRouter([...routes, ...anyUrl]),
     provideHttpClient(),
     provideHttpClientTesting(),
     provideEchartsCore({ echarts: () => import('echarts') }),

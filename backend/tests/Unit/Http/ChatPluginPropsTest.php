@@ -21,7 +21,7 @@ class ChatPluginPropsTest extends TestCase {
         ];
     }
     public function test_mattermost_maps_neutral_props_to_webhook_overrides(): void {
-        $props = $this->invoke(new PluginMattermostController, 'toMattermostProps', $this->props());
+        $props = PluginMattermostController::postProps($this->props());
 
         $this->assertSame('Repo [SAST]', $props['override_username']);
         $this->assertSame('Repo [SAST]', $props['webhook_display_name']);
@@ -31,7 +31,7 @@ class ChatPluginPropsTest extends TestCase {
         $this->assertSame('**desc**', $props['attachments'][0]['text']);
     }
     public function test_mattermost_posts_as_talvis_without_props(): void {
-        $props = $this->invoke(new PluginMattermostController, 'toMattermostProps', []);
+        $props = PluginMattermostController::postProps([]);
 
         $this->assertSame('TALVIS', $props['override_username']);
         $this->assertArrayNotHasKey('nexus_cache_id', $props);

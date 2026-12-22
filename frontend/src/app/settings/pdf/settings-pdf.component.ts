@@ -65,6 +65,7 @@ const TOKEN_LABELS: Record<string, string> = {
     companyAddress: $localize`:@@i18n.settings.pdf.token.companyAddress:address in one line`,
     companyStreet: $localize`:@@i18n.settings.pdf.token.companyStreet:street`,
     companyPostcode: $localize`:@@i18n.settings.pdf.token.companyPostcode:postcode`,
+    companyTradeName: $localize`:@@i18n.settings.pdf.token.companyTradeName:stage or business name`,
     companyCity: $localize`:@@i18n.settings.pdf.token.companyCity:city`,
     companyCountry: $localize`:@@i18n.settings.pdf.token.companyCountry:country`,
     companyWeb: $localize`:@@i18n.settings.pdf.token.companyWeb:website`,
@@ -72,6 +73,7 @@ const TOKEN_LABELS: Record<string, string> = {
     companyPhone: $localize`:@@i18n.settings.pdf.token.companyPhone:phone`,
     companyFax: $localize`:@@i18n.settings.pdf.token.companyFax:fax`,
     companyOwners: $localize`:@@i18n.settings.pdf.token.companyOwners:managing directors`,
+    companyOwnersLabel: $localize`:@@i18n.settings.pdf.token.companyOwnersLabel:"owner" or "managing directors", depending on the legal form`,
     companyRegisterNumber: $localize`:@@i18n.settings.pdf.token.companyRegisterNumber:commercial register number`,
     companyRegisterCourt: $localize`:@@i18n.settings.pdf.token.companyRegisterCourt:register court`,
     companyVatId: $localize`:@@i18n.settings.pdf.token.companyVatId:VAT ID`,
@@ -196,7 +198,7 @@ export class SettingsPdfComponent {
         base.setAttribute('href', this.baseUrl());
 
         const userCss = doc.createElement('style');
-        userCss.textContent = this.css().replace(/url\(\s*(['"]?)(?!https?:|data:|\/|#)/gi, `url($1${this.pdfBase()}`);
+        userCss.textContent = this.css().replace(/url\(\s*(['"]?)(?!['"\s]|[a-z][a-z0-9+.-]*:|\/|#)/gi, `url($1${this.pdfBase()}`);
         const links = doc.querySelectorAll('link[href*="styles.css"]');
         if (links.length) links[0].replaceWith(userCss);
         else doc.head.insertBefore(userCss, base.nextSibling);

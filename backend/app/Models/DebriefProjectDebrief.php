@@ -11,10 +11,27 @@ class DebriefProjectDebrief extends BaseModel {
     protected $fillable = ['project_id', 'conducted_by_user_id', 'debriefed_user_id', 'conducted_at', 'summary_notes', 'rating', 'status'];
     protected $appends  = ['class', 'icon'];
 
+    public const DETAIL_RELATIONS = ['project.company', 'conductedBy', 'debriefedUser', 'problems.category', 'positives.category', 'debriefActions.assignedUser'];
+
+    protected $hidden = ['facts'];
+
     protected function casts(): array {
         return [
             'conducted_at' => 'datetime',
+            'facts'        => 'array',
         ];
+    }
+    public function withDetails(): static {
+        return $this->load(self::DETAIL_RELATIONS)->append('metrics');
+    }
+    public function getMetricsAttribute(): array {
+        return self::presentFacts($this->facts ?? $this->project->debriefFacts());
+    }
+    public static function presentFacts(array $facts): array {
+        if (! request()->user()?->hasRole('financial')) {
+            unset($facts['net'], $facts['hourly_rate']);
+        }
+        return $facts;
     }
     public function project() {
         return $this->belongsTo(Project::class);
@@ -27,8 +44,11 @@ class DebriefProjectDebrief extends BaseModel {
     }
     public function problems() {
         return $this->belongsToMany(DebriefProblem::class, 'debrief_problem_project_debrief')
-            ->withPivot(['id', 'severity', 'context_notes', 'reported_by_user_id'])
+            ->withPivot(['id', 'severity', 'impact_hours', 'context_notes', 'reported_by_user_id'])
             ->withTimestamps();
+    }
+    public function debriefActions() {
+        return $this->hasMany(DebriefAction::class);
     }
     public function positives() {
         return $this->belongsToMany(DebriefPositive::class, 'debrief_positive_project_debrief')
@@ -45,6 +65,7 @@ class DebriefProjectDebrief extends BaseModel {
         $this->status               = 'completed';
         $this->conducted_at         = now();
         $this->conducted_by_user_id = request()->user()?->id;
+        $this->facts                = $this->project->debriefFacts();
         $this->save();
     }
     public function scopeCompleted($query) {

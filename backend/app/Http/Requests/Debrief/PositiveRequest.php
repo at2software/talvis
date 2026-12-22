@@ -14,6 +14,7 @@ class PositiveRequest extends FormRequest {
             'title'                       => "$req|string|max:255",
             'description'                 => 'nullable|string',
             'debrief_problem_category_id' => 'nullable|exists:debrief_problem_categories,id',
+            'side'                        => 'nullable|in:customer,internal,third_party',
         ];
     }
 }

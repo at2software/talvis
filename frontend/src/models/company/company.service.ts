@@ -1,3 +1,4 @@
+import { EMPTY_SERVICE_PERIOD, ServicePeriod, servicePeriodParams } from '@models/invoice/service-period';
 import { Service } from '@angular/core';
 import { Company } from '@models/company/company.model';
 import { CompanyContact } from '@models/company/company-contact.model';
@@ -8,7 +9,7 @@ import { notifyHttpError } from '@models/http/file-download';
 import { Connection } from './connection.model';
 import { Dictionary } from '@constants/constants';
 import { nx } from '@models/_core/nx-bridge';
-import { CompanyNetworkDto, CustomerLocationDto, MonthlyBiasDataDto } from '@models/_core/api-response';
+import { CompanyNetworkDto, CustomerLocationDto, MonthlyBiasDataDto, PhoneNumberCorrectionDto } from '@models/_core/api-response';
 import { Param } from '@models/param/param.model';
 
 @Service()
@@ -57,8 +58,8 @@ export class CompanyService extends TalvisHttpService<Company> {
     keepDraft = (_: Company) => this.put(`companies/${_.id}/keep`, {});
     discardDraft = (_: Company) => this.delete(`companies/${_.id}/draft`);
 
-    makeInvoice(_: Company, success?: () => unknown, draft = false) {
-        const params: Dictionary = draft ? { type: PdfCreationType.Create, draft: 1 } : { type: PdfCreationType.Create };
+    makeInvoice(_: Company, success?: () => unknown, draft = false, servicePeriod: ServicePeriod = EMPTY_SERVICE_PERIOD) {
+        const params: Dictionary = { type: PdfCreationType.Create, ...(draft ? { draft: 1 } : {}), ...servicePeriodParams(servicePeriod) };
         const download = nx().global.user!.getFloatParam('INVOICE_DOWNLOAD', 1);
         const done = () => {
             if (!draft) nx().global.onInvoiceCreated.next();
@@ -73,7 +74,10 @@ export class CompanyService extends TalvisHttpService<Company> {
 
     activateRepeatingItems = (companyId: string | number) => this.put(`companies/${companyId}/activate-repeating-items`, {});
 
-    maintenanceCommercialRegister = () => this.aget('companies/maintenance/commercial-register');
+    maintenanceCommercialRegister = (revenue_months: number) => this.aget('companies/maintenance/commercial-register', { revenue_months });
+    maintenancePhoneNumbers = (revenue_months: number): Observable<PhoneNumberCorrectionDto[]> => this.aget('companies/maintenance/phone-numbers', { revenue_months }, Object);
+    updateMaintenancePhoneNumbers = (corrections: PhoneNumberCorrectionDto[]) =>
+        this.put('companies/maintenance/phone-numbers', { corrections: corrections.map(({ type, id, current, suggested }) => ({ type, id, from: current, to: suggested.trim() })) });
 
     getRevenueStats = (c: Company) => this.aget(`companies/${c.id}/stats-revenue`, {}, Object);
     getProjectStats = (c: Company) => this.aget(`companies/${c.id}/stats-projects`, {}, Object);

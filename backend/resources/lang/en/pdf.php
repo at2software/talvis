@@ -9,6 +9,8 @@ return [
     'phone'           => 'Phone',
     'email'           => 'Email',
     'customer_number' => 'Customer No.',
+    'service_date'    => 'Date of supply',
+    'service_period'  => 'Period of supply',
 
     // Invoice/Quote table headers
     'description' => 'Description',
@@ -20,6 +22,7 @@ return [
     'quote_optional_items_note' => '() optional items are not included in the total price unless explicitly selected.',
     'net_value'                 => 'Net Total',
     'gross_value'               => 'Gross Total',
+    'total_amount'              => 'Total amount',
 
     // VAT handling
     'vat_on_net'         => ':rate% VAT on net price items',
@@ -28,6 +31,7 @@ return [
     'our_vat_id'         => 'Our VAT ID:',
     'your_vat_id'        => 'Your VAT ID:',
     'vat_not_taxable'    => 'Not taxable in Germany: place of supply is with the recipient (§3a(2) UStG, German VAT Act)',
+    'vat_small_business' => 'VAT exempt under the small business scheme, § 19 (1) UStG (German VAT Act)',
 
     // Discount
     'including_discount' => 'Including :percent% discount',
@@ -44,6 +48,7 @@ return [
     'fax'             => 'Fax',
     'register_number' => 'Commercial register',
     'company_owners'  => 'Managing directors',
+    'company_owner'   => 'Owner',
     'vat_id'          => 'VAT ID',
     'tax_id'          => 'Tax number',
 
@@ -58,8 +63,24 @@ return [
     'signature'        => 'Signature / stamp',
 
     // Document titles
-    'quote'         => 'Quote',
-    'draft_invoice' => 'Draft Invoice',
-    'invoice'       => 'Invoice',
-    'quote_preview' => 'Quote Preview',
+    'quote'                => 'Quote',
+    'draft_invoice'        => 'Draft Invoice',
+    'cancellation_invoice' => 'Cancellation invoice',
+    'invoice'              => 'Invoice',
+    'quote_preview'        => 'Quote Preview',
+
+    'greeting' => [
+        'formal' => [
+            'M'       => 'Dear Mr. :name',
+            'F'       => 'Dear Mrs. :name',
+            'unknown' => 'Dear :name',
+            'none'    => 'Dear Sir or Madam',
+        ],
+        'informal' => [
+            'M'       => 'Hi :name',
+            'F'       => 'Hi :name',
+            'unknown' => 'Hi :name',
+            'none'    => 'Hello',
+        ],
+    ],
 ];

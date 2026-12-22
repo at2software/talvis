@@ -30,16 +30,16 @@ export class PluginConfigModalComponent {
     availableModels = signal<AiModelDto[]>([]);
     isLoadingModels = signal(false);
     isTestingConnection = signal(false);
+    draft = signal<Record<string, string | undefined>>({});
 
     constructor() {
         Promise.resolve().then(() => this.#init());
     }
 
     #init() {
-        if (this.plugin && (!this.plugin.value || typeof this.plugin.value !== 'object')) {
-            this.plugin.value = this.#getDefaultValuesForType(this.plugin.type);
-        }
-        if (this.plugin?.type === 'local_ai' && !this.isNewPlugin() && this.plugin.value?.url) {
+        const current = this.plugin?.value;
+        this.draft.set({ ...(current && typeof current === 'object' ? current : this.#getDefaultValuesForType(this.plugin?.type)) });
+        if (this.plugin?.type === 'local_ai' && !this.isNewPlugin() && this.draft().url) {
             this.loadAvailableModels();
         }
     }
@@ -76,7 +76,7 @@ export class PluginConfigModalComponent {
     };
 
     getMantisProjects = () => {
-        if (!this.plugin || this.isNewPlugin() || !this.plugin.value?.url) return [];
+        if (!this.plugin || this.isNewPlugin() || !this.draft().url) return [];
         try {
             return (this.factory.instanceFor(this.plugin) as MantisPlugin).projects ?? [];
         } catch {
@@ -85,7 +85,7 @@ export class PluginConfigModalComponent {
     };
 
     getMantisConnectionStatus = (): string => {
-        if (!this.plugin || this.isNewPlugin() || !this.plugin.value?.url) return 'not configured';
+        if (!this.plugin || this.isNewPlugin() || !this.draft().url) return 'not configured';
         try {
             const encryption = this.factory.getPluginEncryptionsOfType('mantis').find((p) => p.id === this.plugin.id);
             if (!encryption) return 'unknown';
@@ -99,26 +99,22 @@ export class PluginConfigModalComponent {
 
     save = () => {
         if (this.isNewPlugin()) {
+            this.plugin.value = this.draft();
             this.activeModal.close('save');
-        } else {
-            const originalEncryption = this.factory.getPluginEncryptions().find((e) => e.id === this.plugin.id);
-            if (!originalEncryption) return;
-
-            originalEncryption.value = { ...this.plugin.value };
-            originalEncryption.update().subscribe({
-                next: (updatedPlugin: Encryption) => {
-                    this.plugin.value = updatedPlugin.value as Record<string, unknown>;
-                    if (this.plugin.value?.url && this.factory.instances[this.plugin.value.url]) {
-                        delete this.factory.instances[this.plugin.value.url];
-                    }
-                    this.activeModal.close('updated');
-                },
-            });
+            return;
         }
+        const encryption = this.factory.getPluginEncryptions().find((e) => e.id === this.plugin.id);
+        if (!encryption) return;
+
+        const previousUrl: string | undefined = encryption.value?.url;
+        encryption.updateValue(this.draft()).subscribe(() => {
+            for (const url of [previousUrl, this.draft().url]) if (url) delete this.factory.instances[url];
+            this.activeModal.close('updated');
+        });
     };
 
     loadAvailableModels = () => {
-        if (!this.plugin || this.plugin.type !== 'local_ai' || !this.plugin.value?.url || this.isNewPlugin()) return;
+        if (!this.plugin || this.plugin.type !== 'local_ai' || !this.draft().url || this.isNewPlugin()) return;
 
         let encryption: Encryption = this.plugin;
         if (!this.plugin.key) {
@@ -137,7 +133,7 @@ export class PluginConfigModalComponent {
                     const sorted = models.sort((a, b) => (a.name || a.id || '').toLowerCase().localeCompare((b.name || b.id || '').toLowerCase()));
                     this.availableModels.set(sorted);
                     this.isLoadingModels.set(false);
-                    if (!this.plugin.value.model && sorted.length > 0) this.plugin.value.model = sorted[0].id;
+                    if (!this.draft().model && sorted.length > 0) this.draft().model = sorted[0].id;
                 },
                 error: () => {
                     this.isLoadingModels.set(false);
@@ -150,13 +146,15 @@ export class PluginConfigModalComponent {
     };
 
     onLocalAIConnectionTest = () => {
-        if (!this.plugin?.value?.url) return;
-        if (this.factory.instances[this.plugin.value.url]) delete this.factory.instances[this.plugin.value.url];
+        const url = this.draft().url;
+        if (!url) return;
+        delete this.factory.instances[url];
         setTimeout(() => this.loadAvailableModels(), 100);
     };
 
     onMantisConnectionTest = () => {
-        if (!this.plugin?.value?.url || !this.plugin?.value?.token || this.isNewPlugin()) return;
+        const url = this.draft().url;
+        if (!url || !this.draft().token || this.isNewPlugin()) return;
 
         let encryption: Encryption = this.plugin;
         if (!this.plugin.key) {
@@ -167,7 +165,7 @@ export class PluginConfigModalComponent {
 
         this.isTestingConnection.set(true);
         try {
-            if (this.factory.instances[this.plugin.value.url]) delete this.factory.instances[this.plugin.value.url];
+            delete this.factory.instances[url];
             if (encryption && 'state' in encryption) (encryption as any).state = 'idle';
 
             const mantisPlugin = this.factory.instanceFor(encryption) as MantisPlugin;

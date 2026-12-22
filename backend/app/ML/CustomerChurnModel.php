@@ -90,7 +90,12 @@ class CustomerChurnModel {
         }
         $companyIds = array_keys($rowsByCompany);
         shuffle($companyIds);
-        $foldGroups = array_chunk($companyIds, (int)ceil(count($companyIds) / $folds));
+        $churned    = fn ($companyId) => collect($rowsByCompany[$companyId])->contains(fn ($row) => self::label($row) === '1');
+        $companyIds = [...array_filter($companyIds, $churned), ...array_filter($companyIds, fn ($companyId) => ! $churned($companyId))];
+        $foldGroups = [];
+        foreach ($companyIds as $index => $companyId) {
+            $foldGroups[$index % $folds][] = $companyId;
+        }
 
         $actual              = [];
         $baselinePredictions = [];

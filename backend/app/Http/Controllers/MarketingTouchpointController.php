@@ -47,6 +47,7 @@ class MarketingTouchpointController extends Controller {
         $activity  = isset($validated['marketing_prospect_activity_id'])
             ? $marketingProspect->activities()->findOrFail($validated['marketing_prospect_activity_id'])
             : null;
+        $activity?->assertNotBlocked();
 
         return $marketingProspect->logTouchpoint($request->user(), $validated, $activity)
             ->load(['user', 'marketingProspectActivity']);

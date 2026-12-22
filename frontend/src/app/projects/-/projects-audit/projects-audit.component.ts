@@ -90,6 +90,8 @@ export class ProjectsAuditComponent {
                     project.last_run_at = updated.last_run_at;
                     project.last_status = updated.last_status;
                     project.last_pipeline_id = updated.last_pipeline_id;
+                    project.last_result = updated.last_result;
+                    project.last_failed_jobs = updated.last_failed_jobs;
                     project.var.running = false;
                 },
                 error: () => (project.var.running = false),
@@ -97,7 +99,10 @@ export class ProjectsAuditComponent {
         };
 
         p.var.onDelete = (project: GitlabAuditProject) => {
-            project.delete().subscribe(() => this.projects.set(this.projects().filter((_) => _.id !== project.id)));
+            project.modalConfirm().then(
+                () => project.delete().subscribe(() => this.projects.set(this.projects().filter((_) => _.id !== project.id))),
+                () => undefined,
+            );
         };
 
         p.var.onRename = async (project: GitlabAuditProject) => {
@@ -180,5 +185,20 @@ export class ProjectsAuditComponent {
             'foreign-gitlab': 'project is not on the GitLab instance of the vault connector',
         };
         return status ? labels[status] : 'not run yet';
+    }
+
+    resultLabel(result: NonNullable<GitlabAuditProject['last_result']>): string {
+        const labels: Record<NonNullable<GitlabAuditProject['last_result']>, string> = {
+            pending: 'waiting for results',
+            passed: 'passed',
+            failed: 'failed – recipients notified by email',
+        };
+        return labels[result];
+    }
+
+    statusColor(project: GitlabAuditProject): string {
+        if (project.last_result === 'failed') return 'danger';
+        if (project.last_status === 'retried') return 'success';
+        return project.last_status ? 'warning' : 'muted';
     }
 }

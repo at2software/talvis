@@ -20,7 +20,7 @@ export class MarketingProspectActivity extends Serializable {
     marketing_initiative_activity_id!: string;
     scheduled_at!: string;
     completed_at?: string;
-    status!: 'pending' | 'completed' | 'skipped' | 'overdue' | 'failed';
+    status!: 'pending' | 'completed' | 'skipped' | 'overdue' | 'failed' | 'blocked';
     notes?: string;
     performance_value?: number;
     bumps: number = 0;
@@ -35,6 +35,7 @@ export class MarketingProspectActivity extends Serializable {
     isPending = (): boolean => this.status === 'pending';
     isOpen = (): boolean => this.status === 'pending' || this.status === 'overdue';
     isFinished = (): boolean => this.status === 'completed' || this.status === 'skipped';
+    isBlocked = (): boolean => this.status === 'blocked';
     isOverdue = (): boolean => this.isOpen() && dayjs(this.scheduled_at).isBefore(dayjs(), 'day');
 
     localizedDescription = (lang = 'de', formality = 'formal'): string => {
@@ -66,7 +67,7 @@ export class MarketingProspectActivity extends Serializable {
             },
             {
                 title: $localize`:@@i18n.common.reopen:reopen`,
-                on: () => this.status !== 'pending',
+                on: () => this.status !== 'pending' && !this.isBlocked(),
                 group: true,
                 action: () => this.update({ status: 'pending' }).pipe(tap((r) => this.status = r.status ?? 'pending')),
             },
@@ -84,6 +85,7 @@ export class MarketingProspectActivity extends Serializable {
             },
             {
                 title: $localize`:@@i18n.marketing.postpone:postpone`,
+                on: () => !this.isBlocked(),
                 group: true,
                 children: [
                     { group: true, title: $localize`:@@i18n.marketing.postpone_1w:1 week`, action: () => this.#postponeDays(7) },
@@ -97,6 +99,7 @@ export class MarketingProspectActivity extends Serializable {
             },
             {
                 title: $localize`:@@i18n.common.change_state:change state`,
+                on: () => !this.isBlocked(),
                 group: true,
                 children: [
                     {

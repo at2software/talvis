@@ -10,6 +10,7 @@ import { WidgetRevenue12Component } from './widgets/widget-revenue-12/widget-rev
 import { WidgetProjectSuccessComponent } from './widgets/widget-project-success/widget-project-success.component';
 import { WidgetExtComponent } from './widgets/widget-ext/widget-ext.component';
 import { NxStatic } from '@app/nx/nx.static';
+import { ModuleKey } from '@constants/modules';
 import { WidgetJubileesComponent } from './widgets/widget-jubilees/widget-jubilees.component';
 import { WidgetTimeBasedEmploymentComponent } from './widgets/widget-time-based-employment/widget-time-based-employment.component';
 import { WidgetCustomerSupportComponent } from './widgets/widget-customer-support/widget-customer-support.component';
@@ -31,6 +32,7 @@ export interface TWidget {
     widget: Type<unknown>;
     i18n: string;
     on?: () => boolean;
+    module?: ModuleKey;
     key?: string;
 }
 export interface TAWidget {
@@ -44,9 +46,11 @@ const hasRole = (roles: string): boolean => {
     return NxStatic.global.user?.hasAnyRole(roles.split('|')) ?? false;
 };
 
+const isAvailable = (widget: TWidget): boolean => (!widget.module || NxStatic.global.moduleEnabled(widget.module)) && (widget.on ? widget.on() : true);
+
 const ALL_WIDGETS: Dictionary<TWidget> = {
     'widget-customer-support'          : { widget: WidgetCustomerSupportComponent, i18n: $localize`:@@i18n.common.customerSupport:customer support`, on: () => hasRole('project_manager') },
-    'widget-hr-team'                   : { widget: WidgetHrTeamComponent, i18n: $localize`:@@i18n.widget-hr-team:team status` },
+    'widget-hr-team'                   : { widget: WidgetHrTeamComponent, i18n: $localize`:@@i18n.widget-hr-team:team status`, module: 'hr' },
     'widget-my-working-time'           : { widget: WidgetMyWorkingTimeComponent, i18n: $localize`:@@i18n.widget-my-working-time:my working time` },
     'widget-planned-today'             : { widget: WidgetPlannedTodayComponent, i18n: $localize`:@@i18n.widget-planned-today:planned for today` },
     'widget-missing-project-manager'   : { widget: WidgetMissingProjectManagerComponent, i18n: $localize`:@@i18n.project.missingProjectManager:missing project manager`, on: () => hasRole('project_manager') },
@@ -64,8 +68,8 @@ const ALL_WIDGETS: Dictionary<TWidget> = {
     'widget-revenue-monthly'           : { widget: WidgetRevenueMonthlyComponent, i18n: $localize`:@@i18n.widget-revenue-monthly:monthly revenue`, on: () => hasRole('financial') },
     'widget-project-success'           : { widget: WidgetProjectSuccessComponent, i18n: $localize`:@@i18n.widget-project-success:project success`, on: () => hasRole('financial') },
     'widget-ext'                       : { widget: WidgetExtComponent, i18n: $localize`:@@i18n.widget-ext:external widget` },
-    'widget-jubilees'                  : { widget: WidgetJubileesComponent, i18n: $localize`:@@i18n.common.jubilees:jubilees`, on: () => hasRole('hr|project_manager') },
-    'widget-time-based-employees'      : { widget: WidgetTimeBasedEmploymentComponent, i18n: $localize`:@@i18n.widget-time-based-employees:time-based employees`, on: () => hasRole('hr') },
+    'widget-jubilees'                  : { widget: WidgetJubileesComponent, i18n: $localize`:@@i18n.common.jubilees:jubilees`, on: () => hasRole('hr|project_manager'), module: 'hr' },
+    'widget-time-based-employees'      : { widget: WidgetTimeBasedEmploymentComponent, i18n: $localize`:@@i18n.widget-time-based-employees:time-based employees`, on: () => hasRole('hr'), module: 'hr' },
     'widget-linear-regression-forecast': { widget: WidgetLinearRegressionForecastComponent, i18n: $localize`:@@i18n.widget-linear-regression-forecast:linear regression forecast`, on: () => hasRole('financial') },
     'widget-uptime-monitors'           : { widget: WidgetUptimeMonitorsComponent, i18n: $localize`:@@i18n.uptime.uptimeMonitoring:uptime monitoring`, on: () => hasRole('project_manager') },
     'widget-customer-churn'            : { widget: WidgetCustomerChurnComponent, i18n: $localize`:@@i18n.widget-customer-churn:customer churn`, on: () => hasRole('project_manager|marketing') },
@@ -77,18 +81,14 @@ export const ALL_WIDGETS_ARRAY = (): TAWidget[] => Object.keys(ALL_WIDGETS).map(
 
 export class WidgetFactory {
     static availableWidgets = () => {
-        return Object.values(ALL_WIDGETS_ARRAY()).filter((_) => {
-            const widget = ALL_WIDGETS[_.key];
-            return widget.on ? widget.on() : true;
-        });
+        return Object.values(ALL_WIDGETS_ARRAY()).filter((_) => isAvailable(ALL_WIDGETS[_.key]));
     };
 
     static componentFor = (_: string): Type<unknown> | null => (_ in ALL_WIDGETS ? ALL_WIDGETS[_].widget : null);
 
     static hasWidgetAccess = (_: string): boolean => {
         const widget = ALL_WIDGETS[_];
-        if (!widget) return false;
-        return widget.on ? widget.on() : true;
+        return !!widget && isAvailable(widget);
     };
 
     static allComponents = Object.values(ALL_WIDGETS).map((_) => _.widget);

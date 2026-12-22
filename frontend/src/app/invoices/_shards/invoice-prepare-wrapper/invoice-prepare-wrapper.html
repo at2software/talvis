@@ -51,6 +51,10 @@
 
             <ng-content select="[sidebar]"></ng-content>
 
+            @if (mode() === 'invoice') {
+                <service-period-card [(period)]="servicePeriod" [isPrepayment]="isPrepayment()"></service-period-card>
+            }
+
             <div class="card mb-3">
                 <div class="card-header" i18n="@@i18n.common.address">address</div>
                 <div class="card-body py-2" [innerHTML]="company().address | safe: 'html'"></div>

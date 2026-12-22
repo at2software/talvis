@@ -9,7 +9,7 @@
         @if (plugin.type === 'local_ai' && _availableModels.length > 0) {
             <span class="badge bg-success"> {{ _availableModels.length }} models available </span>
         }
-        @if (!_isNewPlugin && plugin.value?.url?.length) {
+        @if (!_isNewPlugin && draft().url?.length) {
             <button type="button" class="btn btn-sm btn-plain hover-primary" (click)="onLinkMyId()" [class.text-muted]="!plugin.my_id" [class.text-success]="plugin.my_id" [title]="plugin.my_id ? 'ID Linked' : 'Link My ID'">
                 <i>{{ plugin.my_id ? 'link' : 'link_off' }}</i>
             </button>
@@ -24,25 +24,25 @@
         <div class="row">
             <div class="col-12 col-md-6 col-xl-4">
                 <div class="form-floating mb-3">
-                    <input type="url" class="form-control" id="url" [(ngModel)]="plugin.value.url" />
+                    <input type="url" class="form-control" id="url" [(ngModel)]="draft().url" />
                     <label for="url" i18n="@@i18n.common.url">URL</label>
                 </div>
             </div>
             <div class="col-12 col-md-6 col-xl-4">
                 <div class="form-floating mb-3">
-                    <input type="text" class="form-control" id="team" [(ngModel)]="plugin.value.team" />
+                    <input type="text" class="form-control" id="team" [(ngModel)]="draft().team" />
                     <label for="team" i18n="@@i18n.common.team">team</label>
                 </div>
             </div>
             <div class="col-12 col-md-6 col-xl-4">
                 <div class="form-floating mb-3">
-                    <input type="password" class="form-control" id="token" [(ngModel)]="plugin.value.token" />
+                    <input type="password" class="form-control" id="token" [(ngModel)]="draft().token" />
                     <label for="token" i18n="@@i18n.common.token">token</label>
                 </div>
             </div>
             <div class="col-12">
                 <div class="mb-2">Form: URL: <code>https://mydomain/</code> team: <code>at2</code> token: <code>xxxxxxx</code></div>
-                <a [href]="plugin.value.url + 'admin_console/user_management/users'" target="_blank" i18n="@@i18n.info.linkToCreateToken">link to create token</a>
+                <a [href]="draft().url + 'admin_console/user_management/users'" target="_blank" i18n="@@i18n.info.linkToCreateToken">link to create token</a>
             </div>
         </div>
     }
@@ -52,13 +52,13 @@
         <div class="row">
             <div class="col-12 col-md-6">
                 <div class="form-floating mb-3">
-                    <input type="url" class="form-control" id="url" placeholder="https://your-git-domain.tld/" [(ngModel)]="plugin.value.url" />
+                    <input type="url" class="form-control" id="url" placeholder="https://your-git-domain.tld/" [(ngModel)]="draft().url" />
                     <label for="url" i18n="@@i18n.common.url">URL</label>
                 </div>
             </div>
             <div class="col-12 col-md-6">
                 <div class="form-floating mb-3">
-                    <input type="password" class="form-control" id="token" [(ngModel)]="plugin.value.token" />
+                    <input type="password" class="form-control" id="token" [(ngModel)]="draft().token" />
                     <label for="token" i18n="@@i18n.common.token">token</label>
                 </div>
             </div>
@@ -74,25 +74,25 @@
         <div class="row">
             <div class="col-12 col-md-6 col-xl-4">
                 <div class="form-floating mb-3">
-                    <input type="url" class="form-control" id="url" placeholder="https://mantis.mydomain/" [(ngModel)]="plugin.value.url" />
+                    <input type="url" class="form-control" id="url" placeholder="https://mantis.mydomain/" [(ngModel)]="draft().url" />
                     <label for="url" i18n="@@i18n.common.url">URL</label>
                 </div>
             </div>
             <div class="col-12 col-md-6 col-xl-4">
                 <div class="form-floating mb-3">
-                    <input type="password" class="form-control" id="token" [(ngModel)]="plugin.value.token" />
+                    <input type="password" class="form-control" id="token" [(ngModel)]="draft().token" />
                     <label for="token" i18n="@@i18n.common.token">token</label>
                 </div>
             </div>
             <div class="col-12 col-md-6 col-xl-4">
                 <div class="form-floating mb-3">
-                    <input type="text" class="form-control" id="filterId" placeholder="123" [(ngModel)]="plugin.value.filterId" />
+                    <input type="text" class="form-control" id="filterId" placeholder="123" [(ngModel)]="draft().filterId" />
                     <label for="filterId" i18n="@@i18n.mantis.filterId">filter ID</label>
                 </div>
             </div>
             <div class="col-12">
                 <div class="mb-2">
-                    <button type="button" class="btn btn-sm btn-plain text-primary me-2" [disabled]="_isTestingConnection || !plugin.value?.url || !plugin.value?.token || _isNewPlugin" (click)="onMantisConnectionTest()">
+                    <button type="button" class="btn btn-sm btn-plain text-primary me-2" [disabled]="_isTestingConnection || !draft().url || !draft().token || _isNewPlugin" (click)="onMantisConnectionTest()">
                         @if (!_isTestingConnection) {
                             <span i18n="@@i18n.profile.testConnection">test connection</span>
                         }
@@ -116,8 +116,8 @@
                     <span class="notranslate">: 2.26.0</span>
                 </div>
                 <div class="mb-2 small text-muted" i18n="@@i18n.profile.filterIdIsOptionalIf">Filter ID is optional - if specified, only issues matching that filter will be shown. If empty, shows assigned issues by default.</div>
-                <a [href]="plugin.value.url + '/api_tokens_page.php'" target="_blank" i18n="@@i18n.info.howToCreateMantisToken">how to create mantis token</a>
-                @if (!_isNewPlugin && plugin.value?.url && plugin.value?.token) {
+                <a [href]="draft().url + '/api_tokens_page.php'" target="_blank" i18n="@@i18n.info.howToCreateMantisToken">how to create mantis token</a>
+                @if (!_isNewPlugin && draft().url && draft().token) {
                     <div class="mt-2">
                         <small class="text-muted"
                             >connection status:
@@ -136,19 +136,19 @@
         <div class="row">
             <div class="col-12 col-md-6 col-xl-4">
                 <div class="form-floating mb-3">
-                    <input type="url" class="form-control" id="url" placeholder="https://acme.atlassian.net/" [(ngModel)]="plugin.value.url" />
+                    <input type="url" class="form-control" id="url" placeholder="https://acme.atlassian.net/" [(ngModel)]="draft().url" />
                     <label for="url" i18n="@@i18n.common.url">URL</label>
                 </div>
             </div>
             <div class="col-12 col-md-6 col-xl-4">
                 <div class="form-floating mb-3">
-                    <input type="email" class="form-control" id="email" placeholder="me&#64;acme.com" [(ngModel)]="plugin.value.email" />
+                    <input type="email" class="form-control" id="email" placeholder="me&#64;acme.com" [(ngModel)]="draft().email" />
                     <label for="email" i18n="@@i18n.common.email">email</label>
                 </div>
             </div>
             <div class="col-12 col-md-6 col-xl-4">
                 <div class="form-floating mb-3">
-                    <input type="password" class="form-control" id="token" placeholder="ATATT…" [(ngModel)]="plugin.value.token" />
+                    <input type="password" class="form-control" id="token" placeholder="ATATT…" [(ngModel)]="draft().token" />
                     <label for="token" i18n="@@i18n.common.token">token</label>
                 </div>
             </div>
@@ -165,13 +165,13 @@
         <div class="row">
             <div class="col-12 col-md-6">
                 <div class="form-floating mb-3">
-                    <input type="url" class="form-control" id="url" placeholder="https://github.com/" [(ngModel)]="plugin.value.url" />
+                    <input type="url" class="form-control" id="url" placeholder="https://github.com/" [(ngModel)]="draft().url" />
                     <label for="url" i18n="@@i18n.common.url">URL</label>
                 </div>
             </div>
             <div class="col-12 col-md-6">
                 <div class="form-floating mb-3">
-                    <input type="password" class="form-control" id="token" placeholder="github_pat_…" [(ngModel)]="plugin.value.token" />
+                    <input type="password" class="form-control" id="token" placeholder="github_pat_…" [(ngModel)]="draft().token" />
                     <label for="token" i18n="@@i18n.common.token">token</label>
                 </div>
             </div>
@@ -188,13 +188,13 @@
         <div class="row">
             <div class="col-12 col-md-6">
                 <div class="form-floating mb-3">
-                    <input type="url" class="form-control" id="url" placeholder="https://myworkspace.slack.com/" [(ngModel)]="plugin.value.url" />
+                    <input type="url" class="form-control" id="url" placeholder="https://myworkspace.slack.com/" [(ngModel)]="draft().url" />
                     <label for="url" i18n="@@i18n.common.url">URL</label>
                 </div>
             </div>
             <div class="col-12 col-md-6">
                 <div class="form-floating mb-3">
-                    <input type="password" class="form-control" id="token" placeholder="xoxp-…" [(ngModel)]="plugin.value.token" />
+                    <input type="password" class="form-control" id="token" placeholder="xoxp-…" [(ngModel)]="draft().token" />
                     <label for="token" i18n="@@i18n.common.token">token</label>
                 </div>
             </div>
@@ -210,25 +210,25 @@
         <div class="row">
             <div class="col-12 col-md-4">
                 <div class="form-floating mb-3">
-                    <input type="text" class="form-control" id="name" placeholder="Private" [(ngModel)]="plugin.value.name" />
+                    <input type="text" class="form-control" id="name" placeholder="Private" [(ngModel)]="draft().name" />
                     <label for="name" i18n="@@i18n.common.name">name</label>
                 </div>
             </div>
             <div class="col-12 col-md-8">
                 <div class="form-floating mb-3">
-                    <input type="url" class="form-control" id="url" placeholder="https://…/calendar.ics" [(ngModel)]="plugin.value.url" />
+                    <input type="url" class="form-control" id="url" placeholder="https://…/calendar.ics" [(ngModel)]="draft().url" />
                     <label for="url" i18n="@@i18n.common.url">URL</label>
                 </div>
             </div>
             <div class="col-12 col-md-6">
                 <div class="form-floating mb-3">
-                    <input type="text" class="form-control" id="login" autocomplete="off" [(ngModel)]="plugin.value.login" />
+                    <input type="text" class="form-control" id="login" autocomplete="off" [(ngModel)]="draft().login" />
                     <label for="login" i18n="@@i18n.profile.calendarLogin">login (optional)</label>
                 </div>
             </div>
             <div class="col-12 col-md-6">
                 <div class="form-floating mb-3">
-                    <input type="password" class="form-control" id="password" autocomplete="new-password" [(ngModel)]="plugin.value.password" />
+                    <input type="password" class="form-control" id="password" autocomplete="new-password" [(ngModel)]="draft().password" />
                     <label for="password" i18n="@@i18n.profile.calendarPassword">password (optional)</label>
                 </div>
             </div>
@@ -241,25 +241,25 @@
         <div class="row">
             <div class="col-12 col-md-6 col-xl-3">
                 <div class="form-floating mb-3">
-                    <input type="url" class="form-control" id="url" [(ngModel)]="plugin.value.url" placeholder="http://localhost:8080" />
+                    <input type="url" class="form-control" id="url" [(ngModel)]="draft().url" placeholder="http://localhost:8080" />
                     <label for="url" i18n="@@i18n.common.url">URL</label>
                 </div>
             </div>
             <div class="col-12 col-md-6 col-xl-3">
                 <div class="form-floating mb-3">
-                    <input type="text" class="form-control" id="login" [(ngModel)]="plugin.value.login" />
+                    <input type="text" class="form-control" id="login" [(ngModel)]="draft().login" />
                     <label for="login" i18n="@@i18n.common.login">login</label>
                 </div>
             </div>
             <div class="col-12 col-md-6 col-xl-3">
                 <div class="form-floating mb-3">
-                    <input type="password" class="form-control" id="password" [(ngModel)]="plugin.value.password" />
+                    <input type="password" class="form-control" id="password" [(ngModel)]="draft().password" />
                     <label for="password" i18n="@@i18n.common.password">password</label>
                 </div>
             </div>
             <div class="col-12 col-md-6 col-xl-3">
                 <div class="form-floating mb-3">
-                    <select class="form-select" id="model" [(ngModel)]="plugin.value.model">
+                    <select class="form-select" id="model" [(ngModel)]="draft().model">
                         <option value="" disabled i18n="@@i18n.profile.selectModel">select model</option>
                         @for (model of _availableModels; track model) {
                             <option [value]="model.id">
@@ -272,7 +272,7 @@
             </div>
             <div class="col-12">
                 <div class="mb-2">
-                    <button type="button" class="btn btn-sm btn-plain text-primary me-2" [disabled]="_isLoadingModels || !plugin.value?.url || _isNewPlugin" (click)="onLocalAIConnectionTest()">
+                    <button type="button" class="btn btn-sm btn-plain text-primary me-2" [disabled]="_isLoadingModels || !draft().url || _isNewPlugin" (click)="onLocalAIConnectionTest()">
                         @if (!_isLoadingModels) {
                             <span i18n="@@i18n.profile.testConnectionLoadModels">test connection & load models</span>
                         }

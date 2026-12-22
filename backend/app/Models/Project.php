@@ -16,6 +16,7 @@ use App\Collections\ProjectCollection;
 use App\Enums\InvoiceItemType;
 use App\Http\Controllers\PluginMattermostController;
 use App\Queries\FociTimelineQuery;
+use App\Queries\ProjectDebriefFactsQuery;
 use App\Support\ProjectOrchestrator;
 use App\Traits\CanMakeInvoiceTrait;
 use App\Traits\HasAssignmentsTrait;
@@ -515,6 +516,9 @@ class Project extends BaseModel {
             return round((($milestoneHours - $estimatedHours) / $estimatedHours) * 100, 1);
         }
         return $milestoneHours > 0 ? 100 : 0;
+    }
+    public function debriefFacts(): array {
+        return (new ProjectDebriefFactsQuery($this))->get();
     }
     public function newEloquentBuilder($query) {
         return new ProjectBuilder($query);

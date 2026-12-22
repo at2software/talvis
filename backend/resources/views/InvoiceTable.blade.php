@@ -123,4 +123,7 @@
     @endforeach
     </tfoot>
 </table>
+@if (! empty($taxNote))
+<div class="tax-note" style="font-size:9pt;margin-top:2mm;">{!! $taxNote !!}</div>
+@endif
 <br>

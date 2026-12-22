@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\InvoiceItemType;
+use App\Models\Company;
 use App\Models\Document;
 use App\Models\Invoice;
 use App\Support\Letterhead;
@@ -78,13 +79,14 @@ class PdfTemplateController extends Controller {
             $item(1, 'Beratung &amp; Konzeption', '120,00 EUR', '8', '960,00 EUR'),
             $item(2, 'Entwicklung', '120,00 EUR', '24', '2.880,00 EUR'),
         ];
-        $footers = [
+        $isSmallBusiness = Company::isSmallBusiness();
+        $footers         = $isSmallBusiness ? [[$label('total_amount'), '3.840,00 EUR', '']] : [
             [$label('net_value'), '3.840,00 EUR', ''],
             [__('pdf.vat_on_net', ['rate' => 19], self::SAMPLE_LANG), '729,60 EUR', ''],
             [$label('gross_value'), '4.569,60 EUR', ''],
         ];
         return '<p>Sehr geehrte Damen und Herren,</p><p>vielen Dank für Ihren Auftrag. Wir berechnen Ihnen folgende Leistungen:</p>'
-            .Invoice::getInvoiceBlade($items, $footers, [], self::SAMPLE_LANG)
+            .Invoice::getInvoiceBlade($items, $footers, [], self::SAMPLE_LANG, $isSmallBusiness ? $label('vat_small_business') : null)
             .'<p>Bitte überweisen Sie den Betrag innerhalb von 14 Tagen.</p>';
     }
 }

@@ -107,19 +107,21 @@
 
                 <div class="d-flex mb-3 align-items-center">
                     <span class="flex-fill"></span>
-                    <span class="input-group-text bg-transparent">
-                        <span i18n="@@i18n.common.vat">VAT</span>
-                        <span class="notranslate">:</span>
-                    </span>
-                    <span>
-                        <input type="number" class="form-control p-0 text-end" [(ngModel)]="_item.vat_rate" style="width: 75px" suffix="%" />
-                    </span>
-                    <span>
-                        <select class="form-select" aria-label="Default select example" [(ngModel)]="_item.vat_calculation">
-                            <option [value]="0" i18n="@@i18n.common.net">net</option>
-                            <option [value]="1" i18n="@@i18n.common.gross">gross</option>
-                        </select>
-                    </span>
+                    @if (!isSmallBusiness) {
+                        <span class="input-group-text bg-transparent">
+                            <span i18n="@@i18n.common.vat">VAT</span>
+                            <span class="notranslate">:</span>
+                        </span>
+                        <span>
+                            <input type="number" class="form-control p-0 text-end" [(ngModel)]="_item.vat_rate" style="width: 75px" suffix="%" />
+                        </span>
+                        <span>
+                            <select class="form-select" aria-label="Default select example" [(ngModel)]="_item.vat_calculation">
+                                <option [value]="0" i18n="@@i18n.common.net">net</option>
+                                <option [value]="1" i18n="@@i18n.common.gross">gross</option>
+                            </select>
+                        </span>
+                    }
                     <span class="input-group-text bg-transparent" i18n="@@i18n.common.discount">discount</span>
                     <span><input type="text" class="form-control text-end" [(ngModel)]="_item.discount" style="width: 100px" suffix="%" /></span>
                 </div>

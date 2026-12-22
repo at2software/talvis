@@ -26,7 +26,7 @@ class ProductController extends Controller {
     public function store(Request $request) {
         $new = new Product;
         $new->applyAndSave($request);
-        $i = new InvoiceItem(['product_id' => $new->id]);
+        $i = new InvoiceItem(['product_id' => $new->id, 'vat_rate' => Company::isSmallBusiness() ? 0 : Param::get('INVOICE_DEFAULT_VAT')->value]);
         $i->save();
         $new->invoiceItems;
         return $new;

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\Module;
 use App\Enums\SentinelTriggerType;
 use App\Models\Sentinel;
 use Carbon\Carbon;
@@ -16,6 +17,10 @@ class SentinelTriggerService {
         $sentinels = Sentinel::where('trigger', $triggerType)
             ->where('table_name', $table)
             ->get();
+
+        if ($sentinels->isEmpty() || ! Module::Sentinels->enabled()) {
+            return;
+        }
 
         foreach ($sentinels as $sentinel) {
             if ($sentinel->matchesModelConditions($model, $originalValues)) {

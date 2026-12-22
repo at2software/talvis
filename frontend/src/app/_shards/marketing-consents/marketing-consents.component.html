@@ -1,0 +1,72 @@
+@let _consents = consents();
+<div class="card">
+    <div class="card-header">
+        <span i18n="@@i18n.consent.title">e-mail marketing consent</span>
+        <div class="card-header-actions">
+            @if (canRecord() && emails().length && !adding()) {
+                <button class="card-header-action btn text-primary" type="button" (click)="adding.set(true)" i18n-ngbTooltip="@@i18n.consent.add" ngbTooltip="record consent">
+                    <i>add</i>
+                </button>
+            }
+        </div>
+    </div>
+    <ul class="list-group list-group-flush">
+        <li class="list-group-item small">
+            @if (hasActive()) {
+                <span class="text-success" i18n="@@i18n.consent.statusGranted">marketing e-mails allowed: consent recorded</span>
+            } @else if (isCustomer()) {
+                <span class="text-success" i18n="@@i18n.consent.statusCustomer">marketing e-mails allowed: existing customer</span>
+            } @else if (!emails().length) {
+                <span class="text-muted" i18n="@@i18n.consent.noEmail">no e-mail address</span>
+            } @else {
+                <span class="text-warning" i18n="@@i18n.consent.statusMissing">no consent – no marketing e-mails, and no e-mail workflows</span>
+            }
+        </li>
+        @if (adding()) {
+            <li class="list-group-item vstack gap-2">
+                <select class="form-select form-select-sm" [ngModel]="email()" (ngModelChange)="email.set($event)">
+                    @for (e of emails(); track e) {
+                        <option [value]="e">{{ e }}</option>
+                    }
+                </select>
+                <input class="form-control form-control-sm" [ngModel]="grantedBy()" (ngModelChange)="grantedBy.set($event)" i18n-placeholder="@@i18n.consent.grantedBy" placeholder="who agreed (name)" />
+                <div class="hstack gap-2">
+                    <input type="date" class="form-control form-control-sm" [ngModel]="grantedAt()" (ngModelChange)="grantedAt.set($event)" />
+                    <select class="form-select form-select-sm" [ngModel]="method()" (ngModelChange)="method.set($event)">
+                        @for (m of methods; track m[0]) {
+                            <option [value]="m[0]">{{ m[1] }}</option>
+                        }
+                    </select>
+                </div>
+                <textarea class="form-control form-control-sm" rows="2" [ngModel]="notes()" (ngModelChange)="notes.set($event)" i18n-placeholder="@@i18n.consent.notes" placeholder="details, e.g. what exactly was agreed"></textarea>
+                <div class="hstack gap-2 justify-content-end">
+                    <button type="button" class="btn btn-sm text-primary" (click)="adding.set(false)" i18n="@@i18n.common.cancel">cancel</button>
+                    <button type="button" class="btn btn-sm btn-outline-primary" [disabled]="saving() || !grantedBy().trim()" (click)="save()" i18n="@@i18n.consent.save">record consent</button>
+                </div>
+            </li>
+        }
+        @for (c of _consents; track c.id) {
+            <li class="list-group-item small hstack gap-2" [class.text-muted]="!c.is_active">
+                <i [class]="c.is_active ? 'text-success' : 'text-muted'">{{ c.is_active ? 'verified' : 'unpublished' }}</i>
+                <div class="flex-fill">
+                    <div>{{ c.email }}</div>
+                    <div class="text-muted">
+                        {{ c.granted_by }} · {{ c.methodLabel() }} · {{ c.granted_at | date: 'mediumDate' }}
+                        @if (c.recorded_by) {
+                            · <ng-container i18n="@@i18n.consent.recordedBy">recorded by</ng-container> {{ c.recorded_by.getName() }}
+                        }
+                    </div>
+                    @if (c.notes) {
+                        <div class="text-muted">{{ c.notes }}</div>
+                    }
+                    @if (!c.is_active) {
+                        <div class="text-danger"><ng-container i18n="@@i18n.consent.revokedAt">revoked on</ng-container> {{ c.revoked_at | date: 'mediumDate' }}</div>
+                    }
+                </div>
+                @if (c.is_active) {
+                    <button type="button" class="btn btn-sm text-danger" (click)="revoke(c)" i18n="@@i18n.consent.revoke">revoke</button>
+                }
+            </li>
+        }
+    </ul>
+</div>

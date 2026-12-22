@@ -1,0 +1,42 @@
+@let _topic = topic();
+@let _side = side();
+
+@if (editable()) {
+    @if (showTopic()) {
+        <div ngbDropdown container="body">
+            <span ngbDropdownToggle class="badge bg-dark dropdown-toggle-simple cursor-pointer" tabindex="0">
+                <span class="topic-dot" [style.background-color]="_topic?.color"></span>
+                @if (_topic) { {{ _topic.name }} } @else { <span i18n="@@i18n.debrief.topic">topic</span> }
+            </span>
+            <div ngbDropdownMenu>
+                @for (topic of topics(); track topic.id) {
+                    <button ngbDropdownItem class="d-flex align-items-center gap-2" (click)="setTopic(topic)">
+                        <span class="topic-dot" [style.background-color]="topic.color"></span>{{ topic.name }}
+                    </button>
+                }
+            </div>
+        </div>
+    }
+    <div ngbDropdown container="body">
+        <span ngbDropdownToggle class="badge bg-dark dropdown-toggle-simple cursor-pointer" [class.text-muted]="!_side" tabindex="0">
+            @if (_side) {
+                <i>{{ _side.icon }}</i> {{ _side.name }}
+            } @else {
+                <span i18n="@@i18n.debrief.side">side</span>
+            }
+        </span>
+        <div ngbDropdownMenu>
+            @for (side of sides; track side.id) {
+                <button ngbDropdownItem (click)="setSide(side.id)"><i class="me-2">{{ side.icon }}</i>{{ side.name }}</button>
+            }
+            <button ngbDropdownItem class="text-muted" (click)="setSide(null)" i18n="@@i18n.common.none">none</button>
+        </div>
+    </div>
+} @else {
+    @if (showTopic() && _topic) {
+        <span class="badge bg-dark"><span class="topic-dot" [style.background-color]="_topic.color"></span>{{ _topic.name }}</span>
+    }
+    @if (_side) {
+        <span class="badge bg-dark"><i>{{ _side.icon }}</i> {{ _side.name }}</span>
+    }
+}

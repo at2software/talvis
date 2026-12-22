@@ -8,13 +8,21 @@
             </div>
             <div class="modal-body">
                 @if (_invoicing) {
-                    <h6 i18n="@@i18n.setup.invoicing.vat">default VAT rate</h6>
-                    <div class="btn-group mb-1" role="group">
-                        @for (rate of VAT_RATES; track rate) {
-                            <button type="button" class="btn" [class.btn-primary]="_invoicing.INVOICE_DEFAULT_VAT === rate" [class.text-muted]="_invoicing.INVOICE_DEFAULT_VAT !== rate" (click)="_invoicing.INVOICE_DEFAULT_VAT = rate">{{ rate }} %</button>
-                        }
+                    <h6 i18n="@@i18n.setup.invoicing.taxation">taxation</h6>
+                    <div class="form-check form-switch mb-1">
+                        <input id="setupSmallBusiness" type="checkbox" role="switch" class="form-check-input" [(ngModel)]="_invoicing.INVOICE_SMALL_BUSINESS" />
+                        <label for="setupSmallBusiness" class="form-check-label" i18n="@@i18n.invoice.smallBusiness">small business (§ 19 UStG), no VAT</label>
                     </div>
-                    <div class="small text-muted mb-3" i18n="@@i18n.setup.invoicing.vatHint">19 % is the regular rate in Germany, 7 % the reduced rate. You can still change the rate on every invoice position.</div>
+                    <div class="small text-muted mb-3" i18n="@@i18n.invoice.smallBusinessHint">All positions are invoiced without VAT. Invoices, quotes and cancellations show one total and the note on the tax exemption.</div>
+                    @if (!_invoicing.INVOICE_SMALL_BUSINESS) {
+                        <h6 i18n="@@i18n.setup.invoicing.vat">default VAT rate</h6>
+                        <div class="btn-group mb-1" role="group">
+                            @for (rate of VAT_RATES; track rate) {
+                                <button type="button" class="btn" [class.btn-primary]="_invoicing.INVOICE_DEFAULT_VAT === rate" [class.text-muted]="_invoicing.INVOICE_DEFAULT_VAT !== rate" (click)="_invoicing.INVOICE_DEFAULT_VAT = rate">{{ rate }} %</button>
+                            }
+                        </div>
+                        <div class="small text-muted mb-3" i18n="@@i18n.setup.invoicing.vatHint">19 % is the regular rate in Germany, 7 % the reduced rate. You can still change the rate on every invoice position.</div>
+                    }
 
                     <h6 i18n="@@i18n.setup.invoicing.paymentDuration">payment term</h6>
                     <div class="d-flex gap-2 align-items-center mb-3">

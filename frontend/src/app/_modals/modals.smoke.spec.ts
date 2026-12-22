@@ -1,8 +1,12 @@
 import type { Type } from '@angular/core';
 import { renderComponent } from '@testing/component-test';
+import { ModalContactListLabelsComponent } from '@app/_modals/modal-contact-list-labels/modal-contact-list-labels.component';
+import { ModalContactListDhlComponent } from '@app/_modals/modal-contact-list-dhl/modal-contact-list-dhl.component';
 import { ModalSelectInvoiceItemComponent } from '@app/_modals/modal-select-invoice-item/modal-select-invoice-item.component';
 
 const components: [string, Type<unknown>][] = [
+    ['ModalContactListLabelsComponent', ModalContactListLabelsComponent],
+    ['ModalContactListDhlComponent', ModalContactListDhlComponent],
     ['ModalSelectInvoiceItemComponent', ModalSelectInvoiceItemComponent],
 ];
 

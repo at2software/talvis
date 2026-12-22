@@ -6,6 +6,8 @@ import { DebriefPositive } from './debrief-positive.model';
 import { computed } from '@angular/core';
 import { Type } from '@models/_core/hydrate';
 import { Model } from '@constants/model/type-discriminators';
+import { DebriefFactsDto } from '@models/_core/api-response';
+import { DebriefAction } from './debrief-action.model';
 
 @Model('DebriefProjectDebrief')
 export class DebriefProjectDebrief extends Serializable {
@@ -19,10 +21,12 @@ export class DebriefProjectDebrief extends Serializable {
     rating?: number;
     status: 'draft' | 'completed' = 'draft';
     debriefed_user_id?: string;
+    metrics?: DebriefFactsDto;
 
     @Type(()=>Project) project!: Project;
     @Type(()=>User) conducted_by?: User;
     @Type(()=>User) debriefed_user?: User;
+    @Type(()=>DebriefAction) debrief_actions: DebriefAction[] = [];
     
     #problems: DebriefProblem[] = [];
     get problems(): DebriefProblem[] { return this.#problems; }
@@ -43,25 +47,11 @@ export class DebriefProjectDebrief extends Serializable {
     isCompleted = computed((): boolean => { this.snapshot(); return this.status === 'completed'; });
     isDraft = computed((): boolean => { this.snapshot(); return this.status === 'draft'; });
 
-    getProblemsByCategory(): Map<string, DebriefProblem[]> {
-        const map = new Map<string, DebriefProblem[]>();
-        this.problems.forEach((problem) => {
-            const categoryId = problem.debrief_problem_category_id;
-            if (!map.has(categoryId)) {
-                map.set(categoryId, []);
-            }
-            map.get(categoryId)!.push(problem);
-        });
-        return map;
+    impactHours(): number {
+        return this.problems.reduce((sum, p) => sum + (p.impactHours() ?? 0), 0);
     }
 
-    getSeverityCounts(): { low: number; medium: number; high: number; critical: number } {
-        const counts = { low: 0, medium: 0, high: 0, critical: 0 };
-        this.problems.forEach((problem) => {
-            if (problem.severity) {
-                counts[problem.severity]++;
-            }
-        });
-        return counts;
+    actionsFor(problem: DebriefProblem): DebriefAction[] {
+        return this.debrief_actions.filter(a => a.debrief_problem_id == problem.id);
     }
 }

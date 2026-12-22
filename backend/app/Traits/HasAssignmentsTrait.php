@@ -58,14 +58,28 @@ trait HasAssignmentsTrait {
             return null;
         }
 
+        $roles = $roles ?: $this->defaultAssignmentRolesFor($obj);
+
         $a = new Assignment;
         $a->parent()->associate($this);
         $a->assignee()->associate($obj);
         $a->flags = 0;
         $a->save();
-        $a->assignRoles(...($roles ?: [$obj instanceof CompanyContact ? AssignmentRole::CUSTOMER : AssignmentRole::PROJECT_MANAGER]));
+        $a->assignRoles(...$roles);
         $a->load('assignee', 'parent', 'roles');
         return $a;
+    }
+    private function defaultAssignmentRolesFor(User|CompanyContact $obj): array {
+        if ($obj instanceof CompanyContact) {
+            return [AssignmentRole::CUSTOMER];
+        }
+        if ($this instanceof Project && ! $this->hasAssignedUserWithRole(AssignmentRole::LEAD_DEVELOPER)) {
+            return [AssignmentRole::DEVELOPER, AssignmentRole::LEAD_DEVELOPER];
+        }
+        return [AssignmentRole::DEVELOPER];
+    }
+    private function hasAssignedUserWithRole(string $role): bool {
+        return $this->assignees()->whereUserAssignee()->whereHas('roles', fn ($q) => $q->where('name', $role))->exists();
     }
     public function setMainContactByAssignment(Assignment $assignment) {
         Assignment::where($this->toPoly())

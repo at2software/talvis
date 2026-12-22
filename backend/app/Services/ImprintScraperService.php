@@ -2,7 +2,7 @@
 
 namespace App\Services;
 
-use App\Traits\VcardTrait;
+use App\Support\PhoneNumber;
 use DOMDocument;
 use DOMXPath;
 use Illuminate\Console\Command;
@@ -516,13 +516,13 @@ class ImprintScraperService {
         $countryContext = $this->determineCountryContext($url, $rv['ADR'], $schemaData);
 
         $existingData['TEL'] = array_map(
-            fn ($tel) => VcardTrait::normalizePhoneNumber($tel, $countryContext),
+            fn ($tel) => PhoneNumber::normalize($tel, $countryContext),
             $existingData['TEL']
         );
 
         if (! empty($schemaData['telephone'])) {
             foreach ($schemaData['telephone'] as $phone) {
-                $normalized = VcardTrait::normalizePhoneNumber($phone, $countryContext);
+                $normalized = PhoneNumber::normalize($phone, $countryContext);
                 if (! in_array($normalized, $existingData['TEL'] ?? [])) {
                     $rv['TEL'][] = ['number' => $normalized, 'type' => 'phone'];
                 }
@@ -937,7 +937,7 @@ class ImprintScraperService {
                 $formatted .= $extension;
             }
 
-            return VcardTrait::normalizePhoneNumber($formatted, $countryContext);
+            return PhoneNumber::normalize($formatted, $countryContext);
         }
 
         $config            = config('imprint');
@@ -964,7 +964,7 @@ class ImprintScraperService {
                     $formatted .= $extension;
                 }
 
-                return VcardTrait::normalizePhoneNumber($formatted, $countryContext);
+                return PhoneNumber::normalize($formatted, $countryContext);
             }
         }
 
@@ -978,7 +978,7 @@ class ImprintScraperService {
                 $formatted = $countryCode.' '.$this->formatInternationalNumber($digitsOnly);
             }
 
-            return VcardTrait::normalizePhoneNumber($formatted, $countryContext);
+            return PhoneNumber::normalize($formatted, $countryContext);
         }
         return null;
     }

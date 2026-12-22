@@ -12,11 +12,10 @@
                 @if (_createCategoryId) {
                     {{ getCategoryName(_createCategoryId) }}
                 } @else {
-                    <span i18n="@@i18n.debrief.noCategory">no category</span>
+                    <span i18n="@@i18n.debrief.topic">topic</span>
                 }
             </button>
             <div ngbDropdownMenu>
-                <button ngbDropdownItem (click)="createCategoryId.set(null)" i18n="@@i18n.debrief.noCategory">no category</button>
                 @for (cat of _categories; track cat.id) {
                     <button ngbDropdownItem (click)="createCategoryId.set(cat.id)">{{ cat.name }}</button>
                 }

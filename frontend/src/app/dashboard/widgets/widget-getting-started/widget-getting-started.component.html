@@ -56,7 +56,9 @@
                                     <div class="small text-muted">{{ info.description }}</div>
                                 }
                             </div>
-                            @if (!step.done && info.link) {
+                            @if (info.modal) {
+                                <button type="button" class="btn btn-sm btn-plain text-primary" (click)="open(step)" i18n-title="@@i18n.common.edit" title="edit"><i>edit</i></button>
+                            } @else if (!step.done && info.link) {
                                 <a class="btn btn-sm btn-plain text-primary" [routerLink]="info.link"><i>arrow_forward</i></a>
                             }
                         </li>

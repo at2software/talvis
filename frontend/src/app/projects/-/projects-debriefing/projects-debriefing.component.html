@@ -1,204 +1,272 @@
-@let _loading = loading();
-@let _selectedCategory = selectedCategory();
-@let _selectedSeverity = selectedSeverity();
-@let _stats = stats();
-@let _worstCustomers = worstCustomers();
-@let _topCustomers = topCustomers();
-@let _displayProblems = displayProblems();
-@let _displayPositives = displayPositives();
-@let _expandedProblems = expandedProblems();
-@let _expandedPositives = expandedPositives();
+@let _insights = insights();
+@let _actions = actions();
+@let _hasImpact = hasImpact();
+@let _maxTopicWeight = maxTopicWeight();
+@let _expanded = expandedTopics();
 
 <toolbar>
     <div class="hstack gap-2">
         <span class="badge text-muted daterange-badge">
-            <input type="text" ngxDaterangepickerMd [ngModel]="period()" (ngModelChange)="period.set($event)" [alwaysShowCalendars]="true"[showCustomRangeLabel]="true" [ranges]="ranges" [showClearButton]="true" [locale]="{ applyLabel: 'ok', format: 'DD.MM.YYYY' }" placeholder="select date range" i18n-placeholder="@@i18n.common.selectDateRange" />
+            <input type="text" ngxDaterangepickerMd [ngModel]="period()" (ngModelChange)="period.set($event)" [alwaysShowCalendars]="true" [showCustomRangeLabel]="true" [ranges]="ranges" [showClearButton]="true" [locale]="{ applyLabel: 'ok', format: 'DD.MM.YYYY' }" placeholder="select date range" i18n-placeholder="@@i18n.common.selectDateRange" />
         </span>
-
-        <div ngbDropdown>
-            <span class="badge cursor-pointer dropdown-toggle dropdown-toggle-simple" ngbDropdownToggle [style.background-color]="_selectedCategory?.color" [class.text-muted]="!selectedCategoryId()">
-                {{ _selectedCategory?.name || 'all categories' }}
-            </span>
-            <div ngbDropdownMenu>
-                <button ngbDropdownItem (click)="toggleCategory(null)" i18n="@@i18n.debrief.allCategories">all categories</button>
-                @for (cat of categories(); track cat.id) {
-                    <button ngbDropdownItem (click)="toggleCategory(cat.id)">
-                        <span class="category-dot d-inline-block me-1" [style.background-color]="cat.color"></span>
-                        {{ cat.name }}
-                    </button>
-                }
-            </div>
-        </div>
-
-        <div ngbDropdown>
-            <span class="badge cursor-pointer dropdown-toggle dropdown-toggle-simple" ngbDropdownToggle [class]="_selectedSeverity ? getSeverityClass(_selectedSeverity) : 'text-muted'">
-                {{ _selectedSeverity || 'all severities' }}
-            </span>
-            <div ngbDropdownMenu>
-                <button ngbDropdownItem (click)="toggleSeverity(null)" i18n="@@i18n.debrief.allSeverities">all severities</button>
-                <button ngbDropdownItem (click)="toggleSeverity('low')" i18n="@@i18n.debrief.severityLow">low</button>
-                <button ngbDropdownItem (click)="toggleSeverity('medium')" i18n="@@i18n.debrief.severityMedium">medium</button>
-                <button ngbDropdownItem (click)="toggleSeverity('high')" i18n="@@i18n.debrief.severityHigh">high</button>
-                <button ngbDropdownItem (click)="toggleSeverity('critical')" i18n="@@i18n.debrief.severityCritical">critical</button>
-            </div>
-        </div>
-
-        <button class="btn btn-sm btn-link text-muted p-0" (click)="clearFilters()" ngbTooltip="Clear Filters" i18n-ngbTooltip="@@i18n.common.clearFilters">
-            <i>filter_alt_off</i>
+        <button class="btn btn-sm btn-plain text-primary p-0" (click)="resetPeriod()" ngbTooltip="last 12 months" i18n-ngbTooltip="@@i18n.debrief.last12Months">
+            <i>history</i>
         </button>
     </div>
 </toolbar>
 
-@if (_loading) {
+@if (loading()) {
     <spinner class="p-5"></spinner>
 }
 
-@if (!_loading) {
-    <!-- Row 1: Radar charts + Top 5 lists -->
-    <div class="row">
-        <div class="col-12 col-md-6 col-xl-3 mb-3">
-            <div class="card h-100">
-                <div class="card-header" i18n="@@i18n.debrief.problemDistribution">problem distribution</div>
-                <div class="card-body">
-                    <debrief-radar-chart [categories]="categoryBreakdown()" height="220px" [hideLegend]="true"></debrief-radar-chart>
-                </div>
+@if (_insights; as _i) {
+    @if (!_i.projects.length) {
+        <div class="card">
+            <empty-state [card]="false" class="debriefing" title="No debriefs in this period." i18n-title="@@i18n.debrief.noDebriefsInPeriod"></empty-state>
+        </div>
+    } @else {
+        <div class="row g-3 mb-3">
+            <stat-card class="col-6 col-xl-3" icon="fact_check" color="cyan" [value]="_i.summary.projects" [hint]="_i.summary.debriefs + ' ' + debriefsLabel + (_i.summary.drafts ? ' · ' + _i.summary.drafts + ' ' + draftsLabel : '')" label="debriefed projects" i18n-label="@@i18n.debrief.kpiProjects"></stat-card>
+            <stat-card class="col-6 col-xl-3" icon="query_stats" [color]="(_i.summary.median_overrun_ratio ?? 0) > 0 ? 'orange' : 'success'" [value]="formatDeviation(_i.summary.median_overrun_ratio)" [hint]="medianHint(_i.summary.budget_projects)" label="typical deviation from quote" i18n-label="@@i18n.debrief.kpiMedianDeviation"></stat-card>
+            <stat-card class="col-6 col-xl-3" icon="more_time" color="red" [value]="(_i.summary.overrun_hours | number: '1.0-0') ?? 0" unit="h" [progress]="explainedShare()" [hint]="explainedHint(_i.summary.impact_hours, _i.summary.overrun_projects)" label="extra hours over quote" i18n-label="@@i18n.debrief.kpiOverrunHours"></stat-card>
+            <stat-card class="col-6 col-xl-3" icon="task_alt" color="purple" [value]="_i.summary.open_actions" [hint]="_i.summary.overdue_actions + ' ' + overdueLabel" label="open actions" i18n-label="@@i18n.debrief.kpiOpenActions"></stat-card>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header hstack gap-2">
+                <span i18n="@@i18n.debrief.projectsCard">how the projects went</span>
+                <span class="text-muted small ms-auto" i18n="@@i18n.debrief.projectsCardHint">actual hours until delivery compared to the quote</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead>
+                        <tr class="text-muted small">
+                            <th i18n="@@i18n.common.project">project</th>
+                            <th class="text-end" i18n="@@i18n.debrief.quoted">quoted</th>
+                            <th class="text-end" i18n="@@i18n.debrief.actual">actual</th>
+                            <th class="deviation-col" i18n="@@i18n.debrief.deviation">deviation</th>
+                            <th class="text-end" ngbTooltip="hours booked after delivery" i18n-ngbTooltip="@@i18n.debrief.supportHint" i18n="@@i18n.debrief.supportAfter">aftercare</th>
+                            <th class="text-end" i18n="@@i18n.debrief.delay">delay</th>
+                            <th class="text-end" ngbTooltip="extra hours assigned to causes in the debrief" i18n-ngbTooltip="@@i18n.debrief.explainedHint" i18n="@@i18n.debrief.explained">explained</th>
+                            <th class="text-end" i18n="@@i18n.debrief.rating">rating</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (row of _i.projects; track row.project.id) {
+                            <tr [nx]="row.project">
+                                <td>
+                                    <div class="hstack gap-2 min-w-0">
+                                        <avatar [object]="row.project" size="xs"></avatar>
+                                        <span class="text-truncate">{{ row.project.name }}</span>
+                                        @if (row.drafts) {
+                                            <span class="badge bg-dark" ngbTooltip="debriefs still in draft" i18n-ngbTooltip="@@i18n.debrief.draftsHint">{{ row.drafts }} <ng-container i18n="@@i18n.debrief.draft">draft</ng-container></span>
+                                        }
+                                    </div>
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    @if (row.facts.is_time_based) {
+                                        <span class="text-muted small" i18n="@@i18n.debrief.timeBased">time-based</span>
+                                    } @else {
+                                        {{ row.facts.hours_estimated | number: '1.0-0' }} h
+                                    }
+                                </td>
+                                <td class="text-end text-nowrap">{{ row.facts.hours_delivery | number: '1.0-0' }} h</td>
+                                <td class="deviation-col"><debrief-deviation [ratio]="row.facts.overrun_ratio" [bar]="true"></debrief-deviation></td>
+                                <td class="text-end text-nowrap" [class.text-muted]="!row.facts.hours_support">{{ row.facts.hours_support | number: '1.0-0' }} h</td>
+                                <td class="text-end text-nowrap">
+                                    @if (row.facts.delay_days === null) {
+                                        <span class="text-muted">–</span>
+                                    } @else {
+                                        <span [class.text-red]="row.facts.delay_days > 0" [class.text-green]="row.facts.delay_days <= 0">{{ row.facts.delay_days > 0 ? '+' : '' }}{{ row.facts.delay_days }} d</span>
+                                    }
+                                </td>
+                                <td class="text-end text-nowrap" [class.text-muted]="!row.impact_hours">
+                                    @if ((row.facts.overrun_hours ?? 0) > 0) {
+                                        {{ row.impact_hours | number: '1.0-0' }} / {{ row.facts.overrun_hours | number: '1.0-0' }} h
+                                    } @else {
+                                        –
+                                    }
+                                </td>
+                                <td class="text-end"><star-rating [rating]="row.rating"></star-rating></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
             </div>
         </div>
 
-        <div class="col-12 col-md-6 col-xl-3 mb-3">
-            <div class="card h-100">
-                <div class="card-header" i18n="@@i18n.debrief.worstCustomers">worst customers</div>
-                <ul class="list-group list-group-flush">
-                    @for (customer of _worstCustomers; track customer.id) {
-                        <li class="list-group-item d-flex align-items-center gap-2">
-                            <avatar [object]="customer"></avatar>
-                            <span class="flex-grow-1 text-truncate">{{ customer.getName() }}</span>
-                            <span class="badge bg-dark">{{ customer.debrief_problem_count }}</span>
-                        </li>
-                    }
-                    @if (_worstCustomers.length === 0) {
-                        <li class="list-group-item text-muted small" i18n="@@i18n.debrief.noData">no data</li>
-                    }
-                </ul>
-            </div>
-        </div>
-
-        <div class="col-12 col-md-6 col-xl-3 mb-3">
-            <div class="card h-100">
-                <div class="card-header" i18n="@@i18n.debrief.topCustomers">top customers</div>
-                <ul class="list-group list-group-flush">
-                    @for (customer of _topCustomers; track customer.id) {
-                        <li class="list-group-item d-flex align-items-center gap-2">
-                            <avatar [object]="customer"></avatar>
-                            <span class="flex-grow-1 text-truncate">{{ customer.getName() }}</span>
-                            <span class="badge bg-dark">{{ customer.debrief_positive_count }}</span>
-                        </li>
-                    }
-                    @if (_topCustomers.length === 0) {
-                        <li class="list-group-item text-muted small" i18n="@@i18n.debrief.noData">no data</li>
-                    }
-                </ul>
-            </div>
-        </div>
-
-        <div class="col-12 col-md-6 col-xl-3 mb-3">
-            @if (_stats) {
+        <div class="row g-3 mb-3">
+            <div class="col-12 col-xl-7">
                 <div class="card h-100">
-                    <div class="card-header" i18n="@@i18n.common.summary">summary</div>
+                    <div class="card-header hstack gap-2">
+                        <span i18n="@@i18n.debrief.topicsCard">topics</span>
+                        <span class="text-muted small ms-auto" i18n="@@i18n.debrief.topicsCardHint">projects with problems / positives per topic</span>
+                    </div>
+                    @if (!_hasImpact) {
+                        <div class="px-3 pt-2 small text-muted" i18n="@@i18n.debrief.topicsNoHours">No extra hours have been assigned to problems yet. Enter them per problem in the project debrief to weigh topics by cost.</div>
+                    }
                     <ul class="list-group list-group-flush">
-                        <li class="list-group-item d-flex justify-content-between">
-                            <span i18n="@@i18n.debrief.totalDebriefs">total debriefs</span>
-                            <div class="badge bg-dark">{{ _stats.total_debriefs }}</div>
-                        </li>
-                        <li class="list-group-item d-flex justify-content-between">
-                            <span i18n="@@i18n.common.completed">completed</span>
-                            <div class="badge bg-dark">{{ _stats.completed_debriefs }}</div>
-                        </li>
-                        <li class="list-group-item d-flex justify-content-between">
-                            <span i18n="@@i18n.debrief.avgProblems">avg problems/debrief</span>
-                            <div class="badge bg-dark">{{ _stats.avg_problems_per_debrief }}</div>
-                        </li>
-                        <li class="list-group-item d-flex justify-content-between">
-                            <span i18n="@@i18n.debrief.avgEffectiveness">avg solution rating</span>
-                            <div class="badge bg-dark">{{ _stats.avg_solution_effectiveness }}/5</div>
-                        </li>
+                        @for (row of _i.topics; track row.topic.id) {
+                            @let _open = _expanded.has(row.topic.id);
+                            <li class="list-group-item">
+                                <div class="hstack gap-2 cursor-pointer" tabindex="0" (click)="toggleTopic(row.topic.id)" (keydown.enter)="toggleTopic(row.topic.id)" (keydown.space)="toggleTopic(row.topic.id)">
+                                    <i class="small text-muted">{{ _open ? 'expand_more' : 'chevron_right' }}</i>
+                                    <span class="category-dot" [style.background-color]="row.topic.color"></span>
+                                    <span class="text-truncate">{{ row.topic.name }}</span>
+                                    @if (row.impact_hours) {
+                                        <span class="ms-auto small text-muted text-nowrap">+{{ row.impact_hours | number: '1.0-0' }} h</span>
+                                    }
+                                </div>
+                                <div class="hstack gap-2 mt-1 small">
+                                    <span class="count-col text-end" [class.text-red]="row.negative_projects.length" [class.text-muted]="!row.negative_projects.length" ngbTooltip="projects with problems in this topic" i18n-ngbTooltip="@@i18n.debrief.topicNegativeHint">{{ row.negative_projects.length }}</span>
+                                    <div class="topic-track flex-fill">
+                                        <div class="topic-half negative"><div class="topic-bar" [style.width.%]="(row.negative_projects.length / _maxTopicWeight) * 100"></div></div>
+                                        <div class="topic-half positive"><div class="topic-bar" [style.width.%]="(row.positive_projects.length / _maxTopicWeight) * 100"></div></div>
+                                    </div>
+                                    <span class="count-col" [class.text-green]="row.positive_projects.length" [class.text-muted]="!row.positive_projects.length" ngbTooltip="projects where this topic went well" i18n-ngbTooltip="@@i18n.debrief.topicPositiveHint">{{ row.positive_projects.length }}</span>
+                                </div>
+                                @if (_open) {
+                                    <ul class="list-unstyled mb-0 mt-2 ps-4">
+                                        @for (entry of row.items; track entry.type + entry.item.id) {
+                                            <li class="hstack gap-2 py-1 topic-item" [nx]="entry.item" (actionsResolved)="reload()" (singleActionResolved)="reload()">
+                                                <span class="polarity" [class.text-red]="entry.type === 'problem'" [class.text-green]="entry.type === 'positive'">{{ entry.type === 'problem' ? '−' : '+' }}</span>
+                                                <span class="text-truncate">{{ entry.item.title }}</span>
+                                                <debrief-topic-badge [item]="entry.item" [showTopic]="false"></debrief-topic-badge>
+                                                <div class="hstack ms-auto avatar-stack">
+                                                    @for (proj of entry.projects; track proj.id) {
+                                                        <avatar [object]="proj" size="xs" [ngbTooltip]="proj.name"></avatar>
+                                                    }
+                                                </div>
+                                                <span class="value-col text-end text-nowrap small text-muted">
+                                                    @if (entry.impact_hours) {
+                                                        +{{ entry.impact_hours | number: '1.0-0' }} h
+                                                    }
+                                                </span>
+                                            </li>
+                                        }
+                                    </ul>
+                                }
+                            </li>
+                        }
+                        @if (!_i.topics.length) {
+                            <li class="list-group-item text-muted small" i18n="@@i18n.debrief.noTopics">nothing recorded yet</li>
+                        }
                     </ul>
                 </div>
-            }
-        </div>
-    </div>
+            </div>
 
-    <!-- Row 2: All problems / All positives for current category -->
-    <div class="row">
-        <div class="col-12 col-md-6 mb-3">
-            <div class="card">
-                <div class="card-header" i18n="@@i18n.debrief.problems">problems</div>
-                <ul class="list-group list-group-flush">
-                    @for (problem of _displayProblems; track problem.id) {
-                        <li [nx]="problem" [tables]="_displayProblems" class="list-group-item">
-                            <div class="d-flex align-items-center gap-2">
-                                <span class="text-muted small">{{ problem.usage_count }}x</span>
-                                <span class="flex-grow-1 text-truncate">{{ problem.title }}</span>
-                                @if (problem.severity) {
-                                    <span class="small" [class]="'text-' + (problem.severity === 'critical' ? 'red' : problem.severity === 'high' ? 'orange' : problem.severity === 'medium' ? 'cyan' : 'grey')">{{ problem.severity }}</span>
-                                }
-                                <span class="small" [style.color]="problem.category_color">{{ problem.category_name }}</span>
-                                @if (problem.var.projects?.length) {
-                                    <i class="text-muted cursor-pointer" tabindex="0" (click)="$event.stopPropagation(); toggleExpanded(problem.id, 'problems')" (keyup.enter)="toggleExpanded(problem.id, 'problems')">{{ _expandedProblems.has(problem.id) ? 'expand_less' : 'expand_more' }}</i>
-                                }
-                            </div>
-                            @if (_expandedProblems.has(problem.id)) {
-                                <div class="vstack flex-wrap gap-1 pt-1">
-                                    @for (proj of problem.var.projects; track proj.id) {
-                                        <div class="hstack gap-2">
-                                            <avatar [object]="proj" size="xs"></avatar>
-                                            <div class="flex-fill text-truncate">{{ proj.name }}</div>
-                                        </div>
+            <div class="col-12 col-xl-5">
+                <div class="card h-100">
+                    <div class="card-header hstack gap-2">
+                        <span i18n="@@i18n.debrief.correlationsCard">what goes along with overruns</span>
+                    </div>
+                    <div class="px-3 pt-2 small text-muted" i18n="@@i18n.debrief.correlationsExplain">Typical deviation from the quote of fixed-price projects where a topic was mentioned in the debrief, compared to those where it was not.</div>
+                    <ul class="list-group list-group-flush">
+                        @for (c of _i.correlations; track c.type + c.topic.id) {
+                            <li class="list-group-item" [class.weak]="!c.is_solid">
+                                <div class="hstack gap-2">
+                                    <span class="category-dot" [style.background-color]="c.topic.color"></span>
+                                    <span class="text-truncate">{{ c.topic.name }}</span>
+                                    @if (c.type === 'problem') {
+                                        <span class="badge bg-dark text-red fw-normal" i18n="@@i18n.debrief.asProblem">as problem</span>
+                                    } @else {
+                                        <span class="badge bg-dark text-green fw-normal" i18n="@@i18n.debrief.asPositive">as positive</span>
+                                    }
+                                    @if (!c.is_solid) {
+                                        <span class="ms-auto small text-muted text-nowrap" i18n="@@i18n.debrief.weakSignal">few data, only a hint</span>
                                     }
                                 </div>
-                            }
-                        </li>
-                    }
-                    @if (_displayProblems.length === 0) {
-                        <li class="list-group-item text-muted small" i18n="@@i18n.debrief.noProblems">no problems recorded yet</li>
-                    }
-                </ul>
+                                <div class="corr-grid small mt-1">
+                                    <span class="text-muted text-truncate">{{ mentionedLabel(c.projects_with) }}</span>
+                                    <debrief-deviation [ratio]="c.overrun_ratio_with" [bar]="true"></debrief-deviation>
+                                    <span class="text-muted text-truncate">{{ notMentionedLabel(c.projects_without) }}</span>
+                                    <debrief-deviation [ratio]="c.overrun_ratio_without" [bar]="true"></debrief-deviation>
+                                </div>
+                            </li>
+                        }
+                        @if (!_i.correlations.length) {
+                            <li class="list-group-item text-muted small" i18n="@@i18n.debrief.noTopicCorrelations">Needs at least two fixed-price projects sharing a topic.</li>
+                        }
+                    </ul>
+                </div>
             </div>
         </div>
 
-        <div class="col-12 col-md-6 mb-3">
-            <div class="card">
-                <div class="card-header" i18n="@@i18n.debrief.positives">positives</div>
-                <ul class="list-group list-group-flush">
-                    @for (positive of _displayPositives; track positive.id) {
-                        <li [nx]="positive" [tables]="_displayPositives" class="list-group-item">
-                            <div class="d-flex align-items-center gap-2">
-                                <span class="text-muted small">{{ positive.count }}x</span>
-                                <span class="flex-grow-1 text-truncate">{{ positive.title }}</span>
-                                @if (positive.category_color) {
-                                    <span class="small" [style.color]="positive.category_color">{{ positive.category_name }}</span>
+        <div class="row g-3 mb-3">
+            <div class="col-12 col-xl-7">
+                <div class="card h-100">
+                    <div class="card-header" i18n="@@i18n.debrief.customersCard">customers</div>
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead>
+                                <tr class="text-muted small">
+                                    <th i18n="@@i18n.common.customer">customer</th>
+                                    <th class="text-end" i18n="@@i18n.common.projects">projects</th>
+                                    <th class="deviation-col" i18n="@@i18n.debrief.typicalDeviation">typical deviation</th>
+                                    <th class="text-end" i18n="@@i18n.debrief.supportAfter">aftercare</th>
+                                    <th class="text-end" ngbTooltip="problems and positives attributed to the customer" i18n-ngbTooltip="@@i18n.debrief.customerSideHint" i18n="@@i18n.debrief.customerSide">customer side</th>
+                                    <th class="text-end" i18n="@@i18n.debrief.rating">rating</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (row of _i.customers; track row.company.id) {
+                                    <tr [nx]="row.company">
+                                        <td class="name-col">
+                                            <div class="hstack gap-2 min-w-0">
+                                                <avatar [object]="row.company" size="xs"></avatar>
+                                                <span class="text-truncate" [ngbTooltip]="row.company.getName()">{{ row.company.getName() }}</span>
+                                            </div>
+                                        </td>
+                                        <td class="text-end">{{ row.projects }}</td>
+                                        <td class="deviation-col"><debrief-deviation [ratio]="row.median_overrun_ratio" [bar]="true"></debrief-deviation></td>
+                                        <td class="text-end text-nowrap" [class.text-muted]="!row.support_hours">{{ row.support_hours | number: '1.0-0' }} h</td>
+                                        <td class="text-end text-nowrap">
+                                            @if (row.customer_negatives || row.customer_positives) {
+                                                <span [class.text-red]="row.customer_negatives" [class.text-muted]="!row.customer_negatives">−{{ row.customer_negatives }}</span>
+                                                <span class="ms-2" [class.text-green]="row.customer_positives" [class.text-muted]="!row.customer_positives">+{{ row.customer_positives }}</span>
+                                            } @else {
+                                                <span class="text-muted">–</span>
+                                            }
+                                        </td>
+                                        <td class="text-end"><star-rating [rating]="row.rating"></star-rating></td>
+                                    </tr>
                                 }
-                                @if (positive.projects.length) {
-                                    <i class="text-muted cursor-pointer" tabindex="0" (click)="$event.stopPropagation(); toggleExpanded(positive.id, 'positives')" (keyup.enter)="toggleExpanded(positive.id, 'positives')">{{ _expandedPositives.has(positive.id) ? 'expand_less' : 'expand_more' }}</i>
-                                }
-                            </div>
-                            @if (_expandedPositives.has(positive.id)) {
-                                <div class="d-flex flex-wrap gap-1 pt-1">
-                                    @for (proj of positive.projects; track proj.id) {
-                                        <div class="hstack gap-2">
-                                            <avatar [object]="proj" size="xs"></avatar>
-                                            <div>{{ proj.name }}</div>
-                                        </div>
-                                    }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-xl-5">
+                <div class="card h-100">
+                    <div class="card-header" i18n="@@i18n.debrief.openActionsCard">open actions</div>
+                    <ul class="list-group list-group-flush">
+                        @for (action of _actions; track action.id) {
+                            <li class="list-group-item hstack gap-2" [nx]="action" [tables]="_actions" (actionsResolved)="onActionsResolved()" (singleActionResolved)="onActionsResolved()">
+                                <i class="text-primary cursor-pointer" tabindex="0" (click)="$event.stopPropagation(); toggleDone(action)" (keydown.enter)="toggleDone(action)" ngbTooltip="mark as done" i18n-ngbTooltip="@@i18n.debrief.actionMarkDone">check_box_outline_blank</i>
+                                <div class="flex-fill min-w-0">
+                                    <div class="text-truncate">{{ action.title }}</div>
+                                    <div class="small text-muted text-truncate">
+                                        {{ action.debrief?.project?.name }}
+                                        @if (action.problem) {
+                                            · {{ action.problem.title }}
+                                        }
+                                    </div>
                                 </div>
-                            }
-                        </li>
-                    }
-                    @if (_displayPositives.length === 0) {
-                        <li class="list-group-item text-muted small" i18n="@@i18n.debrief.noPositives">no positives recorded yet</li>
-                    }
-                </ul>
+                                @if (action.due_at) {
+                                    <span class="small text-nowrap" [class.text-red]="action.isOverdue()" [class.text-muted]="!action.isOverdue()">{{ action.due_at | date: 'dd.MM.yy' }}</span>
+                                }
+                                @if (action.assigned_user) {
+                                    <avatar [object]="action.assigned_user" size="xs" [ngbTooltip]="action.assigned_user.getName()"></avatar>
+                                }
+                            </li>
+                        }
+                        @if (!_actions.length) {
+                            <li class="list-group-item text-muted small" i18n="@@i18n.debrief.noOpenActions">No open actions. Add actions to problems in the project debrief so that lessons have consequences.</li>
+                        }
+                    </ul>
+                </div>
             </div>
         </div>
-    </div>
+    }
 }

@@ -175,6 +175,7 @@
             </ul>
         </div>
 
+        <debrief-lessons [projectId]="_project.id"></debrief-lessons>
         <project-team-planning [entity]="_project"></project-team-planning>
         @for (card of extensionCards.value() ?? []; track $index) {
             <ng-container *ngComponentOutlet="card; inputs: { project: _project }"></ng-container>

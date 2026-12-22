@@ -9,6 +9,8 @@ return [
     'phone'           => 'Tel',
     'email'           => 'E-Mail',
     'customer_number' => 'Kundennummer',
+    'service_date'    => 'Leistungsdatum',
+    'service_period'  => 'Leistungszeitraum',
 
     // Invoice/Quote table headers
     'description' => 'Beschreibung',
@@ -20,6 +22,7 @@ return [
     'quote_optional_items_note' => '() optionale Positionen sind nicht im Gesamtpreis enthalten, sofern sie nicht ausdrücklich ausgewählt wurden.',
     'net_value'                 => 'Nettowert',
     'gross_value'               => 'Bruttowert',
+    'total_amount'              => 'Gesamtbetrag',
 
     // VAT handling
     'vat_on_net'         => ':rate% MwSt. auf Nettopreisartikel',
@@ -28,6 +31,7 @@ return [
     'our_vat_id'         => 'Unsere USt-IdNr.:',
     'your_vat_id'        => 'Ihre USt-IdNr.:',
     'vat_not_taxable'    => 'Nicht im Inland steuerbare Leistung (Leistungsort beim Empfänger gemäß §3a Abs. 2 UStG)',
+    'vat_small_business' => 'Steuerfreier Umsatz nach § 19 Abs. 1 UStG (Steuerbefreiung für Kleinunternehmer)',
 
     // Discount
     'including_discount' => 'Inklusive :percent % Rabatt',
@@ -44,6 +48,7 @@ return [
     'fax'             => 'Fax',
     'register_number' => 'Handelsregister',
     'company_owners'  => 'Geschäftsführer',
+    'company_owner'   => 'Inhaber',
     'vat_id'          => 'USt-IdNr.',
     'tax_id'          => 'Steuernummer',
 
@@ -58,8 +63,24 @@ return [
     'signature'        => 'Unterschrift / Stempel',
 
     // Document titles
-    'quote'         => 'Angebot',
-    'draft_invoice' => 'Rechnungsentwurf',
-    'invoice'       => 'Rechnung',
-    'quote_preview' => 'Angebotsvorschau',
+    'quote'                => 'Angebot',
+    'draft_invoice'        => 'Rechnungsentwurf',
+    'cancellation_invoice' => 'Stornorechnung',
+    'invoice'              => 'Rechnung',
+    'quote_preview'        => 'Angebotsvorschau',
+
+    'greeting' => [
+        'formal' => [
+            'M'       => 'Sehr geehrter Herr :name',
+            'F'       => 'Sehr geehrte Frau :name',
+            'unknown' => 'Guten Tag :name',
+            'none'    => 'Sehr geehrte Damen und Herren',
+        ],
+        'informal' => [
+            'M'       => 'Lieber :name',
+            'F'       => 'Liebe :name',
+            'unknown' => 'Hallo :name',
+            'none'    => 'Hallo',
+        ],
+    ],
 ];

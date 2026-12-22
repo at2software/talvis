@@ -27,12 +27,11 @@ export function getConnectisingleActionResolveds(self: Connection): NxAction[] {
         },
         {
             title: $localize`:@@i18n.customers.deleteConnection:delete connection`,
-            doubleClick: true,
             action: () => self.modalConfirm().then(() => firstValueFrom(self.delete())),
             type: NxActionType.Destructive,
             group: true,
             hotkey: 'CTRL+DELETE',
-            roles: 'admin',
+            roles: EDITORS,
         },
     ];
 }

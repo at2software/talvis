@@ -5,6 +5,7 @@ import * as forge from 'node-forge';
 import { nx } from '@models/_core/nx-bridge';
 import { getEncryptisingleActionResolveds } from './encryption.actions';
 import { Model } from '@constants/model/type-discriminators';
+import { Observable, throwError } from 'rxjs';
 
 @Model('Encryption')
 export class Encryption extends Serializable {
@@ -59,6 +60,14 @@ export class Encryption extends Serializable {
         return changes;
     }
     protected updateMyself = (x: Dictionary) => this.loadJson(x);
+
+    updateValue(value: Dictionary): Observable<this> {
+        const publicKey = nx().global.user?.keyPair?.publicKey;
+        if (!publicKey) return throwError(() => new Error('no key pair to encrypt with'));
+        const encrypted = publicKey.encrypt(JSON.stringify(value));
+        this.value = encrypted;
+        return this.update({ value: encrypted });
+    }
 
     static createRsaKeypair = (): Promise<forge.pki.rsa.KeyPair> => {
         return new Promise((resolve, reject) => {

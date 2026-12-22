@@ -3,6 +3,11 @@ import { GitlabAuditProject } from "./gitlab-audit-project.model";
 
 export const GitlabAuditProjectActions = (that:GitlabAuditProject):NxAction[] => [
         {
+            title: 'open in GitLab',
+            doubleClick: true,
+            action: () => window.open(`${that.gitlab_url}${that.namespace_with_path}`, '_blank', 'noopener'),
+        },
+        {
             title: 'run audit now',
             type: NxActionType.Creative,
             on: () => !!that.cron,
@@ -40,7 +45,6 @@ export const GitlabAuditProjectActions = (that:GitlabAuditProject):NxAction[] =>
         },
         {
             title: 'delete',
-            doubleClick: true,
             type: NxActionType.Destructive,
             action: (s) => that.var.onDelete?.(that, s),
         },

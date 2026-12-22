@@ -5,11 +5,10 @@
                 @if (selectedCategoryId()) {
                     {{ selectedCategoryName() }}
                 } @else {
-                    <span i18n="@@i18n.debrief.noCategory">no category</span>
+                    <span i18n="@@i18n.debrief.topic">topic</span>
                 }
             </button>
             <div ngbDropdownMenu>
-                <button ngbDropdownItem (click)="selectedCategoryId.set(null)" i18n="@@i18n.debrief.noCategory">no category</button>
                 @for (cat of categories(); track cat.id) {
                     <button ngbDropdownItem (click)="selectedCategoryId.set(cat.id)">{{ cat.name }}</button>
                 }

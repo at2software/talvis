@@ -163,12 +163,27 @@ export class OidcSession {
             if (!response.ok) {
                 throw new Error(`OpenID discovery failed for ${this.#config.issuer}: HTTP ${response.status}`);
             }
-            this.#discovery = (await response.json()) as Discovery;
+            const discovery = (await response.json()) as Discovery;
+            for (const endpoint of [discovery.token_endpoint, discovery.device_authorization_endpoint]) {
+                if (endpoint !== undefined && !this.#isOnIssuerOrigin(endpoint)) {
+                    throw new Error(`OpenID discovery for ${this.#config.issuer} names an endpoint outside the issuer: ${endpoint}`);
+                }
+            }
+            this.#discovery = discovery;
         }
         return this.#discovery;
     }
 
+    #isOnIssuerOrigin(url: string): boolean {
+        try {
+            return new URL(url).origin === new URL(this.#config.issuer).origin;
+        } catch {
+            return false;
+        }
+    }
+
     async #post<T>(url: string, form: Record<string, string>): Promise<T> {
+        // nosemgrep: nodejs_scan.javascript-ssrf-rule-node_ssrf
         const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(form) });
         const payload = (await response.json()) as T & { error?: string; error_description?: string };
         if (!response.ok || payload.error) {

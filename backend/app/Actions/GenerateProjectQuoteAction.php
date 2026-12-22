@@ -3,26 +3,29 @@
 namespace App\Actions;
 
 use App\Enums\InvoiceItemType;
+use App\Models\Company;
 use App\Models\Document;
 use App\Models\File;
 use App\Models\Invoice;
+use App\Models\InvoiceItem;
 use App\Models\Project;
 use App\Models\ProjectProjectState;
 use Illuminate\Http\Response;
 
 class GenerateProjectQuoteAction {
     public function execute(Project $project, bool $preview = false): Response {
-        [$items, $footer, $all, $discounts, $lang] = Invoice::enhancedItemsForPdf(
-            $project->indexedItems()->whereStage(0)->get(),
-            $project->company
-        );
+        $quoteItems = $project->indexedItems()->whereStage(0)->get();
+        if (Company::isSmallBusiness()) {
+            $quoteItems = InvoiceItem::withoutVat($quoteItems);
+        }
+        [$items, $footer, $all, $discounts, $lang, $taxNote] = Invoice::enhancedItemsForPdf($quoteItems, $project->company);
 
         $title       = __($preview ? 'pdf.quote_preview' : 'pdf.quote', [], $lang);
         $quoteNumber = Project::getCurrentQuoteNumber();
         $validUntil  = date('d.m.Y', strtotime('+'.Document::getQuoteValidity($project).' days'));
 
         $template = Document::getPdfTemplate($title, footerContext: trim($title.' '.$quoteNumber), lang: $lang);
-        $content  = $this->buildContent($project, $items, $footer, $discounts, $lang);
+        $content  = $this->buildContent($project, $items, $footer, $discounts, $lang, $taxNote);
         $template = str_replace('[content]', $content, $template);
         $headers  = [
             Document::pdfBlockRow(__('pdf.project', [], $lang), $project->name)
@@ -45,7 +48,7 @@ class GenerateProjectQuoteAction {
         File::saveTo('quotes/'.$filename, $data, $project, 'invoices.values');
         return File::streamPdf($data, utf8_decode($filename));
     }
-    private function buildContent(Project $project, $items, $footer, $discounts, string $lang): string {
+    private function buildContent(Project $project, $items, $footer, $discounts, string $lang, ?string $taxNote): string {
         $formality = $project->company->getFormality();
 
         $hasOptionalItems = $items->filter(fn ($item) => $item->type === InvoiceItemType::Optional)->isNotEmpty();
@@ -55,7 +58,7 @@ class GenerateProjectQuoteAction {
         foreach ($project->getQuoteDescriptions() as $description) {
             $content .= "<div>$description</div><br>";
         }
-        $content .= Invoice::getInvoiceBlade($items, $footer, $discounts, $lang);
+        $content .= Invoice::getInvoiceBlade($items, $footer, $discounts, $lang, $taxNote);
         if ($hasOptionalItems) {
             $content .= '<div style="font-size:10pt;">'.__('pdf.quote_optional_items_note', [], $lang).'</div>';
         }
@@ -88,7 +91,11 @@ class GenerateProjectQuoteAction {
         $isDe      = $lang === 'de';
         $headerPct = $isDe ? '%' : '%';
         $headerDue = $isDe ? 'Fälligkeit' : 'Due';
-        $headerAmt = $isDe ? 'Betrag (netto)' : 'Amount (net)';
+        $headerAmt = match (true) {
+            Company::isSmallBusiness() => $isDe ? 'Betrag' : 'Amount',
+            $isDe                      => 'Betrag (netto)',
+            default                    => 'Amount (net)',
+        };
         $net       = $project->netUnmasked();
 
         $rows = '';

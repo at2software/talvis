@@ -1,0 +1,36 @@
+@let _lists = lists();
+<div class="card">
+    <div class="card-header">
+        <span i18n="@@i18n.contactLists.title">mailing lists</span>
+        <div class="card-header-actions">
+            <button class="card-header-action btn text-primary" type="button" (click)="create()" i18n-ngbTooltip="@@i18n.contactLists.create" ngbTooltip="new list">
+                <i>add</i>
+            </button>
+        </div>
+    </div>
+    @if (loading() && !_lists.length) {
+        <spinner class="py-4"></spinner>
+    } @else if (!_lists.length) {
+        <empty-state [card]="false" class="filter" i18n-title="@@i18n.contactLists.empty" title="no lists yet – create one to collect contacts by search or by rules"></empty-state>
+    } @else {
+        <ul class="list-group list-group-flush">
+            @for (list of _lists; track list.id) {
+                <li class="list-group-item hstack gap-3 py-2" [nx]="list" [tables]="_lists" (actionsResolved)="reload()">
+                    <i class="text-muted">contact_mail</i>
+                    <div class="flex-fill overflow-hidden">
+                        <div class="text-truncate">{{ list.name }}</div>
+                        @if (list.description) {
+                            <div class="small text-muted text-truncate">{{ list.description }}</div>
+                        }
+                    </div>
+                    <span class="small text-muted text-nowrap">
+                        {{ (list.rules ?? []).length }} <ng-container i18n="@@i18n.contactLists.rules">rules</ng-container>
+                        @if (list.per_company) {
+                            · <ng-container i18n="@@i18n.contactLists.perCompanyShort">one per company</ng-container>
+                        }
+                    </span>
+                </li>
+            }
+        </ul>
+    }
+</div>

@@ -24,7 +24,12 @@
                                 }
                             </datalist>
                         </div>
-                        <div class="col-12 form-floating">
+                        <div class="col-md-6 form-floating">
+                            <input id="setupTradeName" class="form-control" placeholder="" [class.is-invalid]="_errors['trade_name']" [(ngModel)]="_company.trade_name" />
+                            <label for="setupTradeName" i18n="@@i18n.setup.company.tradeName">stage or business name (optional)</label>
+                            <div class="invalid-feedback">{{ _errors['trade_name'] }}</div>
+                        </div>
+                        <div class="col-md-6 form-floating">
                             <input id="setupOwners" class="form-control" placeholder="" [(ngModel)]="_company.owners" />
                             <label for="setupOwners" i18n="@@i18n.setup.company.owners">owner / managing director</label>
                         </div>
@@ -67,7 +72,7 @@
                         </div>
                         <div class="col-md-6 form-floating">
                             <input id="setupPhone" type="tel" class="form-control" placeholder="" [class.is-invalid]="_errors['phone']" [(ngModel)]="_company.phone" />
-                            <label for="setupPhone" i18n="@@i18n.setup.company.phone">phone (optional)</label>
+                            <label for="setupPhone" i18n="@@i18n.common.phone">phone</label>
                             <div class="invalid-feedback">{{ _errors['phone'] }}</div>
                         </div>
                         <div class="col-12 form-floating">

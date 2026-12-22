@@ -1,0 +1,55 @@
+<div class="card mb-3">
+    <div class="card-header">
+        <span i18n="@@i18n.customers.nonInternationalPhoneNumbers">phone numbers not in international format</span>
+        <div class="card-header-actions">
+            @if (busy()) {
+                <span class="spinner-border spinner-border-sm text-primary"></span>
+            } @else if (changeable()) {
+                <button type="button" class="card-header-action btn text-primary" (click)="applyAll()" i18n-ngbTooltip="@@i18n.customers.applyAllSuggestions" ngbTooltip="apply all suggestions"><i>done_all</i></button>
+            }
+        </div>
+    </div>
+    <table stackedTable class="table">
+        <thead>
+            <tr>
+                <th i18n="@@i18n.common.name">name</th>
+                <th i18n="@@i18n.common.current">current</th>
+                <th i18n="@@i18n.common.suggestion">suggestion</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (row of rows(); track $index) {
+                <tr>
+                    <td style="max-width: 0; width: 60%">
+                        <div class="text-truncate" [ngbTooltip]="row.company_name ? row.name + ' · ' + row.company_name : row.name">
+                            @if (row.country) {
+                                <span class="badge me-1" [class.bg-purple]="row.foreign" [class.text-bg-dark]="!row.foreign">{{ row.country }}</span>
+                            }
+                            {{ row.name }}
+                            @if (row.company_name) {
+                                <span class="text-muted"> · {{ row.company_name }}</span>
+                            }
+                        </div>
+                    </td>
+                    <td class="text-muted" style="max-width: 0; width: 40%">
+                        <div class="text-truncate" [ngbTooltip]="row.current">{{ row.current }}</div>
+                    </td>
+                    <td><input type="text" [(ngModel)]="row.suggested" (keydown.enter)="apply(row)" class="form-control" style="min-width: 14rem" placeholder="+49 831 123456" /></td>
+                    <td>
+                        <div class="hstack">
+                            @if (row.suggested.trim()) {
+                                <button type="button" class="btn btn-plain text-primary" (click)="apply(row)" i18n-ngbTooltip="@@i18n.customers.applySuggestion" ngbTooltip="apply suggestion"><i>check</i></button>
+                            } @else {
+                                <button type="button" class="btn btn-plain text-danger" (click)="apply(row)" i18n-ngbTooltip="@@i18n.customers.removePhoneNumber" ngbTooltip="remove phone number"><i>delete</i></button>
+                            }
+                            @if (url(row); as link) {
+                                <a [routerLink]="link" class="btn btn-plain text-primary"><i>chevron_right</i></a>
+                            }
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

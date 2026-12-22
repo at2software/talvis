@@ -23,6 +23,7 @@ import { VcardComponent } from '@app/customers/_shards/vcard/vcard.component';
 import { Toast } from '@shards/toast/toast';
 import { StatCardComponent } from '@shards/stat-card/stat-card.component';
 import { TouchpointFormComponent } from '../shared/touchpoint-form/touchpoint-form.component';
+import { linkedinPeopleSearchUrl } from '@constants/socialmediatypes';
 
 interface ChannelUi {
     vcardKey: 'TEL' | 'EMAIL' | 'URL';
@@ -127,8 +128,7 @@ export class MarketingOutreachComponent {
         }
     }
 
-    linkedInSearchUrl = (prospect: MarketingProspect) =>
-        `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(`${prospect.name()} ${prospect.company()}`.trim())}`;
+    linkedInSearchUrl = (prospect: MarketingProspect) => linkedinPeopleSearchUrl(prospect.name(), prospect.company());
 
     channelOfActivity = (activity: MarketingProspectActivity) => MarketingTouchpoint.channelOf(activity.marketing_activity?.quick_action);
     iconOfActivity = (activity: MarketingProspectActivity) => this.channels.find((_) => _.key === this.channelOfActivity(activity))?.icon ?? 'task_alt';

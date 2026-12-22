@@ -21,8 +21,9 @@ export class ModalSetupInvoicingComponent extends ModalBaseComponent<boolean> {
     readonly PAYMENT_DURATIONS = [7, 14, 30];
 
     #setup = inject(SetupService);
+    #global = inject(GlobalService);
 
-    readonly currency = (inject(GlobalService).setting('SYS_CURRENCY') as string | undefined) ?? 'EUR';
+    readonly currency = (this.#global.setting('SYS_CURRENCY') as string | undefined) ?? 'EUR';
 
     invoicing = signal<SetupInvoicing | undefined>(undefined);
     saving = signal(false);
@@ -47,7 +48,10 @@ export class ModalSetupInvoicingComponent extends ModalBaseComponent<boolean> {
         if (!invoicing || this.saving()) return;
         this.saving.set(true);
         this.#setup.updateInvoicing(invoicing).subscribe({
-            next: () => this.accept(),
+            next: (saved) => {
+                Object.assign(this.#global.settings, saved);
+                this.accept();
+            },
             error: (err) => {
                 this.saving.set(false);
                 this.errors.set(validationErrors(err));

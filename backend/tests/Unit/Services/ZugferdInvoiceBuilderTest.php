@@ -19,6 +19,12 @@ class ZugferdInvoiceBuilderTest extends TestCase {
     public function test_a_domestic_sale_is_taxed_normally_even_with_a_vat_id(): void {
         self::assertSame('S', Company::vatCategoryBetween('DE', 'DE', true, 'DE123456789'));
     }
+    public function test_the_small_business_exemption_only_replaces_domestic_taxation(): void {
+        self::assertSame('E', Company::vatCategoryBetween('DE', 'DE', true, 'DE123456789', true));
+        self::assertSame('E', Company::vatCategoryBetween('DE', 'FR', true, null, true));
+        self::assertSame('AE', Company::vatCategoryBetween('DE', 'FR', true, 'FR12345678901', true));
+        self::assertSame('O', Company::vatCategoryBetween('DE', 'CH', false, null, true));
+    }
     public function test_the_same_holds_for_an_installation_in_another_member_state(): void {
         self::assertSame('S', Company::vatCategoryBetween('AT', 'AT', true, 'ATU12345678'));
         self::assertSame('AE', Company::vatCategoryBetween('AT', 'DE', true, 'DE123456789'));

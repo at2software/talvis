@@ -1,6 +1,6 @@
 @let p = project();
 @let state = stateOf(p);
-@let color = state?.color || '#666666';
+@let color = colorOf(p, state);
 
 <div class="background"></div>
 
@@ -34,9 +34,9 @@
     }
     @if (state?.isRunning()) {
         @if (p.is_time_based) {
-             <i class="text-cyan">schedule</i>
+            <i [style.color]="color">schedule</i>
         } @else {
-             <i class="text-white">attach_money</i>
+            <i [style.color]="color">attach_money</i>
         }
     }
     @if (state?.isFinishedSuccessful()) {

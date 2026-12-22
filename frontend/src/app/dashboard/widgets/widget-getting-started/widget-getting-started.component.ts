@@ -52,6 +52,7 @@ export class WidgetGettingStartedComponent {
         city: $localize`:@@i18n.setup.missing.city:city`,
         country: $localize`:@@i18n.setup.missing.country:country`,
         email: $localize`:@@i18n.setup.missing.email:e-mail`,
+        phone: $localize`:@@i18n.common.phone:phone`,
         iban: $localize`:@@i18n.setup.missing.iban:IBAN`,
         tax_id: $localize`:@@i18n.setup.missing.taxId:tax number or VAT ID`,
         INVOICE_DEFAULT_VAT: $localize`:@@i18n.setup.missing.vat:VAT rate`,

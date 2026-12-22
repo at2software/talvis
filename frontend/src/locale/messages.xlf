@@ -745,7 +745,7 @@
         <note category="location">src/app/_shards/rte/rte.component.html:19,21</note>
         <note category="location">src/app/_shards/text-param-editor/text-param-editor.component.html:96,99</note>
         <note category="location">src/app/calendar/calendar-entry-modal/calendar-entry-modal.component.html:112,113</note>
-        <note category="location">src/app/customers/-/customers-known-sequitur/customers-known-sequitur.component.html:7,9</note>
+        <note category="location">src/app/customers/-/customers-conversation/customers-conversation.component.html:7,9</note>
         <note category="location">src/app/invoices/-/invoices-cash-register/invoices-cash-register-detail.component.html:68,70</note>
         <note category="location">src/app/projects/_shards/custom-gantt/milestone-popup/milestone-popup.component.html:129,130</note>
         <note category="location">src/app/settings/settings-connectors/settings-connectors.component.html:136,138</note>
@@ -837,6 +837,126 @@
     <unit id="i18n.settings.integrations">
       <segment>
         <source>integrations</source>
+      </segment>
+    </unit>
+    <unit id="i18n.settings.modules.title">
+      <notes>
+        <note category="location">src/app/settings/settings.routes.ts:66</note>
+      </notes>
+      <segment>
+        <source>modules</source>
+      </segment>
+    </unit>
+    <unit id="i18n.settings.modules.preset">
+      <notes>
+        <note category="location">src/app/settings/modules/settings-modules.component.html:6</note>
+      </notes>
+      <segment>
+        <source>preset</source>
+      </segment>
+    </unit>
+    <unit id="i18n.settings.modules.presetTeam">
+      <notes>
+        <note category="location">src/constants/modules.ts:13</note>
+      </notes>
+      <segment>
+        <source>team / agency</source>
+      </segment>
+    </unit>
+    <unit id="i18n.settings.modules.presetSolo">
+      <notes>
+        <note category="location">src/constants/modules.ts:14</note>
+      </notes>
+      <segment>
+        <source>sole proprietor</source>
+      </segment>
+    </unit>
+    <unit id="i18n.settings.modules.presetCustom">
+      <notes>
+        <note category="location">src/app/settings/modules/settings-modules.component.html:12</note>
+      </notes>
+      <segment>
+        <source>custom</source>
+      </segment>
+    </unit>
+    <unit id="i18n.settings.modules.presetHint">
+      <notes>
+        <note category="location">src/app/settings/modules/settings-modules.component.html:14</note>
+      </notes>
+      <segment>
+        <source>a preset switches the modules below; you can adjust each one afterwards</source>
+      </segment>
+    </unit>
+    <unit id="i18n.settings.modules.hint">
+      <notes>
+        <note category="location">src/app/settings/modules/settings-modules.component.html:34</note>
+      </notes>
+      <segment>
+        <source>disabled modules are hidden for all users; their data stays untouched and reappears once the module is enabled again</source>
+      </segment>
+    </unit>
+    <unit id="i18n.settings.modules.vacation">
+      <notes>
+        <note category="location">src/app/settings/modules/settings-modules.component.ts:27</note>
+      </notes>
+      <segment>
+        <source>vacation & absences</source>
+      </segment>
+    </unit>
+    <unit id="i18n.settings.modules.marketingDescription">
+      <notes>
+        <note category="location">src/app/settings/modules/settings-modules.component.ts:24</note>
+      </notes>
+      <segment>
+        <source>campaigns, prospects and marketing tasks</source>
+      </segment>
+    </unit>
+    <unit id="i18n.settings.modules.productsDescription">
+      <notes>
+        <note category="location">src/app/settings/modules/settings-modules.component.ts:25</note>
+      </notes>
+      <segment>
+        <source>product catalogue and pricing</source>
+      </segment>
+    </unit>
+    <unit id="i18n.settings.modules.hrDescription">
+      <notes>
+        <note category="location">src/app/settings/modules/settings-modules.component.ts:26</note>
+      </notes>
+      <segment>
+        <source>team management, workload, employment and team widgets</source>
+      </segment>
+    </unit>
+    <unit id="i18n.settings.modules.vacationDescription">
+      <notes>
+        <note category="location">src/app/settings/modules/settings-modules.component.ts:27</note>
+      </notes>
+      <segment>
+        <source>vacation requests, sick notes, chat status and automatic replies</source>
+      </segment>
+    </unit>
+    <unit id="i18n.settings.modules.travelExpensesDescription">
+      <notes>
+        <note category="location">src/app/settings/modules/settings-modules.component.ts:28</note>
+      </notes>
+      <segment>
+        <source>travel expense reports in the profile</source>
+      </segment>
+    </unit>
+    <unit id="i18n.settings.modules.calendarDescription">
+      <notes>
+        <note category="location">src/app/settings/modules/settings-modules.component.ts:29</note>
+      </notes>
+      <segment>
+        <source>shared calendar module</source>
+      </segment>
+    </unit>
+    <unit id="i18n.settings.modules.sentinelsDescription">
+      <notes>
+        <note category="location">src/app/settings/modules/settings-modules.component.ts:30</note>
+      </notes>
+      <segment>
+        <source>automated workflows (triggers are paused while disabled)</source>
       </segment>
     </unit>
     <unit id="i18n.settings.system">
@@ -976,7 +1096,7 @@
     </unit>
     <unit id="i18n.commands.cronGitlabAudits">
       <segment>
-        <source>Re-runs the audit jobs of all audit projects in GitLab.</source>
+        <source>Re-runs the audit jobs of all audit projects in GitLab and emails failed results.</source>
       </segment>
     </unit>
     <unit id="i18n.commands.cronAddCompanyNewsComments">
@@ -1059,9 +1179,9 @@
         <source>Deletes orphaned thumbnails and regenerates missing ones.</source>
       </segment>
     </unit>
-    <unit id="i18n.commands.knownseqCleanupDrafts">
+    <unit id="i18n.commands.conversationCleanupDrafts">
       <segment>
-        <source>Deletes abandoned KnownSeq draft companies older than 24 hours.</source>
+        <source>Deletes abandoned conversation draft companies older than 24 hours.</source>
       </segment>
     </unit>
     <unit id="i18n.commands.demoSeed">
@@ -1796,7 +1916,7 @@
       <notes>
         <note category="location">src/app/_modals/modal-audit-pipeline/modal-audit-pipeline.component.html:25</note>
         <note category="location">src/app/customers/-/customers-dashboard/customers-dashboard.component.html:8,11</note>
-        <note category="location">src/app/customers/-/customers-known-sequitur-search/customers-known-sequitur-search.component.html:22,23</note>
+        <note category="location">src/app/customers/-/customers-conversation-search/customers-conversation-search.component.html:22,23</note>
         <note category="location">src/app/customers/_shards/vcard/vcard.component.html:74,75</note>
         <note category="location">src/app/projects/id/settings/project-detail-settings-participants/project-detail-settings-participants.component.html:25,26</note>
       </notes>
@@ -2496,8 +2616,8 @@
       <notes>
         <note category="location">src/app/_modals/modal-new-user/modal-new-user.component.html:27,29</note>
         <note category="location">src/app/calendar/calendar-entry-modal/calendar-entry-modal.component.html:114,115</note>
-        <note category="location">src/app/customers/-/customers-known-sequitur/customers-known-sequitur.component.html:14</note>
-        <note category="location">src/app/customers/-/customers-known-sequitur/customers-known-sequitur.component.html:142</note>
+        <note category="location">src/app/customers/-/customers-conversation/customers-conversation.component.html:14</note>
+        <note category="location">src/app/customers/-/customers-conversation/customers-conversation.component.html:142</note>
         <note category="location">src/app/customers/_shards/customer-initiatives/customer-add-to-initiative-modal/customer-add-to-initiative-modal.component.html:50,51</note>
         <note category="location">src/app/customers/_shards/customer-initiatives/customer-initiatives.component.html:6</note>
         <note category="location">src/app/customers/details/customer-vcards/customer-vcards.html:9</note>
@@ -3278,7 +3398,7 @@
     <unit id="i18n.common.contacts">
       <notes>
         <note category="location">src/app/app/navigation/navigation.component.html:68</note>
-        <note category="location">src/app/customers/-/customers-known-sequitur/customers-known-sequitur.component.html:13,14</note>
+        <note category="location">src/app/customers/-/customers-conversation/customers-conversation.component.html:13,14</note>
         <note category="location">src/app/customers/_shards/customer-initiatives/customer-add-to-initiative-modal/customer-add-to-initiative-modal.component.html:26,27</note>
         <note category="location">src/app/customers/customers.module.ts:214</note>
         <note category="location">src/app/customers/customers.module.ts:214</note>
@@ -3350,7 +3470,7 @@
       <notes>
         <note category="location">src/app/app/navigation/navigation.component.html:76</note>
         <note category="location">src/app/customers/-/customers-dashboard/customers-dashboard.component.html:125,126</note>
-        <note category="location">src/app/customers/-/customers-known-sequitur/customers-known-sequitur.component.html:141,142</note>
+        <note category="location">src/app/customers/-/customers-conversation/customers-conversation.component.html:141,142</note>
         <note category="location">src/app/customers/customers.module.ts:161</note>
         <note category="location">src/app/customers/customers.module.ts:161</note>
         <note category="location">src/app/customers/details/customer-projects/customer-projects.html:21,23</note>
@@ -3817,7 +3937,7 @@
     <unit id="i18n.common.revenue">
       <notes>
         <note category="location">src/app/customers/-/customers-dashboard/customers-dashboard.component.html:60,61</note>
-        <note category="location">src/app/customers/-/customers-known-sequitur/customers-known-sequitur.component.html:85,86</note>
+        <note category="location">src/app/customers/-/customers-conversation/customers-conversation.component.html:85,86</note>
         <note category="location">src/app/customers/details/customer-dashboard/customer-dashboard.html:113,114</note>
         <note category="location">src/app/dashboard/availableWidgets.ts:64</note>
         <note category="location">src/app/dashboard/widgets/widget-cashflow/widget-cashflow.options.ts:19</note>
@@ -3895,7 +4015,7 @@
     <unit id="i18n.customers.company_name_or_url">
       <notes>
         <note category="location">src/app/customers/-/customers-dashboard/customers-dashboard.component.ts:230</note>
-        <note category="location">src/app/customers/-/customers-known-sequitur-search/customers-known-sequitur-search.component.ts:46</note>
+        <note category="location">src/app/customers/-/customers-conversation-search/customers-conversation-search.component.ts:46</note>
       </notes>
       <segment>
         <source>Company name or URL</source>
@@ -3903,9 +4023,9 @@
     </unit>
     <unit id="i18n.common.contact">
       <notes>
-        <note category="location">src/app/customers/-/customers-known-sequitur-search/customers-known-sequitur-search.component.html:5,6</note>
-        <note category="location">src/app/customers/-/customers-known-sequitur-search/customers-known-sequitur-search.component.html:19,20</note>
-        <note category="location">src/app/customers/-/customers-known-sequitur/customers-known-sequitur.component.html:96,97</note>
+        <note category="location">src/app/customers/-/customers-conversation-search/customers-conversation-search.component.html:5,6</note>
+        <note category="location">src/app/customers/-/customers-conversation-search/customers-conversation-search.component.html:19,20</note>
+        <note category="location">src/app/customers/-/customers-conversation/customers-conversation.component.html:96,97</note>
         <note category="location">src/app/customers/details/customer-dashboard/customer-dashboard.html:22,23</note>
         <note category="location">src/app/hr/hr-nav.component.html:5</note>
       </notes>
@@ -3915,7 +4035,7 @@
     </unit>
     <unit id="i18n.customers.link_existing_company">
       <notes>
-        <note category="location">src/app/customers/-/customers-known-sequitur-search/customers-known-sequitur-search.component.html:24,25</note>
+        <note category="location">src/app/customers/-/customers-conversation-search/customers-conversation-search.component.html:24,25</note>
       </notes>
       <segment>
         <source>link existing company</source>
@@ -3923,55 +4043,64 @@
     </unit>
     <unit id="i18n.customers.searchCompanies">
       <notes>
-        <note category="location">src/app/customers/-/customers-known-sequitur-search/customers-known-sequitur-search.component.html:25</note>
+        <note category="location">src/app/customers/-/customers-conversation-search/customers-conversation-search.component.html:25</note>
       </notes>
       <segment>
         <source>Search companies...</source>
       </segment>
     </unit>
-    <unit id="i18n.customers.whatIsKnownSequitur">
+    <unit id="i18n.customers.conversation">
       <notes>
-        <note category="location">src/app/customers/-/customers-known-sequitur-search/customers-known-sequitur-search.component.html:37,38</note>
+        <note category="location">src/app/customers/customers.routes.ts:23</note>
+        <note category="location">src/app/customers/customers.routes.ts:227</note>
       </notes>
       <segment>
-        <source>what is known sequitur</source>
+        <source>conversation</source>
       </segment>
     </unit>
-    <unit id="i18n.knownseq.description">
+    <unit id="i18n.customers.whatIsConversation">
       <notes>
-        <note category="location">src/app/customers/-/customers-known-sequitur-search/customers-known-sequitur-search.component.html:42,43</note>
+        <note category="location">src/app/customers/-/customers-conversation-search/customers-conversation-search.component.html:37,38</note>
       </notes>
       <segment>
-        <source>Known Sequitur is your comprehensive call management interface for handling customer interactions while on the phone. It provides everything you need during a call: add new projects and leads, update existing project information, capture additional contact details and employees, view important customer statistics, and identify missing information (like birthdays or lead sources) so you can ask the caller directly.</source>
+        <source>what is the conversation view</source>
       </segment>
     </unit>
-    <unit id="i18n.knownseq.getting_started">
+    <unit id="i18n.conversation.description">
       <notes>
-        <note category="location">src/app/customers/-/customers-known-sequitur-search/customers-known-sequitur-search.component.html:43,45</note>
+        <note category="location">src/app/customers/-/customers-conversation-search/customers-conversation-search.component.html:42,43</note>
+      </notes>
+      <segment>
+        <source>The conversation view is your comprehensive call management interface for handling customer interactions while on the phone. It provides everything you need during a call: add new projects and leads, update existing project information, capture additional contact details and employees, view important customer statistics, and identify missing information (like birthdays or lead sources) so you can ask the caller directly.</source>
+      </segment>
+    </unit>
+    <unit id="i18n.conversation.getting_started">
+      <notes>
+        <note category="location">src/app/customers/-/customers-conversation-search/customers-conversation-search.component.html:43,45</note>
       </notes>
       <segment>
         <source>getting started</source>
       </segment>
     </unit>
-    <unit id="i18n.knownseq.search_contact">
+    <unit id="i18n.conversation.search_contact">
       <notes>
-        <note category="location">src/app/customers/-/customers-known-sequitur-search/customers-known-sequitur-search.component.html:45,46</note>
+        <note category="location">src/app/customers/-/customers-conversation-search/customers-conversation-search.component.html:45,46</note>
       </notes>
       <segment>
         <source>use the search field on the left to find and open an existing contact</source>
       </segment>
     </unit>
-    <unit id="i18n.knownseq.start_tracking">
+    <unit id="i18n.conversation.start_tracking">
       <notes>
-        <note category="location">src/app/customers/-/customers-known-sequitur-search/customers-known-sequitur-search.component.html:46,48</note>
+        <note category="location">src/app/customers/-/customers-conversation-search/customers-conversation-search.component.html:46,48</note>
       </notes>
       <segment>
         <source>once selected, you&apos;ll be taken to the customer&apos;s tracking dashboard</source>
       </segment>
     </unit>
-    <unit id="i18n.knownseq.phone_integration">
+    <unit id="i18n.conversation.phone_integration">
       <notes>
-        <note category="location">src/app/customers/-/customers-known-sequitur-search/customers-known-sequitur-search.component.html:48,50</note>
+        <note category="location">src/app/customers/-/customers-conversation-search/customers-conversation-search.component.html:48,50</note>
       </notes>
       <segment>
         <source>phone client integration</source>
@@ -3979,39 +4108,39 @@
     </unit>
     <unit id="i18n.customers.connectYourPhoneClientTo">
       <notes>
-        <note category="location">src/app/customers/-/customers-known-sequitur-search/customers-known-sequitur-search.component.html:50,51</note>
+        <note category="location">src/app/customers/-/customers-conversation-search/customers-conversation-search.component.html:50,51</note>
       </notes>
       <segment>
-        <source>connect your phone client to automatically open known sequitur when receiving calls</source>
+        <source>connect your phone client to automatically open the conversation view when receiving calls</source>
       </segment>
     </unit>
-    <unit id="i18n.knownseq.phone_integration_note">
+    <unit id="i18n.conversation.phone_integration_note">
       <notes>
-        <note category="location">src/app/customers/-/customers-known-sequitur-search/customers-known-sequitur-search.component.html:56,57</note>
+        <note category="location">src/app/customers/-/customers-conversation-search/customers-conversation-search.component.html:56,57</note>
       </notes>
       <segment>
         <source>Replace <ph id="0" equiv="INTERPOLATION" disp="{{ &apos;{&apos; }}"/>phoneNumber<ph id="1" equiv="INTERPOLATION_1" disp="{{ &apos;}&apos; }}"/> with the actual caller&apos;s phone number. This will automatically look up the customer or allow you to create/link a new one.</source>
       </segment>
     </unit>
-    <unit id="i18n.knownseq.caller_not_resolved">
+    <unit id="i18n.conversation.caller_not_resolved">
       <notes>
-        <note category="location">src/app/customers/-/customers-known-sequitur-search/customers-known-sequitur-search.component.html:65,67</note>
+        <note category="location">src/app/customers/-/customers-conversation-search/customers-conversation-search.component.html:65,67</note>
       </notes>
       <segment>
         <source>could not resolve caller</source>
       </segment>
     </unit>
-    <unit id="i18n.knownseq.unknown_number">
+    <unit id="i18n.conversation.unknown_number">
       <notes>
-        <note category="location">src/app/customers/-/customers-known-sequitur-search/customers-known-sequitur-search.component.html:71,72</note>
+        <note category="location">src/app/customers/-/customers-conversation-search/customers-conversation-search.component.html:71,72</note>
       </notes>
       <segment>
         <source>unknown phone number</source>
       </segment>
     </unit>
-    <unit id="i18n.knownseq.number_not_found">
+    <unit id="i18n.conversation.number_not_found">
       <notes>
-        <note category="location">src/app/customers/-/customers-known-sequitur-search/customers-known-sequitur-search.component.html:73,74</note>
+        <note category="location">src/app/customers/-/customers-conversation-search/customers-conversation-search.component.html:73,74</note>
       </notes>
       <segment>
         <source> The phone number <pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ number }}"/></pc> could not be resolved to any existing customer in your database. </source>
@@ -4019,31 +4148,31 @@
     </unit>
     <unit id="i18n.customers.toProceedWithThisCall">
       <notes>
-        <note category="location">src/app/customers/-/customers-known-sequitur-search/customers-known-sequitur-search.component.html:77,78</note>
+        <note category="location">src/app/customers/-/customers-conversation-search/customers-conversation-search.component.html:77,78</note>
       </notes>
       <segment>
         <source>to proceed with this call, you can either</source>
       </segment>
     </unit>
-    <unit id="i18n.knownseq.link_existing">
+    <unit id="i18n.conversation.link_existing">
       <notes>
-        <note category="location">src/app/customers/-/customers-known-sequitur-search/customers-known-sequitur-search.component.html:81,82</note>
+        <note category="location">src/app/customers/-/customers-conversation-search/customers-conversation-search.component.html:81,82</note>
       </notes>
       <segment>
         <source>link this number to an existing company</source>
       </segment>
     </unit>
-    <unit id="i18n.knownseq.create_new">
+    <unit id="i18n.conversation.create_new">
       <notes>
-        <note category="location">src/app/customers/-/customers-known-sequitur-search/customers-known-sequitur-search.component.html:82,83</note>
+        <note category="location">src/app/customers/-/customers-conversation-search/customers-conversation-search.component.html:82,83</note>
       </notes>
       <segment>
         <source>create a new company for this caller</source>
       </segment>
     </unit>
-    <unit id="i18n.knownseq.use_left_panel">
+    <unit id="i18n.conversation.use_left_panel">
       <notes>
-        <note category="location">src/app/customers/-/customers-known-sequitur-search/customers-known-sequitur-search.component.html:85,87</note>
+        <note category="location">src/app/customers/-/customers-conversation-search/customers-conversation-search.component.html:85,87</note>
       </notes>
       <segment>
         <source>Use the options in the left panel to get started.</source>
@@ -4051,7 +4180,7 @@
     </unit>
     <unit id="i18n.customers.birthdayMissing">
       <notes>
-        <note category="location">src/app/customers/-/customers-known-sequitur/customers-known-sequitur.component.html:25</note>
+        <note category="location">src/app/customers/-/customers-conversation/customers-conversation.component.html:25</note>
       </notes>
       <segment>
         <source>Birthday missing</source>
@@ -4059,7 +4188,7 @@
     </unit>
     <unit id="i18n.customers.linkedinMissing">
       <notes>
-        <note category="location">src/app/customers/-/customers-known-sequitur/customers-known-sequitur.component.html:30</note>
+        <note category="location">src/app/customers/-/customers-conversation/customers-conversation.component.html:30</note>
       </notes>
       <segment>
         <source>LinkedIn missing</source>
@@ -4067,7 +4196,7 @@
     </unit>
     <unit id="i18n.common.newCompany">
       <notes>
-        <note category="location">src/app/customers/-/customers-known-sequitur/customers-known-sequitur.component.html:51,52</note>
+        <note category="location">src/app/customers/-/customers-conversation/customers-conversation.component.html:51,52</note>
       </notes>
       <segment>
         <source>new company</source>
@@ -4075,7 +4204,7 @@
     </unit>
     <unit id="i18n.invoice.revenue12m">
       <notes>
-        <note category="location">src/app/customers/-/customers-known-sequitur/customers-known-sequitur.component.html:86</note>
+        <note category="location">src/app/customers/-/customers-conversation/customers-conversation.component.html:86</note>
         <note category="location">src/app/customers/details/customer-dashboard/customer-dashboard.html:114</note>
         <note category="location">src/app/dashboard/widgets/widget-revenue-12/widget-revenue-12.component.html:5</note>
       </notes>
@@ -4085,7 +4214,7 @@
     </unit>
     <unit id="i18n.common.12m">
       <notes>
-        <note category="location">src/app/customers/-/customers-known-sequitur/customers-known-sequitur.component.html:86,87</note>
+        <note category="location">src/app/customers/-/customers-conversation/customers-conversation.component.html:86,87</note>
         <note category="location">src/app/customers/-/customers-statistics/customers-statistics.component.html:46,47</note>
         <note category="location">src/app/customers/details/customer-dashboard/customer-dashboard.html:114,115</note>
       </notes>
@@ -4095,7 +4224,7 @@
     </unit>
     <unit id="i18n.projects.noProjectsYet">
       <notes>
-        <note category="location">src/app/customers/-/customers-known-sequitur/customers-known-sequitur.component.html:149</note>
+        <note category="location">src/app/customers/-/customers-conversation/customers-conversation.component.html:149</note>
         <note category="location">src/app/customers/details/customer-projects/customer-projects.html:34</note>
         <note category="location">src/app/projects/-/projects-dashboard/projects-dashboard.component.html:79,80</note>
       </notes>
@@ -4110,7 +4239,7 @@
     </unit>
     <unit id="i18n.projects.addSubproject">
       <notes>
-        <note category="location">src/app/customers/-/customers-known-sequitur/customers-known-sequitur.component.html:170</note>
+        <note category="location">src/app/customers/-/customers-conversation/customers-conversation.component.html:170</note>
       </notes>
       <segment>
         <source>add subproject</source>
@@ -4118,8 +4247,8 @@
     </unit>
     <unit id="i18n.customers.project_name">
       <notes>
-        <note category="location">src/app/customers/-/customers-known-sequitur/customers-known-sequitur.component.ts:185</note>
-        <note category="location">src/app/customers/-/customers-known-sequitur/customers-known-sequitur.component.ts:192</note>
+        <note category="location">src/app/customers/-/customers-conversation/customers-conversation.component.ts:185</note>
+        <note category="location">src/app/customers/-/customers-conversation/customers-conversation.component.ts:192</note>
       </notes>
       <segment>
         <source>Project name</source>
@@ -4127,7 +4256,7 @@
     </unit>
     <unit id="i18n.customers.company_name">
       <notes>
-        <note category="location">src/app/customers/-/customers-known-sequitur/customers-known-sequitur.component.ts:202</note>
+        <note category="location">src/app/customers/-/customers-conversation/customers-conversation.component.ts:202</note>
         <note category="location">src/app/customers/_shards/vcard/vcard.component.html:14</note>
       </notes>
       <segment>
@@ -4250,6 +4379,62 @@
       </notes>
       <segment>
         <source>commercial register</source>
+      </segment>
+    </unit>
+    <unit id="i18n.customers.phoneNumbers">
+      <notes>
+        <note category="location">src/app/customers/-/customers-maintenance/customers-maintenance.component.html:9</note>
+      </notes>
+      <segment>
+        <source>phone numbers</source>
+      </segment>
+    </unit>
+    <unit id="i18n.customers.onlyWithRevenueLast24Months">
+      <notes>
+        <note category="location">src/app/customers/-/customers-maintenance/customers-maintenance.component.html:7,8</note>
+      </notes>
+      <segment>
+        <source>only customers with revenue in the last 24 months</source>
+      </segment>
+    </unit>
+    <unit id="i18n.customers.nonInternationalPhoneNumbers">
+      <notes>
+        <note category="location">src/app/customers/-/customers-maintenance/customers-maintenance-phone-numbers/customers-maintenance-phone-numbers.component.html:3</note>
+      </notes>
+      <segment>
+        <source>phone numbers not in international format</source>
+      </segment>
+    </unit>
+    <unit id="i18n.customers.applyAllSuggestions">
+      <notes>
+        <note category="location">src/app/customers/-/customers-maintenance/customers-maintenance-phone-numbers/customers-maintenance-phone-numbers.component.html:9</note>
+      </notes>
+      <segment>
+        <source>apply all suggestions</source>
+      </segment>
+    </unit>
+    <unit id="i18n.common.suggestion">
+      <notes>
+        <note category="location">src/app/customers/-/customers-maintenance/customers-maintenance-phone-numbers/customers-maintenance-phone-numbers.component.html:20</note>
+      </notes>
+      <segment>
+        <source>suggestion</source>
+      </segment>
+    </unit>
+    <unit id="i18n.customers.applySuggestion">
+      <notes>
+        <note category="location">src/app/customers/-/customers-maintenance/customers-maintenance-phone-numbers/customers-maintenance-phone-numbers.component.html:36</note>
+      </notes>
+      <segment>
+        <source>apply suggestion</source>
+      </segment>
+    </unit>
+    <unit id="i18n.customers.removePhoneNumber">
+      <notes>
+        <note category="location">src/app/customers/-/customers-maintenance/customers-maintenance-phone-numbers/customers-maintenance-phone-numbers.component.html:38</note>
+      </notes>
+      <segment>
+        <source>remove phone number</source>
       </segment>
     </unit>
     <unit id="i18n.common.birthdays">
@@ -4842,73 +5027,113 @@
         <source>import from imprint</source>
       </segment>
     </unit>
-    <unit id="i18n.knownseq.unknown_caller">
+    <unit id="i18n.conversation.unknown_caller">
       <notes>
-        <note category="location">src/app/customers/-/customers-known-sequitur/knownseq-draft.component.html:6</note>
+        <note category="location">src/app/customers/-/customers-conversation/conversation-draft.component.html:6</note>
       </notes>
       <segment>
         <source>unknown caller — start taking notes</source>
       </segment>
     </unit>
-    <unit id="i18n.knownseq.keep_caller">
+    <unit id="i18n.conversation.keep_caller">
       <notes>
-        <note category="location">src/app/customers/-/customers-known-sequitur/knownseq-draft.component.html:12</note>
+        <note category="location">src/app/customers/-/customers-conversation/conversation-draft.component.html:12</note>
       </notes>
       <segment>
         <source>keep caller</source>
       </segment>
     </unit>
-    <unit id="i18n.knownseq.edit_company">
+    <unit id="i18n.conversation.favoritesOnly">
       <notes>
-        <note category="location">src/app/customers/-/customers-known-sequitur/customers-known-sequitur.component.html:20</note>
+        <note category="location">src/app/customers/-/customers-conversation/customers-conversation.component.html:15</note>
       </notes>
       <segment>
-        <source>edit company details</source>
+        <source>show favorites only</source>
       </segment>
     </unit>
-    <unit id="i18n.knownseq.caller_number">
+    <unit id="i18n.conversation.noFavorites">
       <notes>
-        <note category="location">src/app/customers/-/customers-known-sequitur/knownseq-caller-cards.component.html:5</note>
+        <note category="location">src/app/customers/-/customers-conversation/customers-conversation.component.html:44</note>
+      </notes>
+      <segment>
+        <source>no favorite contacts</source>
+      </segment>
+    </unit>
+    <unit id="i18n.conversation.questions">
+      <notes>
+        <note category="location">src/app/customers/-/customers-conversation/conversation-questions.component.html:9</note>
+      </notes>
+      <segment>
+        <source>questions</source>
+      </segment>
+    </unit>
+    <unit id="i18n.conversation.websiteMissing">
+      <notes>
+        <note category="location">src/app/customers/-/customers-conversation/conversation-questions.component.html:15</note>
+      </notes>
+      <segment>
+        <source>website missing</source>
+      </segment>
+    </unit>
+    <unit id="i18n.conversation.commercialRegisterMissing">
+      <notes>
+        <note category="location">src/app/customers/-/customers-conversation/conversation-questions.component.html:21</note>
+      </notes>
+      <segment>
+        <source>commercial register missing</source>
+      </segment>
+    </unit>
+    <unit id="i18n.conversation.noQuestions">
+      <notes>
+        <note category="location">src/app/customers/-/customers-conversation/conversation-questions.component.html:39</note>
+      </notes>
+      <segment>
+        <source>no open questions</source>
+      </segment>
+    </unit>
+    <unit id="i18n.conversation.caller_number">
+      <notes>
+        <note category="location">src/app/customers/-/customers-conversation/conversation-caller-cards.component.html:5</note>
       </notes>
       <segment>
         <source>caller number</source>
       </segment>
     </unit>
-    <unit id="i18n.knownseq.lookup">
+    <unit id="i18n.conversation.lookup">
       <notes>
-        <note category="location">src/app/customers/-/customers-known-sequitur/knownseq-caller-cards.component.html:24</note>
+        <note category="location">src/app/customers/-/customers-conversation/conversation-caller-cards.component.html:24</note>
       </notes>
       <segment>
         <source>reverse lookup</source>
       </segment>
     </unit>
-    <unit id="i18n.knownseq.number_unrecognized">
+    <unit id="i18n.conversation.number_unrecognized">
       <notes>
-        <note category="location">src/app/customers/-/customers-known-sequitur/knownseq-caller-cards.component.html:18</note>
+        <note category="location">src/app/customers/-/customers-conversation/conversation-caller-cards.component.html:18</note>
       </notes>
       <segment>
         <source>could not classify this number</source>
       </segment>
     </unit>
-    <unit id="i18n.knownseq.caller_name">
+    <unit id="i18n.conversation.caller_name">
       <notes>
-        <note category="location">src/app/customers/-/customers-known-sequitur/knownseq-draft.component.html:22</note>
+        <note category="location">src/app/customers/-/customers-conversation/conversation-draft.component.html:22</note>
       </notes>
       <segment>
         <source>caller name</source>
       </segment>
     </unit>
-    <unit id="i18n.knownseq.discard_caller">
+    <unit id="i18n.conversation.discard_caller">
       <notes>
-        <note category="location">src/app/customers/-/customers-known-sequitur/knownseq-draft.component.ts:113</note>
+        <note category="location">src/app/customers/-/customers-conversation/conversation-draft.component.ts:113</note>
       </notes>
       <segment>
         <source>discard caller?</source>
       </segment>
     </unit>
-    <unit id="i18n.knownseq.discard_caller_confirm">
+    <unit id="i18n.conversation.discard_caller_confirm">
       <notes>
-        <note category="location">src/app/customers/-/customers-known-sequitur/knownseq-draft.component.ts:113</note>
+        <note category="location">src/app/customers/-/customers-conversation/conversation-draft.component.ts:113</note>
       </notes>
       <segment>
         <source>Discard this caller and everything noted during the call?</source>
@@ -4916,7 +5141,7 @@
     </unit>
     <unit id="i18n.common.discard">
       <notes>
-        <note category="location">src/app/customers/-/customers-known-sequitur/knownseq-draft.component.html:15</note>
+        <note category="location">src/app/customers/-/customers-conversation/conversation-draft.component.html:15</note>
       </notes>
       <segment>
         <source>discard</source>
@@ -4924,7 +5149,7 @@
     </unit>
     <unit id="i18n.common.website">
       <notes>
-        <note category="location">src/app/customers/-/customers-known-sequitur/knownseq-draft.component.html:30</note>
+        <note category="location">src/app/customers/-/customers-conversation/conversation-draft.component.html:30</note>
       </notes>
       <segment>
         <source>website</source>
@@ -6149,6 +6374,16 @@
       </notes>
       <segment>
         <source>Monthly Cost</source>
+      </segment>
+    </unit>
+    <unit id="i18n.dashboard.currentYear">
+      <segment>
+        <source>Current Year</source>
+      </segment>
+    </unit>
+    <unit id="i18n.dashboard.lastYear">
+      <segment>
+        <source>Last Year</source>
       </segment>
     </unit>
     <unit id="i18n.widget-revenue-monthlyRange">
@@ -11124,22 +11359,6 @@
         <source>Projects are born in the customer detail view — find a customer, open their profile, and create a project from there. Every great project starts with a relationship.</source>
       </segment>
     </unit>
-    <unit id="i18n.debrief.allCategories">
-      <notes>
-        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.html:23,24</note>
-      </notes>
-      <segment>
-        <source>all categories</source>
-      </segment>
-    </unit>
-    <unit id="i18n.debrief.allSeverities">
-      <notes>
-        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.html:38,39</note>
-      </notes>
-      <segment>
-        <source>all severities</source>
-      </segment>
-    </unit>
     <unit id="i18n.debrief.severityLow">
       <notes>
         <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.html:39,40</note>
@@ -11188,70 +11407,12 @@
         <source>Clear Filters</source>
       </segment>
     </unit>
-    <unit id="i18n.debrief.problemDistribution">
-      <notes>
-        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.html:61,63</note>
-        <note category="location">src/app/projects/id/project-debriefing/project-debriefing.component.html:90,91</note>
-      </notes>
-      <segment>
-        <source>problem distribution</source>
-      </segment>
-    </unit>
-    <unit id="i18n.debrief.worstCustomers">
-      <notes>
-        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.html:70,71</note>
-      </notes>
-      <segment>
-        <source>worst customers</source>
-      </segment>
-    </unit>
-    <unit id="i18n.debrief.noData">
-      <notes>
-        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.html:80,82</note>
-        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.html:98,100</note>
-      </notes>
-      <segment>
-        <source>no data</source>
-      </segment>
-    </unit>
-    <unit id="i18n.debrief.topCustomers">
-      <notes>
-        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.html:88,89</note>
-      </notes>
-      <segment>
-        <source>top customers</source>
-      </segment>
-    </unit>
     <unit id="i18n.common.summary">
       <notes>
         <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.html:107,108</note>
       </notes>
       <segment>
         <source>summary</source>
-      </segment>
-    </unit>
-    <unit id="i18n.debrief.totalDebriefs">
-      <notes>
-        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.html:110,111</note>
-      </notes>
-      <segment>
-        <source>total debriefs</source>
-      </segment>
-    </unit>
-    <unit id="i18n.debrief.avgProblems">
-      <notes>
-        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.html:118,119</note>
-      </notes>
-      <segment>
-        <source>avg problems/debrief</source>
-      </segment>
-    </unit>
-    <unit id="i18n.debrief.avgEffectiveness">
-      <notes>
-        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.html:122,123</note>
-      </notes>
-      <segment>
-        <source>avg solution rating</source>
       </segment>
     </unit>
     <unit id="i18n.debrief.problems">
@@ -11270,14 +11431,6 @@
       </notes>
       <segment>
         <source>no problems recorded yet</source>
-      </segment>
-    </unit>
-    <unit id="i18n.debrief.positives">
-      <notes>
-        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.html:171,172</note>
-      </notes>
-      <segment>
-        <source>positives</source>
       </segment>
     </unit>
     <unit id="i18n.debrief.noPositives">
@@ -11885,17 +12038,6 @@
         <source>Failed to delete task</source>
       </segment>
     </unit>
-    <unit id="i18n.debrief.noCategory">
-      <notes>
-        <note category="location">src/app/projects/_shards/debrief-positive-autocomplete/debrief-positive-autocomplete.component.html:8,10</note>
-        <note category="location">src/app/projects/_shards/debrief-positive-autocomplete/debrief-positive-autocomplete.component.html:12,13</note>
-        <note category="location">src/app/projects/_shards/debrief-problem-autocomplete/debrief-problem-autocomplete.component.html:15,17</note>
-        <note category="location">src/app/projects/_shards/debrief-problem-autocomplete/debrief-problem-autocomplete.component.html:19,20</note>
-      </notes>
-      <segment>
-        <source>no category</source>
-      </segment>
-    </unit>
     <unit id="i18n.debrief.addPositivePlaceholder">
       <notes>
         <note category="location">src/app/projects/_shards/debrief-positive-autocomplete/debrief-positive-autocomplete.component.html:19</note>
@@ -11918,46 +12060,6 @@
       </notes>
       <segment>
         <source>no problems found</source>
-      </segment>
-    </unit>
-    <unit id="i18n.debrief.unlinkSolution">
-      <notes>
-        <note category="location">src/app/projects/_shards/debrief-solution-inline/debrief-solution-inline.component.html:22</note>
-      </notes>
-      <segment>
-        <source>Unlink solution</source>
-      </segment>
-    </unit>
-    <unit id="i18n.debrief.searchSolutions">
-      <notes>
-        <note category="location">src/app/projects/_shards/debrief-solution-inline/debrief-solution-inline.component.html:33</note>
-      </notes>
-      <segment>
-        <source>Search or add solution...</source>
-      </segment>
-    </unit>
-    <unit id="i18n.debrief.noSolutionsFound">
-      <notes>
-        <note category="location">src/app/projects/_shards/debrief-solution-inline/debrief-solution-inline.component.html:57,60</note>
-      </notes>
-      <segment>
-        <source>no solutions found</source>
-      </segment>
-    </unit>
-    <unit id="i18n.debrief.createSolution">
-      <notes>
-        <note category="location">src/app/projects/_shards/debrief-solution-inline/debrief-solution-inline.component.html:64,66</note>
-      </notes>
-      <segment>
-        <source>create new solution</source>
-      </segment>
-    </unit>
-    <unit id="i18n.debrief.solutionTitle">
-      <notes>
-        <note category="location">src/app/projects/_shards/debrief-solution-inline/debrief-solution-inline.component.html:73</note>
-      </notes>
-      <segment>
-        <source>Solution title...</source>
       </segment>
     </unit>
     <unit id="i18n.common.budgetAllocation">
@@ -12224,14 +12326,6 @@
       </notes>
       <segment>
         <source>Local AI</source>
-      </segment>
-    </unit>
-    <unit id="i18n.debrief.solutions">
-      <notes>
-        <note category="location">src/app/projects/id/project-debriefing/project-debriefing.component.html:211,212</note>
-      </notes>
-      <segment>
-        <source>solutions</source>
       </segment>
     </unit>
     <unit id="i18n.debrief.whatWentWell">
@@ -13084,6 +13178,22 @@
         <source>new item</source>
       </segment>
     </unit>
+    <unit id="i18n.projects.roundUpQuarterHour">
+      <notes>
+        <note category="location">src/app/projects/id/project-support/project-support.component.html:88</note>
+      </notes>
+      <segment>
+        <source>round up to the next quarter hour</source>
+      </segment>
+    </unit>
+    <unit id="i18n.projects.selectAllLastMonth">
+      <notes>
+        <note category="location">src/app/projects/id/project-support/project-support.component.html:8</note>
+      </notes>
+      <segment>
+        <source>select all of last month</source>
+      </segment>
+    </unit>
     <unit id="i18n.projects.linkToSupportItem">
       <notes>
         <note category="location">src/app/projects/id/project-support/project-support.component.html:116</note>
@@ -13680,7 +13790,7 @@
         <note category="location">src/app/settings/_shards/tab-placeholder-info/tab-placeholder-info.component.html:10,12</note>
       </notes>
       <segment>
-        <source>full salutation line, localized and formal/informal based on contact settings</source>
+        <source>only the title: "Herr" / "Frau" or "Mr." / "Mrs.", an academic title takes precedence</source>
       </segment>
     </unit>
     <unit id="i18n.placeholder.firstName">
@@ -14702,9 +14812,17 @@
         <source>link to Mattermost user</source>
       </segment>
     </unit>
-    <unit id="i18n.assignee.addRole">
+    <unit id="i18n.assignee.changeRole">
       <notes>
         <note category="location">src/models/assignee/assignee.actions.ts:54</note>
+      </notes>
+      <segment>
+        <source>change role to...</source>
+      </segment>
+    </unit>
+    <unit id="i18n.assignee.addRole">
+      <notes>
+        <note category="location">src/models/assignee/assignee.actions.ts:61</note>
       </notes>
       <segment>
         <source>add role...</source>
@@ -14712,7 +14830,7 @@
     </unit>
     <unit id="i18n.assignee.removeRole">
       <notes>
-        <note category="location">src/models/assignee/assignee.actions.ts:61</note>
+        <note category="location">src/models/assignee/assignee.actions.ts:68</note>
       </notes>
       <segment>
         <source>remove role...</source>
@@ -15485,15 +15603,6 @@
       </notes>
       <segment>
         <source>combine</source>
-      </segment>
-    </unit>
-    <unit id="i18n.debrief.setCategory">
-      <notes>
-        <note category="location">src/models/project/debrief-positive.model.ts:62</note>
-        <note category="location">src/models/project/debrief-problem.actions.ts:50</note>
-      </notes>
-      <segment>
-        <source>set category</source>
       </segment>
     </unit>
     <unit id="i18n.common.1week">
@@ -16473,11 +16582,6 @@
     <unit id="i18n.setup.company.owners">
       <segment>
         <source>owner / managing director</source>
-      </segment>
-    </unit>
-    <unit id="i18n.setup.company.phone">
-      <segment>
-        <source>phone (optional)</source>
       </segment>
     </unit>
     <unit id="i18n.setup.company.street">
@@ -18882,6 +18986,2051 @@
       </notes>
       <segment>
         <source>only unsent (mail)</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.last12Months">
+      <notes>
+        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.html:12</note>
+      </notes>
+      <segment>
+        <source>last 12 months</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.noDebriefsInPeriod">
+      <notes>
+        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.html:25</note>
+      </notes>
+      <segment>
+        <source>No debriefs in this period.</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.kpiProjects">
+      <notes>
+        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.html:29</note>
+      </notes>
+      <segment>
+        <source>debriefed projects</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.kpiMedianDeviation">
+      <notes>
+        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.html:30</note>
+      </notes>
+      <segment>
+        <source>typical deviation from quote</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.kpiOverrunHours">
+      <notes>
+        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.html:31</note>
+      </notes>
+      <segment>
+        <source>extra hours over quote</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.kpiOpenActions">
+      <notes>
+        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.html:32</note>
+      </notes>
+      <segment>
+        <source>open actions</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.projectsCard">
+      <notes>
+        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.html:37,38</note>
+      </notes>
+      <segment>
+        <source>how the projects went</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.projectsCardHint">
+      <notes>
+        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.html:38,40</note>
+      </notes>
+      <segment>
+        <source>actual hours until delivery compared to the quote</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.quoted">
+      <notes>
+        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.html:45,46</note>
+        <note category="location">src/app/projects/id/project-debriefing/project-debriefing.component.html:51,53</note>
+      </notes>
+      <segment>
+        <source>quoted</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.actual">
+      <notes>
+        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.html:46,47</note>
+      </notes>
+      <segment>
+        <source>actual</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.deviation">
+      <notes>
+        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.html:47,48</note>
+        <note category="location">src/app/projects/id/project-debriefing/project-debriefing.component.html:59,61</note>
+      </notes>
+      <segment>
+        <source>deviation</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.supportHint">
+      <notes>
+        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.html:48</note>
+        <note category="location">src/app/projects/id/project-debriefing/project-debriefing.component.html:63</note>
+      </notes>
+      <segment>
+        <source>hours booked after delivery</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.supportAfter">
+      <notes>
+        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.html:48,49</note>
+        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.html:196,197</note>
+        <note category="location">src/app/projects/id/project-debriefing/project-debriefing.component.html:63,65</note>
+      </notes>
+      <segment>
+        <source>aftercare</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.delay">
+      <notes>
+        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.html:49,50</note>
+        <note category="location">src/app/projects/id/project-debriefing/project-debriefing.component.html:83,84</note>
+      </notes>
+      <segment>
+        <source>delay</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.explainedHint">
+      <notes>
+        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.html:50</note>
+      </notes>
+      <segment>
+        <source>extra hours assigned to causes in the debrief</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.explained">
+      <notes>
+        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.html:50,51</note>
+      </notes>
+      <segment>
+        <source>explained</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.rating">
+      <notes>
+        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.html:51,52</note>
+        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.html:198,199</note>
+      </notes>
+      <segment>
+        <source>rating</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.draftsHint">
+      <notes>
+        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.html:62</note>
+      </notes>
+      <segment>
+        <source>debriefs still in draft</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.draft">
+      <notes>
+        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.html:62,63</note>
+      </notes>
+      <segment>
+        <source>draft</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.timeBased">
+      <notes>
+        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.html:68,69</note>
+        <note category="location">src/app/projects/id/project-debriefing/project-debriefing.component.html:46,47</note>
+      </notes>
+      <segment>
+        <source>time-based</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.correlationsCard">
+      <notes>
+        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.html:157,159</note>
+      </notes>
+      <segment>
+        <source>what goes along with overruns</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.weakSignal">
+      <notes>
+        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.html:172,173</note>
+      </notes>
+      <segment>
+        <source>few data, only a hint</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.customersCard">
+      <notes>
+        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.html:188,189</note>
+      </notes>
+      <segment>
+        <source>customers</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.typicalDeviation">
+      <notes>
+        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.html:195,196</note>
+      </notes>
+      <segment>
+        <source>typical deviation</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.openActionsCard">
+      <notes>
+        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.html:237,238</note>
+      </notes>
+      <segment>
+        <source>open actions</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.actionMarkDone">
+      <notes>
+        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.html:241</note>
+        <note category="location">src/models/project/debrief-action.model.ts:42</note>
+      </notes>
+      <segment>
+        <source>mark as done</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.noOpenActions">
+      <notes>
+        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.html:260,262</note>
+      </notes>
+      <segment>
+        <source>No open actions. Add actions to problems in the project debrief so that lessons have consequences.</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.debriefsLabel">
+      <notes>
+        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.ts:27</note>
+      </notes>
+      <segment>
+        <source>debriefs</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.draftsLabel">
+      <notes>
+        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.ts:28</note>
+      </notes>
+      <segment>
+        <source>in draft</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.overdueLabel">
+      <notes>
+        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.ts:29</note>
+      </notes>
+      <segment>
+        <source>overdue</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.medianHint">
+      <notes>
+        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.ts:31</note>
+      </notes>
+      <segment>
+        <source>median of <ph id="0" equiv="count" disp="count"/> fixed-price projects</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.explainedKpiHint">
+      <notes>
+        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.ts:32</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="projects" disp="projects"/> projects over · <ph id="1" equiv="hours" disp="Math.round(hours)"/> h explained</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.actionHelped">
+      <notes>
+        <note category="location">src/app/projects/_shards/debrief-action-list/debrief-action-list.component.html:14</note>
+        <note category="location">src/models/project/debrief-action.model.ts:54</note>
+      </notes>
+      <segment>
+        <source>it helped</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.actionNoEffect">
+      <notes>
+        <note category="location">src/app/projects/_shards/debrief-action-list/debrief-action-list.component.html:15</note>
+        <note category="location">src/models/project/debrief-action.model.ts:60</note>
+      </notes>
+      <segment>
+        <source>no effect</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.actionDue">
+      <notes>
+        <note category="location">src/app/projects/_shards/debrief-action-list/debrief-action-list.component.html:17</note>
+      </notes>
+      <segment>
+        <source>due</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.actionAssign">
+      <notes>
+        <note category="location">src/app/projects/_shards/debrief-action-list/debrief-action-list.component.html:24</note>
+      </notes>
+      <segment>
+        <source>assign</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.addAction">
+      <notes>
+        <note category="location">src/app/projects/_shards/debrief-action-list/debrief-action-list.component.html:40</note>
+      </notes>
+      <segment>
+        <source>add an action and press enter…</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.lessonsCard">
+      <notes>
+        <note category="location">src/app/projects/_shards/debrief-lessons/debrief-lessons.component.html:5,7</note>
+      </notes>
+      <segment>
+        <source>lessons from earlier projects</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.lessonsHint">
+      <notes>
+        <note category="location">src/app/projects/_shards/debrief-lessons/debrief-lessons.component.html:7,8</note>
+      </notes>
+      <segment>
+        <source>From <ph id="0" equiv="INTERPOLATION" disp="{{ _l.related_projects }}"/> debriefed projects of the same customer or product.</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.factsCard">
+      <notes>
+        <note category="location">src/app/projects/id/project-debriefing/project-debriefing.component.html:41,42</note>
+      </notes>
+      <segment>
+        <source>project in numbers</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.actualUntilDelivery">
+      <notes>
+        <note category="location">src/app/projects/id/project-debriefing/project-debriefing.component.html:55,57</note>
+      </notes>
+      <segment>
+        <source>actual until delivery</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.duration">
+      <notes>
+        <note category="location">src/app/projects/id/project-debriefing/project-debriefing.component.html:73,75</note>
+      </notes>
+      <segment>
+        <source>duration</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.noDeadline">
+      <notes>
+        <note category="location">src/app/projects/id/project-debriefing/project-debriefing.component.html:78</note>
+      </notes>
+      <segment>
+        <source>no deadline set</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.effectiveRate">
+      <notes>
+        <note category="location">src/app/projects/id/project-debriefing/project-debriefing.component.html:88,90</note>
+      </notes>
+      <segment>
+        <source>effective hourly rate</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.explainedFactHint">
+      <notes>
+        <note category="location">src/app/projects/id/project-debriefing/project-debriefing.component.html:92</note>
+      </notes>
+      <segment>
+        <source>Extra hours assigned to problems below. Several debriefs naming the same problem count once.</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.explainedLabel">
+      <notes>
+        <note category="location">src/app/projects/id/project-debriefing/project-debriefing.component.html:94,96</note>
+      </notes>
+      <segment>
+        <source>extra hours explained</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.impactHint">
+      <notes>
+        <note category="location">src/app/projects/id/project-debriefing/project-debriefing.component.html:239</note>
+      </notes>
+      <segment>
+        <source>extra hours caused by this problem</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.contextPlaceholder">
+      <notes>
+        <note category="location">src/app/projects/id/project-debriefing/project-debriefing.component.html:277</note>
+      </notes>
+      <segment>
+        <source>What exactly happened in this project?</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.actions">
+      <notes>
+        <note category="location">src/app/projects/id/project-debriefing/project-debriefing.component.html:279,280</note>
+      </notes>
+      <segment>
+        <source>actions</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.generalActions">
+      <notes>
+        <note category="location">src/app/projects/id/project-debriefing/project-debriefing.component.html:323,324</note>
+      </notes>
+      <segment>
+        <source>further actions</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.actionReopen">
+      <notes>
+        <note category="location">src/models/project/debrief-action.model.ts:48</note>
+      </notes>
+      <segment>
+        <source>reopen</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.customerDeviation">
+      <notes>
+        <note category="location">src/app/projects/_shards/debrief-lessons/debrief-lessons.component.html:11</note>
+      </notes>
+      <segment>
+        <source>typical deviation with this customer</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.customerAftercare">
+      <notes>
+        <note category="location">src/app/projects/_shards/debrief-lessons/debrief-lessons.component.html:17</note>
+      </notes>
+      <segment>
+        <source>aftercare after delivery</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.customerBasis">
+      <notes>
+        <note category="location">src/app/projects/_shards/debrief-lessons/debrief-lessons.component.ts:26</note>
+      </notes>
+      <segment>
+        <source>median of <ph id="0" equiv="count" disp="count"/> debriefed fixed-price projects</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.customerSide">
+      <notes>
+        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.html:203</note>
+      </notes>
+      <segment>
+        <source>customer side</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.customerSideHint">
+      <notes>
+        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.html:203</note>
+      </notes>
+      <segment>
+        <source>problems and positives attributed to the customer</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.noTopicCorrelations">
+      <notes>
+        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.html:183</note>
+      </notes>
+      <segment>
+        <source>Needs at least two fixed-price projects sharing a topic.</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.noTopics">
+      <notes>
+        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.html:152</note>
+      </notes>
+      <segment>
+        <source>nothing recorded yet</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.setSide">
+      <notes>
+        <note category="location">src/models/project/debrief-topic.actions.ts:17</note>
+      </notes>
+      <segment>
+        <source>set side</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.setTopic">
+      <notes>
+        <note category="location">src/models/project/debrief-topic.actions.ts:8</note>
+      </notes>
+      <segment>
+        <source>set topic</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.side">
+      <notes>
+        <note category="location">src/app/projects/_shards/debrief-topic-badge/debrief-topic-badge.component.html:25</note>
+      </notes>
+      <segment>
+        <source>side</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.sideCustomer">
+      <notes>
+        <note category="location">src/models/project/debrief-problem-category.model.ts:8</note>
+      </notes>
+      <segment>
+        <source>customer</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.sideInternal">
+      <notes>
+        <note category="location">src/models/project/debrief-problem-category.model.ts:9</note>
+      </notes>
+      <segment>
+        <source>internal</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.sideThirdParty">
+      <notes>
+        <note category="location">src/models/project/debrief-problem-category.model.ts:10</note>
+      </notes>
+      <segment>
+        <source>third party</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.topic">
+      <notes>
+        <note category="location">src/app/projects/_shards/debrief-positive-autocomplete/debrief-positive-autocomplete.component.html:8</note>
+        <note category="location">src/app/projects/_shards/debrief-problem-autocomplete/debrief-problem-autocomplete.component.html:15</note>
+        <note category="location">src/app/projects/_shards/debrief-topic-badge/debrief-topic-badge.component.html:9</note>
+      </notes>
+      <segment>
+        <source>topic</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.topicNegativeHint">
+      <notes>
+        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.html:120</note>
+      </notes>
+      <segment>
+        <source>projects with problems in this topic</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.topicPositiveHint">
+      <notes>
+        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.html:121</note>
+      </notes>
+      <segment>
+        <source>projects where this topic went well</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.topicsCard">
+      <notes>
+        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.html:102</note>
+      </notes>
+      <segment>
+        <source>topics</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.topicsCardHint">
+      <notes>
+        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.html:103</note>
+      </notes>
+      <segment>
+        <source>projects with problems / positives per topic</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.topicsNoHours">
+      <notes>
+        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.html:106</note>
+      </notes>
+      <segment>
+        <source>No extra hours have been assigned to problems yet. Enter them per problem in the project debrief to weigh topics by cost.</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.correlationsExplain">
+      <notes>
+        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.html:163</note>
+      </notes>
+      <segment>
+        <source>Typical deviation from the quote of fixed-price projects where a topic was mentioned in the debrief, compared to those where it was not.</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.asProblem">
+      <notes>
+        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.html:171</note>
+      </notes>
+      <segment>
+        <source>as problem</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.asPositive">
+      <notes>
+        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.html:173</note>
+      </notes>
+      <segment>
+        <source>as positive</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.corrMentioned">
+      <notes>
+        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.ts:33</note>
+      </notes>
+      <segment>
+        <source>mentioned · <ph id="0" equiv="count" disp="count"/> projects</source>
+      </segment>
+    </unit>
+    <unit id="i18n.debrief.corrNotMentioned">
+      <notes>
+        <note category="location">src/app/projects/-/projects-debriefing/projects-debriefing.component.ts:34</note>
+      </notes>
+      <segment>
+        <source>not mentioned · <ph id="0" equiv="count" disp="count"/> projects</source>
+      </segment>
+    </unit>
+    <unit id="i18n.common.export">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/customers-list-detail.component.html:136</note>
+      </notes>
+      <segment>
+        <source>export</source>
+      </segment>
+    </unit>
+    <unit id="i18n.common.months">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/customers-list-detail.component.html:86</note>
+        <note category="location">src/app/customers/-/customers-list-detail/customers-list-detail.component.html:103</note>
+      </notes>
+      <segment>
+        <source>months</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.addContact">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/customers-list-detail.component.html:167</note>
+      </notes>
+      <segment>
+        <source>add contact or company manually</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.addRule">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/customers-list-detail.component.html:30</note>
+      </notes>
+      <segment>
+        <source>add rule</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.atLeast">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/customers-list-detail.component.html:91</note>
+      </notes>
+      <segment>
+        <source>at least</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.atMost">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/customers-list-detail.component.html:96</note>
+      </notes>
+      <segment>
+        <source>at most</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.cols">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/contact-list-label-print/contact-list-label-print.component.ts:44</note>
+      </notes>
+      <segment>
+        <source>columns</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.companyOnly">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/customers-list-detail.component.html:213</note>
+      </notes>
+      <segment>
+        <source>company address</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.countriesPlaceholder">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/customers-list-detail.component.html:109</note>
+      </notes>
+      <segment>
+        <source>countries, e.g. DE, AT, CH</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.create">
+      <notes>
+        <note category="location">src/app/customers/-/customers-lists/customers-lists.component.html:6</note>
+      </notes>
+      <segment>
+        <source>new list</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.createLabels">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/contact-list-label-print/contact-list-label-print.component.html:55</note>
+      </notes>
+      <segment>
+        <source>create label PDF</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.customSheet">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/contact-list-label-print/contact-list-label-print.component.html:8</note>
+      </notes>
+      <segment>
+        <source>custom format…</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.dhl.block">
+      <notes>
+        <note category="location">src/app/_modals/modal-contact-list-dhl/modal-contact-list-dhl.component.html:49</note>
+      </notes>
+      <segment>
+        <source>block</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.dhl.countryIso3">
+      <notes>
+        <note category="location">src/app/_modals/modal-contact-list-dhl/modal-contact-list-dhl.component.ts:48</note>
+      </notes>
+      <segment>
+        <source>country (ISO3)</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.dhl.domestic">
+      <notes>
+        <note category="location">src/app/_modals/modal-contact-list-dhl/modal-contact-list-dhl.component.html:33</note>
+      </notes>
+      <segment>
+        <source>Germany</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.dhl.download">
+      <notes>
+        <note category="location">src/app/_modals/modal-contact-list-dhl/modal-contact-list-dhl.component.html:124</note>
+      </notes>
+      <segment>
+        <source>download CSV</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.dhl.email">
+      <notes>
+        <note category="location">src/app/_modals/modal-contact-list-dhl/modal-contact-list-dhl.component.ts:50</note>
+      </notes>
+      <segment>
+        <source>email</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.dhl.formatHelp">
+      <notes>
+        <note category="location">src/app/_modals/modal-contact-list-dhl/modal-contact-list-dhl.component.html:117</note>
+      </notes>
+      <segment>
+        <source>Semicolon separated, Windows-1252 – the format the DHL Online-Frankierung expects. Import it under "Adressen › Import".</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.dhl.houseNumber">
+      <notes>
+        <note category="location">src/app/_modals/modal-contact-list-dhl/modal-contact-list-dhl.component.ts:46</note>
+      </notes>
+      <segment>
+        <source>house no.</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.dhl.international">
+      <notes>
+        <note category="location">src/app/_modals/modal-contact-list-dhl/modal-contact-list-dhl.component.html:38</note>
+      </notes>
+      <segment>
+        <source>international</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.dhl.maxRows">
+      <notes>
+        <note category="location">src/app/_modals/modal-contact-list-dhl/modal-contact-list-dhl.component.html:57</note>
+      </notes>
+      <segment>
+        <source>DHL imports at most 100 records per file. Download the blocks one after another.</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.dhl.missing">
+      <notes>
+        <note category="location">src/app/_modals/modal-contact-list-dhl/modal-contact-list-dhl.component.html:95</note>
+      </notes>
+      <segment>
+        <source>missing</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.dhl.name1">
+      <notes>
+        <note category="location">src/app/_modals/modal-contact-list-dhl/modal-contact-list-dhl.component.ts:43</note>
+      </notes>
+      <segment>
+        <source>name / company</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.dhl.name2">
+      <notes>
+        <note category="location">src/app/_modals/modal-contact-list-dhl/modal-contact-list-dhl.component.ts:44</note>
+      </notes>
+      <segment>
+        <source>address detail (optional)</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.dhl.noHouseNumber">
+      <notes>
+        <note category="location">src/app/_modals/modal-contact-list-dhl/modal-contact-list-dhl.component.html:111</note>
+      </notes>
+      <segment>
+        <source>addresses have no house number – DHL requires one, add it after the import.</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.dhl.noProduct">
+      <notes>
+        <note category="location">src/app/_modals/modal-contact-list-dhl/modal-contact-list-dhl.component.html:32</note>
+      </notes>
+      <segment>
+        <source>choose in DHL after the import</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.dhl.perFile">
+      <notes>
+        <note category="location">src/app/_modals/modal-contact-list-dhl/modal-contact-list-dhl.component.html:49</note>
+      </notes>
+      <segment>
+        <source>per file</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.dhl.preview">
+      <notes>
+        <note category="location">src/app/_modals/modal-contact-list-dhl/modal-contact-list-dhl.component.html:64</note>
+      </notes>
+      <segment>
+        <source>preview</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.dhl.product">
+      <notes>
+        <note category="location">src/app/_modals/modal-contact-list-dhl/modal-contact-list-dhl.component.html:30</note>
+      </notes>
+      <segment>
+        <source>product</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.dhl.recipient">
+      <notes>
+        <note category="location">src/app/_modals/modal-contact-list-dhl/modal-contact-list-dhl.component.html:72</note>
+      </notes>
+      <segment>
+        <source>recipient</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.dhl.sender">
+      <notes>
+        <note category="location">src/app/_modals/modal-contact-list-dhl/modal-contact-list-dhl.component.html:11</note>
+      </notes>
+      <segment>
+        <source>sender</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.dhl.senderHelp">
+      <notes>
+        <note category="location">src/app/_modals/modal-contact-list-dhl/modal-contact-list-dhl.component.html:28</note>
+      </notes>
+      <segment>
+        <source>Prefilled from settings › general › company information and remembered on this device.</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.dhl.senderMissing">
+      <notes>
+        <note category="location">src/app/_modals/modal-contact-list-dhl/modal-contact-list-dhl.component.html:114</note>
+      </notes>
+      <segment>
+        <source>The sender is incomplete. DHL needs name, street, house number, postal code, city and email.</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.dhl.skipped">
+      <notes>
+        <note category="location">src/app/_modals/modal-contact-list-dhl/modal-contact-list-dhl.component.html:108</note>
+      </notes>
+      <segment>
+        <source>recipients without a usable address are left out.</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.dhl.street">
+      <notes>
+        <note category="location">src/app/_modals/modal-contact-list-dhl/modal-contact-list-dhl.component.ts:45</note>
+      </notes>
+      <segment>
+        <source>street</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.dhl.title">
+      <notes>
+        <note category="location">src/app/_modals/modal-contact-list-dhl/modal-contact-list-dhl.component.html:5</note>
+      </notes>
+      <segment>
+        <source>DHL Online-Frankierung (CSV)</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.dhl.zip">
+      <notes>
+        <note category="location">src/app/_modals/modal-contact-list-dhl/modal-contact-list-dhl.component.ts:47</note>
+      </notes>
+      <segment>
+        <source>postal code</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.dhlExport">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/customers-list-detail.component.html:150</note>
+      </notes>
+      <segment>
+        <source>DHL Online-Frankierung (CSV)</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.empty">
+      <notes>
+        <note category="location">src/app/customers/-/customers-lists/customers-lists.component.html:14</note>
+      </notes>
+      <segment>
+        <source>no lists yet – create one to collect contacts by search or by rules</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.exclude">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/customers-list-detail.component.html:239</note>
+      </notes>
+      <segment>
+        <source>exclude from this list</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.excluded">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/customers-list-detail.component.html:160</note>
+      </notes>
+      <segment>
+        <source>excluded</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.exportAll">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/customers-list-detail.component.html:143</note>
+      </notes>
+      <segment>
+        <source>CSV with all addresses</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.exportEmails">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/customers-list-detail.component.html:139</note>
+      </notes>
+      <segment>
+        <source>CSV with email addresses (newsletter)</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.exportHelp">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/customers-list-detail.component.html:146</note>
+      </notes>
+      <segment>
+        <source>Semicolon separated, UTF-8 – opens directly in Excel and imports into common newsletter tools.</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.hPitch">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/contact-list-label-print/contact-list-label-print.component.ts:50</note>
+      </notes>
+      <segment>
+        <source>horizontal pitch (mm)</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.hasNotPurchased">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/customers-list-detail.component.html:69</note>
+      </notes>
+      <segment>
+        <source>has not purchased</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.hasPurchased">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/customers-list-detail.component.html:68</note>
+      </notes>
+      <segment>
+        <source>has purchased</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.inLast">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/customers-list-detail.component.html:84</note>
+        <note category="location">src/app/customers/-/customers-list-detail/customers-list-detail.component.html:101</note>
+      </notes>
+      <segment>
+        <source>in the last</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.includeAgain">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/customers-list-detail.component.html:235</note>
+      </notes>
+      <segment>
+        <source>include again</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.is">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/customers-list-detail.component.html:115</note>
+      </notes>
+      <segment>
+        <source>is / has</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.isNot">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/customers-list-detail.component.html:116</note>
+      </notes>
+      <segment>
+        <source>is not / has no</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.labelHeight">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/contact-list-label-print/contact-list-label-print.component.ts:47</note>
+      </notes>
+      <segment>
+        <source>label height (mm)</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.labelWidth">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/contact-list-label-print/contact-list-label-print.component.ts:46</note>
+      </notes>
+      <segment>
+        <source>label width (mm)</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.labels">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/contact-list-label-print/contact-list-label-print.component.html:2</note>
+      </notes>
+      <segment>
+        <source>address labels</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.labelsCount">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/contact-list-label-print/contact-list-label-print.component.html:32</note>
+      </notes>
+      <segment>
+        <source>labels</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.list">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/customers-list-detail.component.html:9</note>
+      </notes>
+      <segment>
+        <source>list</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.manual">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/customers-list-detail.component.html:232</note>
+      </notes>
+      <segment>
+        <source>manual</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.marginLeft">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/contact-list-label-print/contact-list-label-print.component.ts:49</note>
+      </notes>
+      <segment>
+        <source>left margin (mm)</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.marginTop">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/contact-list-label-print/contact-list-label-print.component.ts:48</note>
+      </notes>
+      <segment>
+        <source>top margin (mm)</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.navTitle">
+      <notes>
+        <note category="location">src/app/customers/customers.routes.ts:61</note>
+      </notes>
+      <segment>
+        <source>lists</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.newListName">
+      <notes>
+        <note category="location">src/app/customers/-/customers-lists/customers-lists.component.ts:29</note>
+      </notes>
+      <segment>
+        <source>name of the new list</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.noAddress">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/customers-list-detail.component.html:225</note>
+      </notes>
+      <segment>
+        <source>no address</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.noRecipients">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/customers-list-detail.component.html:173</note>
+      </notes>
+      <segment>
+        <source>no recipients yet – add rules or contacts</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.noRules">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/customers-list-detail.component.html:46</note>
+      </notes>
+      <segment>
+        <source>No rules: the list only contains contacts you add manually. With rules, all contacts of matching active companies are included automatically and re-evaluated on every opening.</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.offsetX">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/contact-list-label-print/contact-list-label-print.component.html:38</note>
+      </notes>
+      <segment>
+        <source>shift right (mm)</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.offsetY">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/contact-list-label-print/contact-list-label-print.component.html:44</note>
+      </notes>
+      <segment>
+        <source>shift down (mm)</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.outline">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/contact-list-label-print/contact-list-label-print.component.html:51</note>
+      </notes>
+      <segment>
+        <source>test print with label outlines</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.perCompany">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/customers-list-detail.component.html:19</note>
+      </notes>
+      <segment>
+        <source>only one address per company</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.perCompanyHelp">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/customers-list-detail.component.html:21</note>
+      </notes>
+      <segment>
+        <source>Picks the manually added contact, otherwise the default contact, the invoicing contact or a favorite.</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.perCompanyShort">
+      <notes>
+        <note category="location">src/app/customers/-/customers-lists/customers-lists.component.html:29</note>
+      </notes>
+      <segment>
+        <source>one per company</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.printHelp">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/contact-list-label-print/contact-list-label-print.component.html:53</note>
+      </notes>
+      <segment>
+        <source>Print the PDF at 100 % / "actual size", never "fit to page". Check the first sheet on plain paper against the label sheet.</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.reallyDelete">
+      <notes>
+        <note category="location">src/models/contact-list/contact-list.actions.ts:8</note>
+        <note category="location">src/app/customers/-/customers-list-detail/customers-list-detail.component.ts:159</note>
+      </notes>
+      <segment>
+        <source>really delete this list? The contacts themselves are kept.</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.recipients">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/customers-list-detail.component.html:156</note>
+      </notes>
+      <segment>
+        <source>recipients</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.regionHelp">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/customers-list-detail.component.html:110</note>
+      </notes>
+      <segment>
+        <source>Uses the company address. Companies without country count as domestic.</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.revenueHelp">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/customers-list-detail.component.html:105</note>
+      </notes>
+      <segment>
+        <source>Net revenue of non-cancelled invoices.</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.rows">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/contact-list-label-print/contact-list-label-print.component.ts:45</note>
+      </notes>
+      <segment>
+        <source>rows</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.rulePurchased">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/customers-list-detail.component.html:54</note>
+        <note category="location">src/app/customers/-/customers-list-detail/customers-list-detail.component.ts:35</note>
+      </notes>
+      <segment>
+        <source>purchased products / product groups</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.ruleRegion">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/customers-list-detail.component.html:56</note>
+        <note category="location">src/app/customers/-/customers-list-detail/customers-list-detail.component.ts:37</note>
+      </notes>
+      <segment>
+        <source>region (postal code / country)</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.ruleRevenue">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/customers-list-detail.component.html:55</note>
+        <note category="location">src/app/customers/-/customers-list-detail/customers-list-detail.component.ts:36</note>
+      </notes>
+      <segment>
+        <source>revenue in period</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.ruleStatus">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/customers-list-detail.component.html:57</note>
+        <note category="location">src/app/customers/-/customers-list-detail/customers-list-detail.component.ts:38</note>
+      </notes>
+      <segment>
+        <source>customer status</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.rules">
+      <notes>
+        <note category="location">src/app/customers/-/customers-lists/customers-lists.component.html:27</note>
+        <note category="location">src/app/customers/-/customers-list-detail/customers-list-detail.component.html:27</note>
+      </notes>
+      <segment>
+        <source>rules</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.rulesAnd">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/customers-list-detail.component.html:131</note>
+      </notes>
+      <segment>
+        <source>A company must match all rules.</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.rulesLocked">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/customers-list-detail.component.html:42</note>
+      </notes>
+      <segment>
+        <source>This list filters by revenue. Only users with the financial role can change its rules.</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.sheets">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/contact-list-label-print/contact-list-label-print.component.html:32</note>
+      </notes>
+      <segment>
+        <source>sheet(s)</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.startAt">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/contact-list-label-print/contact-list-label-print.component.html:32</note>
+      </notes>
+      <segment>
+        <source>start at label</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.startHelp">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/contact-list-label-print/contact-list-label-print.component.html:25</note>
+      </notes>
+      <segment>
+        <source>Click the label where printing should start – useful for partially used sheets.</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.statusActiveSubscription">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/customers-list-detail.component.ts:43</note>
+      </notes>
+      <segment>
+        <source>active subscription</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.statusKeyAccount">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/customers-list-detail.component.ts:41</note>
+      </notes>
+      <segment>
+        <source>key account</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.statusRunningProject">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/customers-list-detail.component.ts:42</note>
+      </notes>
+      <segment>
+        <source>running project</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.title">
+      <notes>
+        <note category="location">src/app/customers/-/customers-lists/customers-lists.component.html:4</note>
+      </notes>
+      <segment>
+        <source>mailing lists</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.vPitch">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/contact-list-label-print/contact-list-label-print.component.ts:51</note>
+      </notes>
+      <segment>
+        <source>vertical pitch (mm)</source>
+      </segment>
+    </unit>
+    <unit id="i18n.contactLists.zipPlaceholder">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/customers-list-detail.component.html:108</note>
+      </notes>
+      <segment>
+        <source>postal codes, e.g. 3*, 80000-81999, 90471</source>
+      </segment>
+    </unit>
+    <unit id="i18n.consent.add">
+      <notes>
+        <note category="location">src/app/_shards/marketing-consents/marketing-consents.component.html:7</note>
+      </notes>
+      <segment>
+        <source>record consent</source>
+      </segment>
+    </unit>
+    <unit id="i18n.consent.grantedBy">
+      <notes>
+        <note category="location">src/app/_shards/marketing-consents/marketing-consents.component.html:32</note>
+      </notes>
+      <segment>
+        <source>who agreed (name)</source>
+      </segment>
+    </unit>
+    <unit id="i18n.consent.method.email">
+      <notes>
+        <note category="location">src/constants/marketing-suppression.ts:28</note>
+      </notes>
+      <segment>
+        <source>by e-mail</source>
+      </segment>
+    </unit>
+    <unit id="i18n.consent.method.form">
+      <notes>
+        <note category="location">src/constants/marketing-suppression.ts:31</note>
+      </notes>
+      <segment>
+        <source>via form</source>
+      </segment>
+    </unit>
+    <unit id="i18n.consent.method.inPerson">
+      <notes>
+        <note category="location">src/constants/marketing-suppression.ts:29</note>
+      </notes>
+      <segment>
+        <source>in person</source>
+      </segment>
+    </unit>
+    <unit id="i18n.consent.method.other">
+      <notes>
+        <note category="location">src/constants/marketing-suppression.ts:32</note>
+      </notes>
+      <segment>
+        <source>other</source>
+      </segment>
+    </unit>
+    <unit id="i18n.consent.method.phone">
+      <notes>
+        <note category="location">src/constants/marketing-suppression.ts:27</note>
+      </notes>
+      <segment>
+        <source>on the phone</source>
+      </segment>
+    </unit>
+    <unit id="i18n.consent.method.written">
+      <notes>
+        <note category="location">src/constants/marketing-suppression.ts:30</note>
+      </notes>
+      <segment>
+        <source>in writing</source>
+      </segment>
+    </unit>
+    <unit id="i18n.consent.noEmail">
+      <notes>
+        <note category="location">src/app/_shards/marketing-consents/marketing-consents.component.html:20</note>
+      </notes>
+      <segment>
+        <source>no e-mail address</source>
+      </segment>
+    </unit>
+    <unit id="i18n.consent.notes">
+      <notes>
+        <note category="location">src/app/_shards/marketing-consents/marketing-consents.component.html:41</note>
+      </notes>
+      <segment>
+        <source>details, e.g. what exactly was agreed</source>
+      </segment>
+    </unit>
+    <unit id="i18n.consent.recordedBy">
+      <notes>
+        <note category="location">src/app/_shards/marketing-consents/marketing-consents.component.html:56</note>
+      </notes>
+      <segment>
+        <source>recorded by</source>
+      </segment>
+    </unit>
+    <unit id="i18n.consent.revoke">
+      <notes>
+        <note category="location">src/app/_shards/marketing-consents/marketing-consents.component.html:67</note>
+      </notes>
+      <segment>
+        <source>revoke</source>
+      </segment>
+    </unit>
+    <unit id="i18n.consent.revokedAt">
+      <notes>
+        <note category="location">src/app/_shards/marketing-consents/marketing-consents.component.html:63</note>
+      </notes>
+      <segment>
+        <source>revoked on</source>
+      </segment>
+    </unit>
+    <unit id="i18n.consent.save">
+      <notes>
+        <note category="location">src/app/_shards/marketing-consents/marketing-consents.component.html:44</note>
+      </notes>
+      <segment>
+        <source>record consent</source>
+      </segment>
+    </unit>
+    <unit id="i18n.consent.statusCustomer">
+      <notes>
+        <note category="location">src/app/_shards/marketing-consents/marketing-consents.component.html:18</note>
+      </notes>
+      <segment>
+        <source>marketing e-mails allowed: existing customer</source>
+      </segment>
+    </unit>
+    <unit id="i18n.consent.statusGranted">
+      <notes>
+        <note category="location">src/app/_shards/marketing-consents/marketing-consents.component.html:16</note>
+      </notes>
+      <segment>
+        <source>marketing e-mails allowed: consent recorded</source>
+      </segment>
+    </unit>
+    <unit id="i18n.consent.statusMissing">
+      <notes>
+        <note category="location">src/app/_shards/marketing-consents/marketing-consents.component.html:22</note>
+      </notes>
+      <segment>
+        <source>no consent – no marketing e-mails, and no e-mail workflows</source>
+      </segment>
+    </unit>
+    <unit id="i18n.consent.title">
+      <notes>
+        <note category="location">src/app/_shards/marketing-consents/marketing-consents.component.html:4</note>
+      </notes>
+      <segment>
+        <source>e-mail marketing consent</source>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.activityBlocked">
+      <notes>
+        <note category="location">src/constants/marketing-suppression.ts:51</note>
+      </notes>
+      <segment>
+        <source>This activity was stopped by a marketing suppression and can no longer be completed.</source>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.activityStopped">
+      <notes>
+        <note category="location">src/app/marketing/marketing-prospects/marketing-prospect-detail/marketing-prospect-detail.component.html:200</note>
+      </notes>
+      <segment>
+        <source>stopped by marketing suppression or missing consent</source>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.addProspect">
+      <notes>
+        <note category="location">src/app/marketing/marketing-prospects/marketing-prospect-detail/marketing-prospect-detail.component.html:281</note>
+      </notes>
+      <segment>
+        <source>add to suppression list</source>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.bannerTitle">
+      <notes>
+        <note category="location">src/app/_shards/marketing-suppression-banner/marketing-suppression-banner.component.html:6</note>
+      </notes>
+      <segment>
+        <source>marketing suppression – do not contact for marketing</source>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.checkButton">
+      <notes>
+        <note category="location">src/app/customers/-/customers-suppressions/customers-suppressions.component.html:10</note>
+      </notes>
+      <segment>
+        <source>check</source>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.checkPlaceholder">
+      <notes>
+        <note category="location">src/app/customers/-/customers-suppressions/customers-suppressions.component.html:9</note>
+      </notes>
+      <segment>
+        <source>e-mail address or domain</source>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.checkTitle">
+      <notes>
+        <note category="location">src/app/customers/-/customers-suppressions/customers-suppressions.component.html:6</note>
+      </notes>
+      <segment>
+        <source>may I contact this address for marketing?</source>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.companyHint">
+      <notes>
+        <note category="location">src/app/customers/-/customers-suppressions/customers-suppressions.component.html:62</note>
+      </notes>
+      <segment>
+        <source>company (optional for addresses and domains – the suppression then also applies to all its contacts)</source>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.consentMissing">
+      <notes>
+        <note category="location">src/constants/marketing-suppression.ts:49</note>
+      </notes>
+      <segment>
+        <source>This workflow sends marketing e-mails. Record the recipient's consent first – or the recipient must be an existing customer.</source>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.create">
+      <notes>
+        <note category="location">src/app/customers/-/customers-suppressions/customers-suppressions.component.html:116</note>
+      </notes>
+      <segment>
+        <source>new suppression</source>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.date">
+      <notes>
+        <note category="location">src/app/customers/-/customers-suppressions/customers-suppressions.component.html:82</note>
+      </notes>
+      <segment>
+        <source>date</source>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.emailAllowedConsent">
+      <notes>
+        <note category="location">src/app/customers/-/customers-suppressions/customers-suppressions.component.html:26</note>
+      </notes>
+      <segment>
+        <source>marketing e-mail: allowed, consent by</source>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.emailAllowedCustomer">
+      <notes>
+        <note category="location">src/app/customers/-/customers-suppressions/customers-suppressions.component.html:28</note>
+      </notes>
+      <segment>
+        <source>marketing e-mail: allowed, existing customer</source>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.emailBlockedConsent">
+      <notes>
+        <note category="location">src/app/customers/-/customers-suppressions/customers-suppressions.component.html:35</note>
+      </notes>
+      <segment>
+        <source>marketing e-mail: not allowed – no recorded consent</source>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.emailBlockedSuppressed">
+      <notes>
+        <note category="location">src/app/customers/-/customers-suppressions/customers-suppressions.component.html:31</note>
+      </notes>
+      <segment>
+        <source>marketing e-mail: not allowed – suppressed</source>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.emailNeedsAddress">
+      <notes>
+        <note category="location">src/app/customers/-/customers-suppressions/customers-suppressions.component.html:33</note>
+      </notes>
+      <segment>
+        <source>marketing e-mail: enter a full address to check the consent</source>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.empty">
+      <notes>
+        <note category="location">src/app/customers/-/customers-suppressions/customers-suppressions.component.html:125</note>
+      </notes>
+      <segment>
+        <source>no suppressions</source>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.expiresAt">
+      <notes>
+        <note category="location">src/app/customers/-/customers-suppressions/customers-suppressions.component.html:89</note>
+      </notes>
+      <segment>
+        <source>limited until</source>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.export">
+      <notes>
+        <note category="location">src/app/customers/-/customers-suppressions/customers-suppressions.component.html:112</note>
+      </notes>
+      <segment>
+        <source>export as CSV</source>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.lift">
+      <notes>
+        <note category="location">src/app/customers/-/customers-suppressions/customers-suppressions.component.html:174</note>
+      </notes>
+      <segment>
+        <source>lift suppression</source>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.liftReason">
+      <notes>
+        <note category="location">src/app/customers/-/customers-suppressions/customers-suppressions.component.ts:134</note>
+      </notes>
+      <segment>
+        <source>Why is this suppression lifted? The entry is kept and the reason is logged.</source>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.lifted">
+      <notes>
+        <note category="location">src/app/customers/-/customers-suppressions/customers-suppressions.component.html:144</note>
+      </notes>
+      <segment>
+        <source>lifted</source>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.liftedOn">
+      <notes>
+        <note category="location">src/app/customers/-/customers-suppressions/customers-suppressions.component.html:181</note>
+      </notes>
+      <segment>
+        <source>lifted on</source>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.listRowSuppressed">
+      <notes>
+        <note category="location">src/app/customers/-/customers-list-detail/customers-list-detail.component.html:219</note>
+      </notes>
+      <segment>
+        <source>marketing suppression – left out of exports and labels</source>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.log">
+      <notes>
+        <note category="location">src/app/customers/-/customers-suppressions/customers-suppressions.component.html:188</note>
+      </notes>
+      <segment>
+        <source>log</source>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.logCreated">
+      <notes>
+        <note category="location">src/app/customers/-/customers-suppressions/customers-suppressions.component.html:195</note>
+      </notes>
+      <segment>
+        <source>created</source>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.logDeactivated">
+      <notes>
+        <note category="location">src/app/customers/-/customers-suppressions/customers-suppressions.component.html:197</note>
+      </notes>
+      <segment>
+        <source>lifted</source>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.logUpdated">
+      <notes>
+        <note category="location">src/app/customers/-/customers-suppressions/customers-suppressions.component.html:196</note>
+      </notes>
+      <segment>
+        <source>changed</source>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.managementOnly">
+      <notes>
+        <note category="location">src/app/customers/-/customers-suppressions/customers-suppressions.component.html:176</note>
+      </notes>
+      <segment>
+        <source>only the management can change or lift this entry</source>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.navTitle">
+      <notes>
+        <note category="location">src/app/customers/customers.routes.ts:72</note>
+      </notes>
+      <segment>
+        <source>suppressions</source>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.newTitle">
+      <notes>
+        <note category="location">src/app/customers/-/customers-suppressions/customers-suppressions.component.html:52</note>
+      </notes>
+      <segment>
+        <source>new suppression</source>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.noDocuments">
+      <notes>
+        <note category="location">src/app/marketing/marketing-prospects/marketing-prospect-detail/marketing-prospect-detail.component.html:294</note>
+      </notes>
+      <segment>
+        <source>no documents</source>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.otherAllowed">
+      <notes>
+        <note category="location">src/app/customers/-/customers-suppressions/customers-suppressions.component.html:17</note>
+      </notes>
+      <segment>
+        <source>call / letter: allowed (calls need a concrete reason)</source>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.otherBlocked">
+      <notes>
+        <note category="location">src/app/customers/-/customers-suppressions/customers-suppressions.component.html:19</note>
+      </notes>
+      <segment>
+        <source>call / letter: not allowed – no marketing on any channel</source>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.permanentHint">
+      <notes>
+        <note category="location">src/app/customers/-/customers-suppressions/customers-suppressions.component.html:86</note>
+      </notes>
+      <segment>
+        <source>cease-and-desist suppressions are permanent; only the management can lift them</source>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.prospectDocuments">
+      <notes>
+        <note category="location">src/app/marketing/marketing-prospects/marketing-prospect-detail/marketing-prospect-detail.component.html:279</note>
+      </notes>
+      <segment>
+        <source>documents</source>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.reason.ceaseAndDesist">
+      <notes>
+        <note category="location">src/constants/marketing-suppression.ts:9</note>
+      </notes>
+      <segment>
+        <source>cease-and-desist declaration</source>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.reason.internal">
+      <notes>
+        <note category="location">src/constants/marketing-suppression.ts:12</note>
+      </notes>
+      <segment>
+        <source>internal</source>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.reason.objection">
+      <notes>
+        <note category="location">src/constants/marketing-suppression.ts:10</note>
+      </notes>
+      <segment>
+        <source>objection by the recipient</source>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.reason.unsubscribe">
+      <notes>
+        <note category="location">src/constants/marketing-suppression.ts:11</note>
+      </notes>
+      <segment>
+        <source>unsubscribed</source>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.recordedBy">
+      <notes>
+        <note category="location">src/app/customers/-/customers-suppressions/customers-suppressions.component.html:155</note>
+      </notes>
+      <segment>
+        <source>recorded by</source>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.referencePlaceholder">
+      <notes>
+        <note category="location">src/app/customers/-/customers-suppressions/customers-suppressions.component.html:93</note>
+      </notes>
+      <segment>
+        <source>file number, source or note</source>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.save">
+      <notes>
+        <note category="location">src/app/customers/-/customers-suppressions/customers-suppressions.component.html:96</note>
+      </notes>
+      <segment>
+        <source>add to suppression list</source>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.scope.all">
+      <notes>
+        <note category="location">src/constants/marketing-suppression.ts:16</note>
+      </notes>
+      <segment>
+        <source>all marketing channels</source>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.scope.email">
+      <notes>
+        <note category="location">src/constants/marketing-suppression.ts:17</note>
+      </notes>
+      <segment>
+        <source>marketing e-mails only</source>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.showInactive">
+      <notes>
+        <note category="location">src/app/customers/-/customers-suppressions/customers-suppressions.component.html:110</note>
+      </notes>
+      <segment>
+        <source>show lifted</source>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.since">
+      <notes>
+        <note category="location">src/app/_shards/marketing-suppression-banner/marketing-suppression-banner.component.html:13</note>
+      </notes>
+      <segment>
+        <source>since</source>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.target">
+      <notes>
+        <note category="location">src/app/customers/-/customers-suppressions/customers-suppressions.component.html:153</note>
+      </notes>
+      <segment>
+        <source>level</source>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.target.company">
+      <notes>
+        <note category="location">src/constants/marketing-suppression.ts:23</note>
+      </notes>
+      <segment>
+        <source>company incl. all contacts</source>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.target.domain">
+      <notes>
+        <note category="location">src/constants/marketing-suppression.ts:22</note>
+      </notes>
+      <segment>
+        <source>domain incl. subdomains</source>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.target.email">
+      <notes>
+        <note category="location">src/constants/marketing-suppression.ts:21</note>
+      </notes>
+      <segment>
+        <source>e-mail address</source>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.title">
+      <notes>
+        <note category="location">src/app/customers/-/customers-suppressions/customers-suppressions.component.html:106</note>
+      </notes>
+      <segment>
+        <source>marketing suppression list</source>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.toList">
+      <notes>
+        <note category="location">src/app/_shards/marketing-suppression-banner/marketing-suppression-banner.component.html:7</note>
+      </notes>
+      <segment>
+        <source>suppression list</source>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.uploadDocument">
+      <notes>
+        <note category="location">src/app/customers/-/customers-suppressions/customers-suppressions.component.html:171</note>
+      </notes>
+      <segment>
+        <source>attach document</source>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.blocked">
+      <notes>
+        <note category="location">src/constants/marketing-suppression.ts:46</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="subject" disp="suppressionSubject(s)"/> is on the marketing suppression list since <ph id="1" equiv="date" disp="localDate(s.effective_at)"/> (<ph id="2" equiv="reason" disp="SUPPRESSION_REASONS[s.reason]"/>, <ph id="3" equiv="scope" disp="SUPPRESSION_SCOPES[s.scope]"/><ph id="4" equiv="reference" disp="s.reference"/>). It cannot be added to this workflow.</source>
+      </segment>
+    </unit>
+    <unit id="i18n.suppression.importSkipped">
+      <notes>
+        <note category="location">src/app/marketing/marketing-prospects/marketing-prospects.component.ts:330</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="blocked"/> rows skipped: suppressed or no e-mail consent</source>
+      </segment>
+    </unit>
+    <unit id="i18n.invoice.servicePeriod">
+      <notes>
+        <note category="location">src/app/invoices/_shards/service-period-card/service-period-card.component.html:3</note>
+      </notes>
+      <segment>
+        <source>service date or period</source>
+      </segment>
+    </unit>
+    <unit id="i18n.invoice.servicePeriodTo">
+      <notes>
+        <note category="location">src/app/invoices/_shards/service-period-card/service-period-card.component.html:10</note>
+      </notes>
+      <segment>
+        <source>to (optional)</source>
+      </segment>
+    </unit>
+    <unit id="i18n.invoice.servicePeriodPrepaymentHint">
+      <notes>
+        <note category="location">src/app/invoices/_shards/service-period-card/service-period-card.component.html:14</note>
+      </notes>
+      <segment>
+        <source>Without a date, the prepayment invoice states no service date.</source>
+      </segment>
+    </unit>
+    <unit id="i18n.invoice.servicePeriodHint">
+      <notes>
+        <note category="location">src/app/invoices/_shards/service-period-card/service-period-card.component.html:16</note>
+      </notes>
+      <segment>
+        <source>Without a date, the invoice states today as service date.</source>
+      </segment>
+    </unit>
+    <unit id="i18n.invoice.cancellationInvoice">
+      <notes>
+        <note category="location">src/app/invoices/_shards/invoices-table/invoices-table.ts:76</note>
+      </notes>
+      <segment>
+        <source>cancellation invoice</source>
+      </segment>
+    </unit>
+    <unit id="i18n.setup.invoicing.taxation">
+      <notes>
+        <note category="location">src/app/_modals/modal-setup-invoicing/modal-setup-invoicing.component.html:11</note>
+      </notes>
+      <segment>
+        <source>taxation</source>
+      </segment>
+    </unit>
+    <unit id="i18n.invoice.smallBusiness">
+      <notes>
+        <note category="location">src/app/_modals/modal-setup-invoicing/modal-setup-invoicing.component.html:14</note>
+      </notes>
+      <segment>
+        <source>small business (§ 19 UStG), no VAT</source>
+      </segment>
+    </unit>
+    <unit id="i18n.invoice.smallBusinessHint">
+      <notes>
+        <note category="location">src/app/_modals/modal-setup-invoicing/modal-setup-invoicing.component.html:16</note>
+      </notes>
+      <segment>
+        <source>All positions are invoiced without VAT. Invoices, quotes and cancellations show one total and the note on the tax exemption.</source>
+      </segment>
+    </unit>
+    <unit id="i18n.setup.company.tradeName">
+      <notes>
+        <note category="location">src/app/_modals/modal-setup-company/modal-setup-company.component.html:31</note>
+      </notes>
+      <segment>
+        <source>stage or business name (optional)</source>
+      </segment>
+    </unit>
+    <unit id="i18n.placeholder.salutationLine">
+      <notes>
+        <note category="location">src/app/settings/_shards/tab-placeholder-info/tab-placeholder-info.component.html:10</note>
+      </notes>
+      <segment>
+        <source>complete salutation line, localized and formal/informal; neutral if there is no contact person</source>
+      </segment>
+    </unit>
+    <unit id="i18n.settings.pdf.token.companyTradeName">
+      <notes>
+        <note category="location">src/app/settings/pdf/settings-pdf.component.ts:68</note>
+      </notes>
+      <segment>
+        <source>stage or business name</source>
+      </segment>
+    </unit>
+    <unit id="i18n.settings.pdf.token.companyOwnersLabel">
+      <notes>
+        <note category="location">src/app/settings/pdf/settings-pdf.component.ts:75</note>
+      </notes>
+      <segment>
+        <source>"owner" or "managing directors", depending on the legal form</source>
       </segment>
     </unit>
   </file>

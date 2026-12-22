@@ -5,8 +5,3 @@
     .content { display: none;}
 	.role { display:none; }
 }
-:host {
-    &.active {
-        color: var(--color-primary-0);
-    }
-}

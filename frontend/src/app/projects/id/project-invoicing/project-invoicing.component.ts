@@ -39,11 +39,12 @@ import { AvatarComponent } from '@shards/avatar/avatar.component';
 import { SpinnerComponent } from '@shards/spinner/spinner.component';
 import { BusyService } from '@app/busy.service';
 import { ProjectSubscriptionsCardComponent } from './project-subscriptions-card/project-subscriptions-card.component';
+import { DebriefLessonsComponent } from '@app/projects/_shards/debrief-lessons/debrief-lessons.component';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'project-detail-quote',
-    imports: [AvatarComponent, FormsModule, DatePipe, DecimalPipe, PercentPipe, NgTemplateOutlet, ToolbarComponent, InvoicePrepareWrapper, NComponent, NgbTooltipModule, NgbDropdownModule, SafePipe, MoneyPipe, MlReliabilityDirective, SpinnerComponent, ProjectSubscriptionsCardComponent],
+    imports: [AvatarComponent, FormsModule, DatePipe, DecimalPipe, PercentPipe, NgTemplateOutlet, ToolbarComponent, InvoicePrepareWrapper, NComponent, NgbTooltipModule, NgbDropdownModule, SafePipe, MoneyPipe, MlReliabilityDirective, SpinnerComponent, ProjectSubscriptionsCardComponent, DebriefLessonsComponent],
     templateUrl: './project-invoicing.component.html',
 })
 export class ProjectInvoicingComponent {
@@ -240,7 +241,7 @@ export class ProjectInvoicingComponent {
             case 1:
             case 2:
             case 3:
-                return this.#projectService.makeInvoice(project, type, callback, draft);
+                return this.#projectService.makeInvoice(project, type, callback, draft, this.invoicingContent()?.servicePeriod());
         }
     };
     #gotoCompanyInvoices = () => this.#router.navigate(['customers/' + this.#parent.object().company.id + '/invoices']);

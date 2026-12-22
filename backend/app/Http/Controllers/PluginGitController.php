@@ -94,6 +94,13 @@ class PluginGitController extends PluginController {
         }
         return $this->get($this->env('URL').'api/v4/projects/'.urlencode($match[1]).'/merge_requests/'.$match[2]);
     }
+    public function getMergeRequestDiffsByWebUrl(string $url): ?array {
+        if (! preg_match('#^(.+?)/-/merge_requests/(\d+)#', $this->webPath($url) ?? '', $match)) {
+            return null;
+        }
+        $diffs = $this->get($this->env('URL').'api/v4/projects/'.urlencode($match[1]).'/merge_requests/'.$match[2].'/diffs?per_page=100');
+        return is_array($diffs) && array_is_list($diffs) ? $diffs : null;
+    }
     public function createIssue(int $projectId, string $title, string $description, array $labels = []): ?array {
         $url = $this->env('URL').'api/v4/projects/'.$projectId.'/issues';
         return $this->post($url, array_filter(['title' => $title, 'description' => $description, 'labels' => implode(',', $labels)]));
@@ -101,9 +108,6 @@ class PluginGitController extends PluginController {
     private function webPath(string $url): ?string {
         $base = rtrim($this->env('URL') ?? '', '/').'/';
         return $base !== '/' && str_starts_with($url, $base) ? substr($url, strlen($base)) : null;
-    }
-    public function getLinkedProject(PluginLink $link): ?array {
-        return $this->get($link->buildApiPath());
     }
     public function getEnvironments(int $projectId): ?array {
         $url = $this->env('URL').'api/v4/projects/'.$projectId.'/environments?states=available&per_page=100';

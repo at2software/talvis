@@ -9,6 +9,7 @@ use App\Models\Param;
 use App\Models\Project;
 use App\Services\InvoiceItemEnhancementService;
 use App\Services\InvoicePdfService;
+use App\Support\ServicePeriod;
 use horstoeko\zugferd\codelists\ZugferdInvoiceType;
 
 class CreateInvoiceAction {
@@ -25,8 +26,12 @@ class CreateInvoiceAction {
         Company $company,
         string $documentType = ZugferdInvoiceType::INVOICE,
         ?Invoice $invoice = null,
-        ?Project $project = null
+        ?Project $project = null,
+        ?ServicePeriod $servicePeriod = null
     ): array {
+        $vatCategory = $invoice ? $invoice->vatCategory() : $company->vatCategory();
+        $servicePeriod ??= $invoice?->servicePeriod();
+
         [$zugferdPdf, $filename, $invoiceNumber] = $this->pdfService->generateInvoicePdf(
             $items,
             $title,
@@ -35,12 +40,13 @@ class CreateInvoiceAction {
             $company,
             $documentType,
             $invoice,
-            $project
+            $project,
+            $servicePeriod
         );
 
         Param::incrementNumber('INVOICE_NO_CURRENT');
 
-        $invoice = $this->createInvoiceRecord($invoiceNumber, $company, $project, $filename);
+        $invoice = $this->createInvoiceRecord($invoiceNumber, $company, $project, $filename, $vatCategory, $servicePeriod);
         File::saveTo('invoices/'.$filename, $zugferdPdf, $invoice, 'invoices.values');
         return [$invoice, $zugferdPdf, $filename];
     }
@@ -48,10 +54,12 @@ class CreateInvoiceAction {
         string $invoiceNumber,
         Company $company,
         ?Project $project,
-        string $filename
+        string $filename,
+        string $vatCategory,
+        ?ServicePeriod $servicePeriod
     ): Invoice {
         $paymentDuration   = $this->getPaymentDuration($project, $company);
-        $overdraftInterest = Param::get('INVOICE_OVERDRAFT_INTEREST')->value;
+        $overdraftInterest = (float)Param::get('INVOICE_OVERDRAFT_INTEREST')->value;
 
         $invoice = Invoice::create([
             'due_at'           => now()->add('days', $paymentDuration),
@@ -62,6 +70,9 @@ class CreateInvoiceAction {
             'file_dir'         => 'invoices/'.$filename,
         ]);
 
+        $invoice->vat_category = $vatCategory;
+        $invoice->service_from = $servicePeriod?->from;
+        $invoice->service_to   = $servicePeriod?->to;
         $invoice->save();
         return $invoice;
     }

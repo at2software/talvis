@@ -1,9 +1,11 @@
 import { CdkTableModule } from '@angular/cdk/table';
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, inject, input, linkedSignal, output, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, inject, input, linkedSignal, output, signal, viewChild, viewChildren } from '@angular/core';
 import { modelListResource, modelResource } from '@models/http/model-resource';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Nx } from '@app/nx/nx.directive';
+import { NxService } from '@app/nx/nx.service';
+import { HotkeyDirective } from '@directives/hotkey.directive';
 import { NComponent } from '@shards/n/n.component';
 import { StartEnd } from '@constants/constants';
 import { DATESPAN_RANGE } from '@constants/date/dateSpanRange';
@@ -27,7 +29,7 @@ import { SearchInputComponent } from '@shards/search-input/search-input.componen
 import { SpinnerComponent } from '@shards/spinner/spinner.component';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { MoneyPipe } from '@pipes/money.pipe';
-import { Dayjs, dayjsMin, dayjsMax } from '@constants/date/dates';
+import { dayjs, Dayjs, dayjsMin, dayjsMax } from '@constants/date/dates';
 import { NgxDaterangepickerMd } from 'ngx-daterangepicker-material';
 import { map, Subscription } from 'rxjs';
 import { AvatarComponent } from '@shards/avatar/avatar.component';
@@ -36,7 +38,7 @@ import { StackedTableDirective } from '@directives/stacked-table.directive';
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'project-support',
-    imports: [StackedTableDirective, AvatarComponent, CdkTableModule, DatePipe, DecimalPipe, FormsModule, RouterLink, Nx, NComponent, AffixInputDirective, NgbTooltipModule, NgxDaterangepickerMd, SearchInputComponent, SpinnerComponent, MoneyPipe],
+    imports: [HotkeyDirective, StackedTableDirective, AvatarComponent, CdkTableModule, DatePipe, DecimalPipe, FormsModule, RouterLink, Nx, NComponent, AffixInputDirective, NgbTooltipModule, NgxDaterangepickerMd, SearchInputComponent, SpinnerComponent, MoneyPipe],
     templateUrl: './project-support.component.html',
     styleUrl: './project-support.component.scss',
 })
@@ -45,6 +47,7 @@ export class ProjectSupportComponent {
     static readonly isPendingSupportItem = (_: InvoiceItem) => _.isOpenInStage(InvoiceItemStage.Support);
 
     #focusService = inject(FocusService);
+    #nxService = inject(NxService);
     #invoiceItemService = inject(InvoiceItemService);
     #productService = inject(ProductService);
     #projectService = inject(ProjectService);
@@ -75,6 +78,7 @@ export class ProjectSupportComponent {
 
     readonly descField = viewChild<ElementRef>('desc');
     readonly fociSpinner = viewChild<SpinnerComponent>('fociSpinner');
+    private readonly fociRows = viewChildren(Nx);
 
     #selectionSub: Subscription;
 
@@ -144,8 +148,22 @@ export class ProjectSupportComponent {
         });
     }
 
+    selectLastMonth() {
+        const lastMonth = dayjs().subtract(1, 'month');
+        const inLastMonth = new Set(Focus.filterByDateRange(this.foci(), lastMonth.startOf('month'), lastMonth.endOf('month')));
+        this.#nxService.unselectAll();
+        this.fociRows().filter((_) => inLastMonth.has(_.nx() as Focus)).forEach((_) => this.#nxService.select(_));
+        this.#nxService.propagateGlobalSelection();
+    }
+
+    roundUpSelectionSum() {
+        const quarters = Math.ceil(Math.round((parseFloat(this.selectionSum()) || 0) * 400) / 100);
+        this.selectionSum.set((quarters / 4).toString());
+    }
+
     onCreateNewSupportItem() {
         const sel = this.selection();
+        if (!sel.length) return;
         let min: Dayjs | undefined = undefined;
         let max: Dayjs | undefined = undefined;
         const selectedIds = sel.map((_) => {
@@ -154,17 +172,18 @@ export class ProjectSupportComponent {
             max = max ? dayjsMax(ca, max) : ca;
             return _.id;
         });
-        setTimeout(() => {
-            this.selection.set([]);
-            this.allFoci.update((f) => f.filter((_: Focus) => !selectedIds.includes(_.id)));
-        });
         const product = this.selectionProduct();
         if (product) {
+            this.selection.set([]);
+            this.allFoci.update((f) => f.filter((_: Focus) => !selectedIds.includes(_.id)));
             let desc = this.selectionDescription();
             desc += '<br>' + $localize`:@@i18n.invoices.performancePeriod:performance period` + ' ' + min!.format('DD.MM.YYYY') + ' - ' + max!.format('DD.MM.YYYY');
-            this.#focusService.createInvoiceItemsFor(this.parent(), selectedIds, desc, parseFloat(this.selectionSum()), product.id).subscribe((newItem) => {
-                if (ProjectSupportComponent.isPendingSupportItem(newItem)) this.supportItems.update((items) => [...items, newItem]);
-                this.parentReloadRequested.emit();
+            this.#focusService.createInvoiceItemsFor(this.parent(), selectedIds, desc, parseFloat(this.selectionSum()), product.id).subscribe({
+                next: (newItem) => {
+                    if (ProjectSupportComponent.isPendingSupportItem(newItem)) this.supportItems.update((items) => [...items, newItem]);
+                    this.parentReloadRequested.emit();
+                },
+                error: () => this.#foci.reload(),
             });
         }
     }

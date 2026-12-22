@@ -89,7 +89,21 @@ class MarketingProspectActivity extends BaseModel {
         return $this->status === 'pending' && $this->scheduled_at->isTomorrow();
     }
     public function canBeCompleted(): bool {
-        return in_array($this->status, ['pending', 'overdue']);
+        return in_array($this->status, ['pending', 'overdue']) && ! $this->outreachBlock();
+    }
+    public function channel(): ?TouchpointChannel {
+        return TouchpointChannel::fromQuickAction($this->marketingInitiativeActivity?->quick_action);
+    }
+    public function outreachBlock(): ?array {
+        if ($this->status === 'blocked') {
+            return ['code' => 'marketing_activity_blocked', 'error' => $this->notes ?: 'Activity was stopped by a marketing suppression'];
+        }
+        return $this->marketingProspect?->outreachBlock($this->channel());
+    }
+    public function assertNotBlocked(): void {
+        if ($block = $this->outreachBlock()) {
+            abort(response()->json($block, 422));
+        }
     }
     public function markCompleted(?string $notes = null, ?float $performanceValue = null): bool {
         if (! $this->canBeCompleted()) {
@@ -103,7 +117,7 @@ class MarketingProspectActivity extends BaseModel {
         ]);
     }
     public function markSkipped(?string $reason = null): bool {
-        if (! $this->canBeCompleted()) {
+        if (! in_array($this->status, ['pending', 'overdue'])) {
             return false;
         }
         return $this->update([
@@ -173,6 +187,7 @@ class MarketingProspectActivity extends BaseModel {
             ->orderBy('scheduled_at')
             ->get(['id', 'marketing_prospect_id']);
 
+        $active = MarketingSuppression::activeEntries();
         return static::with([
             'marketingInitiativeActivity.i18n',
             'marketingProspect.marketingInitiative:id,name',
@@ -183,7 +198,9 @@ class MarketingProspectActivity extends BaseModel {
         ])
             ->whereIn('id', $due->unique('marketing_prospect_id')->pluck('id'))
             ->orderBy('scheduled_at')
-            ->get();
+            ->get()
+            ->reject(fn (self $_) => $_->marketingProspect->outreachBlock($channel, $active))
+            ->values();
     }
     public static function rescheduleOverdue(Carbon $date, ?int $userId, ?int $initiativeId, ?TouchpointChannel $channel): int {
         $overdue = static::query()

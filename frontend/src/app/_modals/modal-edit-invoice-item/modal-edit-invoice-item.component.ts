@@ -6,6 +6,7 @@ import { Product } from '@models/product/product.model';
 import { Serializable } from '@models/_core/serializable';
 import { GlobalService } from '@models/global.service';
 import { Company } from '@models/company/company.model';
+import { isSmallBusiness } from '@models/invoice/vat';
 import { QuillEditorComponent, QuillModules } from 'ngx-quill';
 import type Quill from 'quill';
 import { FormsModule } from '@angular/forms';
@@ -27,6 +28,7 @@ import { InvoiceItemType } from '@enums/invoice-item.type';
 })
 export class ModalEditInvoiceItemComponent extends ModalBaseComponent<{ item: InvoiceItem; continue: boolean }> {
     readonly InvoiceItemType = InvoiceItemType;
+    readonly isSmallBusiness = isSmallBusiness();
 
     readonly toolbarId = `modal-edit-invoice-item-toolbar-${Math.random().toString(36).slice(2)}`;
     readonly modules: QuillModules = { toolbar: { container: `#${this.toolbarId}` } };

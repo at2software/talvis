@@ -77,6 +77,14 @@ class ConnectionTest extends TestCase {
             ->assertJsonPath('company1_id', $b->id)
             ->assertJsonPath('company2_id', $a->id);
     }
+    public function test_a_project_manager_can_delete_a_connection(): void {
+        [$a, $b]    = Company::factory()->count(2)->create();
+        $connection = Connection::create(['company1_id' => $a->id, 'company2_id' => $b->id]);
+
+        $this->actingAs($this->manager)->deleteJson("/api/connections/{$connection->id}")->assertOk();
+
+        $this->assertNull(Connection::find($connection->id));
+    }
     public function test_the_network_colors_a_company_by_the_main_product_group_it_buys_most_in(): void {
         [$customer, $agency] = Company::factory()->count(2)->create();
         $web                 = ProductGroup::create(['name' => 'Web', 'color' => '#111111']);
@@ -96,7 +104,8 @@ class ConnectionTest extends TestCase {
             ->assertJsonPath('0.company2.primary_group', null);
     }
     public function test_the_ego_network_adds_relevant_second_degree_companies_and_the_path_to_us(): void {
-        $me                                                      = Company::findOrFail(Param::get('ME_ID')->value);
+        $me = Company::factory()->create();
+        Param::put('ME_ID', $me->id);
         [$root, $a, $b, $bridge, $noise, $keyAccount, $customer] = Company::factory()->count(7)->create();
         $keyAccount->update(['is_key_account' => true]);
         DB::table('companies')->where('id', $customer->id)->update(['net' => 5000]);

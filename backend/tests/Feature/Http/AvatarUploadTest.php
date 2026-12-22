@@ -58,6 +58,7 @@ class AvatarUploadTest extends TestCase {
         }
         $this->fail('no PHOTO stored');
     }
+
     #[DataProvider('targets')]
     public function test_webp_is_stored_as_png_with_transparency(string $type): void {
         [$user, $obj] = $this->target($type);
@@ -76,6 +77,7 @@ class AvatarUploadTest extends TestCase {
         $icon = $this->actingAs($user)->get("/api/$type/{$obj->id}/icon")->assertOk();
         $this->assertStringStartsWith("\x89PNG", $icon->getContent());
     }
+
     #[DataProvider('targets')]
     public function test_png_and_jpeg_are_stored_unchanged(string $type): void {
         [$user, $obj] = $this->target($type);
@@ -88,6 +90,7 @@ class AvatarUploadTest extends TestCase {
             $this->assertSame($content, base64_decode($obj->vcard->getPhoto()));
         }
     }
+
     #[DataProvider('targets')]
     public function test_text_disguised_as_webp_is_rejected(string $type): void {
         [$user, $obj] = $this->target($type);

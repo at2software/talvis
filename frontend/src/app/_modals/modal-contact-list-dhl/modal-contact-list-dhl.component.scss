@@ -1,0 +1,13 @@
+.preview {
+    max-height: 22rem;
+    overflow-y: auto;
+    border: 1px solid rgba(var(--tv-ink-rgb), 0.15);
+    border-radius: 5px;
+
+    thead th {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        background: var(--tv-surface-darker);
+    }
+}

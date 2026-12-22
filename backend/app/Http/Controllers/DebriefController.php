@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Debrief\ActionRequest;
 use App\Http\Requests\Debrief\CombinePositivesRequest;
 use App\Http\Requests\Debrief\CombineProblemsRequest;
 use App\Http\Requests\Debrief\DebriefProblemRequest;
@@ -10,6 +11,7 @@ use App\Http\Requests\Debrief\PositiveRequest;
 use App\Http\Requests\Debrief\ProblemRequest;
 use App\Http\Requests\Debrief\ProblemSolutionRequest;
 use App\Http\Requests\Debrief\SolutionRequest;
+use App\Models\DebriefAction;
 use App\Models\DebriefPositive;
 use App\Models\DebriefProblem;
 use App\Models\DebriefProblemCategory;
@@ -149,7 +151,7 @@ class DebriefController extends Controller {
         return $query->latest()->paginate(50)->withQueryString();
     }
     public function indexProjectDebriefs(Project $project) {
-        return $project->debriefs()->with(['conductedBy', 'debriefedUser', 'problems.category', 'positives.category'])->latest()->get();
+        return $project->debriefs()->with(DebriefProjectDebrief::DETAIL_RELATIONS)->latest()->get()->each->append('metrics');
     }
     public function storeDebrief(DebriefRequest $request, Project $project) {
         $validated = $request->validated();
@@ -160,7 +162,7 @@ class DebriefController extends Controller {
             'debriefed_user_id'    => $validated['debriefed_user_id'] ?? null,
             'status'               => 'draft',
         ]);
-        return $debrief->load(['project.company', 'conductedBy', 'debriefedUser', 'problems.category', 'positives.category']);
+        return $debrief->withDetails();
     }
     public function destroyDebrief(DebriefProjectDebrief $debrief) {
         $debrief->delete();
@@ -174,7 +176,7 @@ class DebriefController extends Controller {
         } else {
             $debrief->update($validated);
         }
-        return $debrief->load(['project.company', 'conductedBy', 'debriefedUser', 'problems.category', 'positives.category']);
+        return $debrief->withDetails();
     }
 
     // #####################
@@ -191,6 +193,7 @@ class DebriefController extends Controller {
 
         $debrief->problems()->attach($validated['debrief_problem_id'], [
             'severity'            => $validated['severity'] ?? 'medium',
+            'impact_hours'        => $validated['impact_hours'] ?? null,
             'context_notes'       => $validated['context_notes'] ?? null,
             'reported_by_user_id' => $request->user()?->id,
         ]);
@@ -259,62 +262,50 @@ class DebriefController extends Controller {
     // ANALYTICS
     // ###########
 
-    public function showStats(Request $request) {
-        $filters = $request->all();
-        $limit   = $this->limit($request);
-        $months  = $this->months($request);
+    public function showInsights(Request $request) {
+        $filters = $request->validate([
+            'from_date' => 'nullable|date',
+            'to_date'   => 'nullable|date',
+        ]);
+        return $this->statisticsService->getInsights($filters);
+    }
+    public function showProjectFacts(Project $project) {
+        return DebriefProjectDebrief::presentFacts($project->debriefFacts());
+    }
+    public function showProjectLessons(Project $project) {
+        return $this->statisticsService->getLessonsFor($project);
+    }
 
-        $sections = [
-            'aggregated'           => fn () => $this->statisticsService->getAggregatedStats($filters),
-            'categories'           => fn () => $this->statisticsService->getCategoryBreakdown($filters),
-            'categories_positives' => fn () => $this->statisticsService->getCategoryBreakdownPositives($filters),
-            'top_problems'         => fn () => $this->statisticsService->getTopProblems($limit, $filters),
-            'top_solutions'        => fn () => $this->statisticsService->getTopSolutions($limit),
-            'top_positives'        => fn () => $this->statisticsService->getTopPositives($limit, $filters),
-            'trends'               => fn () => $this->statisticsService->getTrends($months),
-            'top_customers_worst'  => fn () => $this->statisticsService->getTopCustomersByProblems($limit, $filters),
-            'top_customers_best'   => fn () => $this->statisticsService->getTopCustomersByPositives($limit, $filters),
-        ];
+    // #########
+    // ACTIONS
+    // #########
 
-        $include  = array_filter(explode(',', $request->input('include', '')));
-        $selected = $include ?: array_keys($sections);
-
-        $result = [];
-        foreach (array_intersect(array_keys($sections), $selected) as $key) {
-            $result[$key] = $sections[$key]();
+    public function indexActions(Request $request) {
+        $query = DebriefAction::with(['problem', 'assignedUser', 'debrief.project'])->latest();
+        if ($request->boolean('open')) {
+            $query->open();
         }
-        return $result;
+        if ($request->filled('project_id')) {
+            $query->forProjects([$request->integer('project_id')]);
+        }
+        return $query->get();
     }
-    public function showStatsAggregated(Request $request) {
-        return $this->statisticsService->getAggregatedStats($request->all());
+    public function storeAction(ActionRequest $request, DebriefProjectDebrief $debrief) {
+        $action = $debrief->debriefActions()->create($request->safe()->except('done'));
+        return $action->load(['problem', 'assignedUser']);
     }
-    public function showStatsCategories(Request $request) {
-        return $this->statisticsService->getCategoryBreakdown($request->all());
+    public function updateAction(ActionRequest $request, DebriefAction $action) {
+        $validated = $request->validated();
+        if (array_key_exists('done', $validated)) {
+            $validated['done_at'] = $validated['done'] ? ($action->done_at ?? now()) : null;
+            unset($validated['done']);
+        }
+        $action->update($validated);
+        return $action->load(['problem', 'assignedUser']);
     }
-    public function showStatsTopProblems(Request $request) {
-        return $this->statisticsService->getTopProblems(
-            $this->limit($request),
-            $request->all()
-        );
-    }
-    public function showStatsTopSolutions(Request $request) {
-        return $this->statisticsService->getTopSolutions(
-            $this->limit($request)
-        );
-    }
-    public function showStatsTrends(Request $request) {
-        return $this->statisticsService->getTrends(
-            $this->months($request)
-        );
-    }
-    public function showStatsTopPositives(Request $request) {
-        return $this->statisticsService->getTopPositives(
-            $this->limit($request),
-            $request->all()
-        );
-    }
-    public function showStatsCategoriesPositives(Request $request) {
-        return $this->statisticsService->getCategoryBreakdownPositives($request->all());
+    public function destroyAction(DebriefAction $action) {
+        $action->delete();
+        return response(null, 204);
     }
     public function combineProblems(CombineProblemsRequest $request) {
         $validated = $request->validated();
@@ -330,11 +321,13 @@ class DebriefController extends Controller {
                 foreach ($merge->projectDebriefs()->whereNotIn('debrief_project_debriefs.id', $keepDebriefIds)->get() as $debrief) {
                     $keep->projectDebriefs()->attach($debrief->id, [
                         'severity'            => $debrief->pivot->severity,
+                        'impact_hours'        => $debrief->pivot->impact_hours,
                         'context_notes'       => $debrief->pivot->context_notes,
                         'reported_by_user_id' => $debrief->pivot->reported_by_user_id,
                     ]);
                 }
 
+                DebriefAction::where('debrief_problem_id', $merge->id)->update(['debrief_problem_id' => $keep->id]);
                 $merge->projectDebriefs()->detach();
                 $merge->delete();
             }
@@ -368,23 +361,5 @@ class DebriefController extends Controller {
             $keep->save();
             return $keep->load('category');
         });
-    }
-    public function showStatsTopCustomersWorst(Request $request) {
-        return $this->statisticsService->getTopCustomersByProblems(
-            $this->limit($request),
-            $request->all()
-        );
-    }
-    private function limit(Request $request): int {
-        return $request->validate(['limit' => 'integer|min:1|max:100'])['limit'] ?? 10;
-    }
-    private function months(Request $request): int {
-        return $request->validate(['months' => 'integer|min:1|max:120'])['months'] ?? 12;
-    }
-    public function showStatsTopCustomersBest(Request $request) {
-        return $this->statisticsService->getTopCustomersByPositives(
-            $this->limit($request),
-            $request->all()
-        );
     }
 }

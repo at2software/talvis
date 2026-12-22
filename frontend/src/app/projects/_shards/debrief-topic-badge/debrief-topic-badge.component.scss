@@ -1,0 +1,24 @@
+:host {
+    display: inline-flex;
+    align-items: center;
+    gap: .25rem;
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    font-weight: normal;
+
+    i {
+        font-size: .85rem;
+    }
+}
+
+.topic-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: rgba(var(--tv-ink-rgb), .3);
+}

@@ -1,0 +1,159 @@
+@let _company = company();
+@let _cust = customer();
+@let _connections = connections();
+@let _projects = projects();
+@let _speaker = speaker();
+@let _favoritesOnly = favoritesOnly();
+@let _selectedProject = selectedProject();
+<toolbar></toolbar>
+<div class="row">
+    <div class="col-12 col-md-6 col-xl-3">
+        <div class="card mb-3">
+            <div class="card-header">
+                <span i18n="@@i18n.common.contacts">contacts</span>
+                <div class="card-header-actions hstack gap-2">
+                    <i class="cursor-pointer" [class.text-primary]="_favoritesOnly" (click)="toggleFavoritesOnly()" (keydown.enter)="toggleFavoritesOnly()" tabindex="0" ngbTooltip="show favorites only" i18n-ngbTooltip="@@i18n.conversation.favoritesOnly">star</i>
+                    <i class="text-primary cursor-pointer" (click)="createContact()" (keydown.enter)="createContact()" tabindex="0" title="add" i18n-title="@@i18n.common.add">add</i>
+                </div>
+            </div>
+            <ul class="list-group">
+                @for (c of visibleContacts(); track c.id) {
+                    <li class="list-group-item p-0" [nx]="c" [class.active]="c.id === _speaker?.id" (actionsResolved)="onContactActions()">
+                        <div class="hstack gap-2 p-2 cursor-pointer" (click)="$event.stopPropagation(); toggleSpeaker(c)" (dblclick)="editVcard(c)" (keydown.enter)="toggleSpeaker(c)" tabindex="0">
+                            <avatar [object]="c"></avatar>
+                            <div class="flex-fill text-truncate">{{ c.getName() }}</div>
+                            @let favorite = c.snapshot().is_favorite;
+                            <i class="cursor-pointer" [class.text-yellow]="favorite" [class.text-muted]="!favorite" (click)="toggleFavorite(c, $event)" (keydown.enter)="toggleFavorite(c, $event)" tabindex="0">star</i>
+                        </div>
+                    </li>
+                } @empty {
+                    @if (_favoritesOnly) {
+                        <li class="list-group-item text-muted" i18n="@@i18n.conversation.noFavorites">no favorite contacts</li>
+                    }
+                }
+            </ul>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header">
+                <span i18n="@@i18n.common.projects">projects</span>
+                <div class="card-header-actions">
+                    <i class="text-primary cursor-pointer" (click)="createProject($event)" (keydown.enter)="createProject($event)" tabindex="0" title="add" i18n-title="@@i18n.common.add">add</i>
+                </div>
+            </div>
+            @if (_projects.length === 0 && !projectsLoaded()) {
+                <spinner class="py-4"></spinner>
+            } @else if (_projects.length === 0) {
+                <empty-state class="projects" title="no projects yet..." i18n-title="@@i18n.projects.noProjectsYet"></empty-state>
+            } @else {
+                <ul-compact class="list-group">
+                    @for (item of _projects; track item.id) {
+                        <li class="list-group-item p-0" [compact]="isFinishedProject(item)">
+                            <div class="hstack gap-2 p-2" [class.active]="isSelectedProject(item)" [nx]="item" (click)="toggleProject(item, $event)" (keyup.enter)="toggleProject(item, $event)" tabindex="0">
+                                <div>
+                                    <project [project]="item"></project>
+                                </div>
+                                <div class="flex-fill text-truncate">
+                                    <div class="text-truncate">{{ item.name }}</div>
+                                    @if (item.state?.isRunning()) {
+                                        @if (item.is_time_based) {
+                                            <progress-bar style="cyan" [progress]="item.uninvoiced_hours / maxUninvoicedHours()" [ngbTooltip]="(item.uninvoiced_hours | number: '1.1-1') + 'h'"></progress-bar>
+                                        } @else {
+                                            <progress-bar style="blue" [progress]="item.progress()" [ngbTooltip]="(item.progress() * 100 | number: '1.0-0') + '%'"></progress-bar>
+                                        }
+                                    }
+                                </div>
+                                <button class="btn btn-sm text-primary btn-plain flex-shrink-0" type="button" (click)="createSubProject($event, item)" tabindex="0" (keydown.enter)="createSubProject($event, item)" title="add subproject" i18n-title="@@i18n.projects.addSubproject">
+                                    <i>add</i>
+                                </button>
+                            </div>
+                        </li>
+                    }
+                </ul-compact>
+            }
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header">
+                <span i18n="@@i18n.common.connections">connections</span>
+                <span class="badge bg-lighter">{{ _connections.length }}</span>
+                <div class="card-header-actions">
+                    <div ngbDropdown>
+                        <i class="text-primary cursor-pointer" [ngbPopover]="popContent" placement="end" container="body" [autoClose]="'outside'" popoverTitle="add connection" i18n-popoverTitle="@@i18n.customers.addConnection">add</i>&nbsp;
+                        <i class="text-primary btn-plain h-auto pointer" ngbDropdownToggle></i>
+                        <ul class="autoposition" ngbDropdownMenu style="text-transform: none" aria-labelledby="addButton">
+                            <li>
+                                <a class="dropdown-item pointer d-flex px-3 py-2 cursor-pointer" (click)="createCompany()" tabindex="0" (keydown.enter)="createCompany()">
+                                    <span i18n="@@i18n.common.newCompany">new company</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <ng-template #popContent>
+                        <search-input only="Company" (itemSelected)="onCompanySelect($event)"></search-input>
+                    </ng-template>
+                </div>
+            </div>
+
+            @if (_cust) {
+                <ul-compact class="list-group">
+                    @for (con of _connections; track con.id) {
+                        @let other = con.otherCompany(_cust);
+                        @if (other) {
+                            <li class="list-group-item p-0" [compact]="true" [nx]="con" [tables]="_connections">
+                                <div class="hstack gap-2 p-2 w-100" (click)="$event.stopPropagation()" (dblclick)="editVcard(other)" (keydown.enter)="editVcard(other)" tabindex="0">
+                                    <avatar [object]="other"></avatar>
+                                    <div class="flex-fill text-truncate">{{ other.getName() }}</div>
+                                </div>
+                            </li>
+                        }
+                    }
+                </ul-compact>
+            }
+        </div>
+    </div>
+
+    <div class="col-12 col-md-6">
+        @if (_company.isDraft()) {
+            <conversation-caller-cards [number]="callerNumber()"></conversation-caller-cards>
+        }
+        @if (selectedProjectId()) {
+            @if (_selectedProject) {
+                <workload-timeline-chart [timeline]="_selectedProject.timeline_chart"></workload-timeline-chart>
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <span>{{ _selectedProject.getName() }}</span>
+                    </div>
+                    <rte [object]="_selectedProject" key="description" [compact]="true"></rte>
+                </div>
+            } @else {
+                <spinner class="py-4"></spinner>
+            }
+        } @else if (!_company.isDraft()) {
+            <div class="row">
+                <div class="col-12 col-md-6">
+                    <div class="card info-card mb-3">
+                        <div class="card-header">
+                            <span i18n="@@i18n.common.revenue">revenue</span>
+                            <span class="badge bg-lighter ms-2 py-1 px-1" ngbTooltip="accumulated revenue of the last 12 months" i18n="@@i18n.common.12m" i18n-ngbTooltip="@@i18n.invoice.revenue12m">12m</span>
+                            <div class="chart-title ms-auto"><value-unit [value]="(revenueChart.value() || 0) | money" /></div>
+                        </div>
+                        <echarts-range-card #revenueChart keyPath="{{ _company.getParamPath('INVOICE_REVENUE_12M,INVOICE_DEG_12M') }}" [color]="['white', 'primary']"></echarts-range-card>
+                    </div>
+                </div>
+                <div class="col-12 col-md-6">
+                    <div class="card info-card mb-3">
+                        <customer-quickstats [company]="_company"></customer-quickstats>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="col-12 col-md-6 col-xl-3">
+        @if (_cust) {
+            <conversation-questions [company]="_cust" [speaker]="_speaker"></conversation-questions>
+        }
+    </div>
+</div>

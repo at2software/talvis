@@ -1,6 +1,5 @@
 import { Serializable } from '@models/_core/serializable';
 import { DebriefService } from './debrief.service';
-import { DebriefProblemCategory } from './debrief-problem-category.model';
 import { User } from '@models/user/user.model';
 import { signal, computed } from '@angular/core';
 import { Type } from '@models/_core/hydrate';
@@ -11,6 +10,8 @@ import { MODAL } from '@models/_core/modal-registry';
 import { ModalInputResult, CombineDebriefItemsResult } from '@models/_core/modal-results';
 import { Model } from '@constants/model/type-discriminators';
 import { Project } from './project.model';
+import { DebriefProblemCategory, DebriefSide } from './debrief-problem-category.model';
+import { DebriefTopicActions } from './debrief-topic.actions';
 
 @Model('DebriefPositive')
 export class DebriefPositive extends Serializable {
@@ -52,18 +53,7 @@ export class DebriefPositive extends Serializable {
                         });
                 },
             },
-            {
-                title: $localize`:@@i18n.debrief.setCategory:set category`,
-                group: true,
-                children: () => [
-                    { title: $localize`:@@i18n.common.none:none`, group: true, action: () => this.update({ debrief_problem_category_id: null }) },
-                    ...['customer', 'process', 'technical', 'planning'].map((cat: string, index: number) => ({
-                        title: cat,
-                        group: true,
-                        action: () => this.update({ debrief_problem_category_id: index + 1 }),
-                    })),
-                ],
-            },
+            ...DebriefTopicActions(this),
             {
                 title: $localize`:@@i18n.common.delete:delete`,
                 action: () => this.delete(),
@@ -80,6 +70,7 @@ export class DebriefPositive extends Serializable {
     title: string = '';
     description?: string;
     debrief_problem_category_id?: string;
+    side?: DebriefSide | null;
     reported_by_user_id?: string;
     category_name?: string;
     category_color?: string;

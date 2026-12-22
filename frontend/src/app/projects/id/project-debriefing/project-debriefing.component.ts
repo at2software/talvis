@@ -1,19 +1,21 @@
 import { ChangeDetectionStrategy, Component, inject, linkedSignal, signal, computed } from '@angular/core';
-import { modelListResource } from '@models/http/model-resource';
-import { DatePipe } from '@angular/common';
+import { modelListResource, modelResource } from '@models/http/model-resource';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NgbTooltipModule, NgbDropdownModule } from '@ng-bootstrap/ng-bootstrap';
 import { DebriefService } from '@models/project/debrief.service';
-import { CategoryBreakdownDto } from '@models/_core/api-response';
 import { DebriefProjectDebrief } from '@models/project/debrief-project-debrief.model';
 import { DebriefProblem } from '@models/project/debrief-problem.model';
 import { DebriefPositive } from '@models/project/debrief-positive.model';
+import { DEBRIEF_SIDES, DebriefSide } from '@models/project/debrief-problem-category.model';
 import { User } from '@models/user/user.model';
 import { ProjectDetailGuard } from '@app/projects/project-details.guard';
 import { DebriefProblemAutocompleteComponent } from '@app/projects/_shards/debrief-problem-autocomplete/debrief-problem-autocomplete.component';
 import { DebriefPositiveAutocompleteComponent } from '@app/projects/_shards/debrief-positive-autocomplete/debrief-positive-autocomplete.component';
-import { DebriefSolutionInlineComponent } from '@app/projects/_shards/debrief-solution-inline/debrief-solution-inline.component';
-import { DebriefRadarChartComponent } from '@app/projects/_shards/debrief-radar-chart/debrief-radar-chart.component';
+import { DebriefActionListComponent } from '@app/projects/_shards/debrief-action-list/debrief-action-list.component';
+import { DebriefLessonsComponent } from '@app/projects/_shards/debrief-lessons/debrief-lessons.component';
+import { DebriefDeviationComponent } from '@app/projects/_shards/debrief-deviation/debrief-deviation.component';
+import { DebriefTopicBadgeComponent } from '@app/projects/_shards/debrief-topic-badge/debrief-topic-badge.component';
 import { ProjectFeaturesListComponent } from '@app/projects/_shards/project-features-list/project-features-list.component';
 import { Nx } from '@app/nx/nx.directive';
 import { ToolbarComponent } from '@app/app/toolbar/toolbar.component';
@@ -31,13 +33,14 @@ interface AISuggestion {
     type: 'problem' | 'positive';
     title: string;
     category?: string;
+    side?: DebriefSide;
     severity?: Severity;
 }
 
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'project-debriefing',
-    imports: [DatePipe, FormsModule, NgbTooltipModule, NgbDropdownModule, Nx, ToolbarComponent, DebriefProblemAutocompleteComponent, DebriefPositiveAutocompleteComponent, DebriefSolutionInlineComponent, DebriefRadarChartComponent, ProjectFeaturesListComponent, AutosaveDirective, EmptyStateComponent, SpinnerComponent],
+    imports: [DatePipe, DecimalPipe, FormsModule, NgbTooltipModule, NgbDropdownModule, Nx, ToolbarComponent, DebriefProblemAutocompleteComponent, DebriefPositiveAutocompleteComponent, DebriefActionListComponent, DebriefLessonsComponent, DebriefDeviationComponent, DebriefTopicBadgeComponent, ProjectFeaturesListComponent, AutosaveDirective, EmptyStateComponent, SpinnerComponent],
     templateUrl: './project-debriefing.component.html',
     styleUrls: ['./project-debriefing.component.scss'],
 })
@@ -68,6 +71,18 @@ export class ProjectDebriefingComponent {
     readonly debriefs = linkedSignal(this.#debriefs.value);
     readonly loading = computed(() => this.#categories.isLoading() || this.#debriefs.isLoading() || this.#debriefs.status() === 'idle');
 
+    readonly #facts = modelResource(() => this.projectId() || undefined, (projectId) => this.#service.showProjectFacts(projectId));
+    readonly facts = this.#facts.value;
+    readonly explainedHours = computed(() => {
+        const perProblem = new Map<string, number>();
+        for (const debrief of this.debriefs()) {
+            for (const problem of debrief.problems) {
+                perProblem.set(problem.id, Math.max(perProblem.get(problem.id) ?? 0, problem.impactHours() ?? 0));
+            }
+        }
+        return [...perProblem.values()].reduce((sum, hours) => sum + hours, 0);
+    });
+
     get localAiPlugin(): LocalAIPlugin | null {
         const encs = this.#pluginFactory.getPluginEncryptionsOfType('local_ai');
         if (!encs.length) return null;
@@ -84,25 +99,6 @@ export class ProjectDebriefingComponent {
                 Toast.success($localize`:@@i18n.debrief.created:New debrief created`);
             },
             error: () => this.creating.set(false),
-        });
-    }
-
-    getCategoryBreakdown(debrief: DebriefProjectDebrief): CategoryBreakdownDto[] {
-        const weights: Dictionary<number> = { low: 1, medium: 2, high: 3, critical: 4 };
-        return this.categories().map(cat => {
-            const problems = debrief.problems.filter(p => p.debrief_problem_category_id === cat.id);
-            const severityCounts = { low: 0, medium: 0, high: 0, critical: 0 };
-            problems.forEach(p => { severityCounts[p.severity || 'medium']++; });
-            return {
-                category_id: cat.id,
-                category_name: cat.name,
-                category_color: cat.color,
-                category_icon: cat.categoryIcon || '',
-                total_problems: problems.length,
-                severity_counts: severityCounts,
-                weighted_score: Object.entries(severityCounts).reduce((sum, [sev, count]) => sum + count * weights[sev], 0),
-                problems: problems.map(p => ({ id: p.id, title: p.title, severity: p.severity || undefined, usage_count: p.usage_count })),
-            };
         });
     }
 
@@ -145,15 +141,20 @@ export class ProjectDebriefingComponent {
     }
 
     updateProblemSeverity(debrief: DebriefProjectDebrief, problem: DebriefProblem, severity: Severity) {
-        this.#service.updateProblemSeverity(debrief.id, problem.id, severity).subscribe(() => {
-            this.reloadDebrief(debrief.id);
-        });
+        this.#service.updateDebriefProblem(debrief.id, problem.id, { severity }).subscribe(() => this.reloadDebrief(debrief.id));
     }
 
-    updateProblemCategory(debrief: DebriefProjectDebrief, problem: DebriefProblem, categoryId: string) {
-        this.#service.updateProblem(problem.id, { debrief_problem_category_id: categoryId }).subscribe(() => {
-            this.reloadDebrief(debrief.id);
-        });
+    updateImpact(debrief: DebriefProjectDebrief, problem: DebriefProblem, event: Event) {
+        const raw = (event.target as HTMLInputElement).value.replace(',', '.').trim();
+        const hours = raw === '' ? null : Math.max(0, Number(raw));
+        if (hours !== null && Number.isNaN(hours)) return;
+        this.#service.updateDebriefProblem(debrief.id, problem.id, { impact_hours: hours }).subscribe(() => this.reloadDebrief(debrief.id));
+    }
+
+    updateContextNotes(debrief: DebriefProjectDebrief, problem: DebriefProblem, event: Event) {
+        const notes = (event.target as HTMLTextAreaElement).value.trim();
+        if (notes === problem.context_notes()) return;
+        this.#service.updateDebriefProblem(debrief.id, problem.id, { context_notes: notes || null }).subscribe(() => this.reloadDebrief(debrief.id));
     }
 
     removeProblem(debrief: DebriefProjectDebrief, problem: DebriefProblem) {
@@ -217,10 +218,6 @@ export class ProjectDebriefingComponent {
         });
     }
 
-    getCategoryColor(categoryId: string): string {
-        return this.#categoryMap().get(categoryId)?.color || '#888888';
-    }
-
     getCategoryName(categoryId: string): string {
         return this.#categoryMap().get(categoryId)?.name || '';
     }
@@ -241,13 +238,16 @@ export class ProjectDebriefingComponent {
         this.aiLoadingMap.update(m => ({ ...m, [debrief.id]: true }));
         this.aiSuggestionsMap.update(m => ({ ...m, [debrief.id]: [] }));
 
-        const categoryNames = this.categories().map(c => c.name).join(', ');
-        const problemLines = debrief.problems.map(p => `- ${p.title} (category: ${this.getCategoryName(p.debrief_problem_category_id)}, severity: ${p.severity || 'medium'})`).join('\n');
-        const positiveLines = debrief.positives.map(p => `- ${p.title}${p.category ? ` (category: ${p.category.name})` : ''}`).join('\n');
+        const topicNames = this.categories().map(c => c.name).join(', ');
+        const describe = (p: DebriefProblem | DebriefPositive) => `topic: ${this.getCategoryName(p.debrief_problem_category_id ?? '') || '?'}, side: ${p.side ?? '?'}`;
+        const problemLines = debrief.problems.map(p => `- ${p.title} (${describe(p)}, severity: ${p.severity || 'medium'})`).join('\n');
+        const positiveLines = debrief.positives.map(p => `- ${p.title} (${describe(p)})`).join('\n');
+        const exampleTopic = this.categories()[0]?.name ?? '';
 
         const prompt = `You are analyzing a project debrief. Based on the existing data, suggest additional problems and positives that could be added.
 
-Available categories: ${categoryNames}
+Available topics: ${topicNames}
+Available sides (who it concerns): customer, internal, third_party
 
 Summary notes: ${debrief.summary_notes || '(none)'}
 
@@ -260,7 +260,8 @@ ${positiveLines || '(none)'}
 Respond with ONLY a JSON array of suggestions. Each item must have:
 - "type": "problem" or "positive"
 - "title": short descriptive title
-- "category": one of the available categories (or omit if unsure)
+- "category": one of the available topics, exactly as written (or omit if unsure)
+- "side": "customer", "internal" or "third_party" (or omit if unsure)
 - "severity": "low", "medium", "high", or "critical" (only for problems)
 
 Do not output reasoning, analysis, XML tags, markdown, code fences, or any text before/after JSON.
@@ -268,7 +269,7 @@ Do not output reasoning, analysis, XML tags, markdown, code fences, or any text 
 Suggest 4-8 items that are NOT already listed. Return raw JSON only, no explanation.
 
 Example format:
-[{"type":"problem","title":"Unclear requirements","category":"Process","severity":"high"},{"type":"positive","title":"Good team communication","category":"Process"}]`;
+[{"type":"problem","title":"Unclear requirements","category":"${exampleTopic}","side":"customer","severity":"high"},{"type":"positive","title":"Good team communication","category":"${exampleTopic}","side":"internal"}]`;
 
         plugin.generateText(prompt, selectedModel).subscribe({
             next: (text) => {
@@ -297,6 +298,7 @@ Example format:
                 .map(item => {
                     const suggestion: AISuggestion = { type: item.type, title: item.title.trim() };
                     if (item.category?.trim()) suggestion.category = item.category.trim();
+                    if (DEBRIEF_SIDES.some(side => side.id === item.side)) suggestion.side = item.side;
                     if (item.type === 'problem') {
                         const sev = item.severity?.toLowerCase();
                         suggestion.severity = (['low', 'medium', 'high', 'critical'].includes(sev) ? sev : 'medium') as Severity;
@@ -315,7 +317,7 @@ Example format:
 
         if (suggestion.type === 'problem') {
             this.#service
-                .storeProblem({ title: suggestion.title, debrief_problem_category_id: categoryId || this.categories()[0]?.id })
+                .storeProblem({ title: suggestion.title, debrief_problem_category_id: categoryId || this.categories()[0]?.id, side: suggestion.side })
                 .subscribe(problem => {
                     this.#service.attachProblem(debrief.id, problem.id, suggestion.severity || 'medium').subscribe(() => {
                         this.reloadDebrief(debrief.id);
@@ -325,7 +327,7 @@ Example format:
                 });
         } else {
             this.#service
-                .storePositive(debrief.id, { title: suggestion.title, debrief_problem_category_id: categoryId || undefined })
+                .storePositive(debrief.id, { title: suggestion.title, debrief_problem_category_id: categoryId || undefined, side: suggestion.side })
                 .subscribe(() => {
                     this.reloadDebrief(debrief.id);
                     this.removeSuggestion(debrief.id, suggestion);

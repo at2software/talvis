@@ -6,6 +6,7 @@ use App\Enums\Recurrence;
 use App\Models\Company;
 use App\Models\Focus;
 use App\Models\LeadSource;
+use App\Models\MarketingConsent;
 use App\Models\MarketingInitiative;
 use App\Models\MarketingInitiativeActivity;
 use App\Models\MarketingProspect;
@@ -48,6 +49,11 @@ class MarketingTouchpointTest extends TestCase {
             'user_id'                 => $this->user->id,
             'vcard'                   => "BEGIN:VCARD\nVERSION:3.0\n{$vcardBody}\nEND:VCARD",
         ]);
+    }
+    private function consentingProspect(): MarketingProspect {
+        MarketingConsent::create(['email' => 'erika@example.com', 'granted_by' => 'Erika Muster', 'granted_at' => today(), 'method' => 'phone']);
+        return $this->prospect('FN:Erika Muster
+EMAIL:erika@example.com');
     }
     private function callActivity(MarketingProspect $prospect): MarketingProspectActivity {
         return $prospect->activities()->whereHas('marketingInitiativeActivity', fn ($q) => $q->where('quick_action', 'CALL'))->firstOrFail();
@@ -104,7 +110,7 @@ class MarketingTouchpointTest extends TestCase {
         $this->assertSame('failed', $mail->fresh()->status);
     }
     public function test_queue_lists_due_steps_of_the_selected_channel(): void {
-        $prospect = $this->prospect('FN:Erika Muster');
+        $prospect = $this->consentingProspect();
         $this->callActivity($prospect)->update(['scheduled_at' => today()->subDay()]);
 
         $mail = $prospect->activities()->whereKeyNot($this->callActivity($prospect)->id)->firstOrFail();
@@ -126,7 +132,7 @@ class MarketingTouchpointTest extends TestCase {
             'quick_action'            => 'CALL',
             'parent_activity_id'      => $mailStep->id,
         ]);
-        $prospect = $this->prospect('FN:Erika Muster');
+        $prospect = $this->consentingProspect();
         $prospect->activities()->update(['scheduled_at' => today()->subDay()]);
         $this->callActivity($prospect)->update(['status' => 'completed']);
 

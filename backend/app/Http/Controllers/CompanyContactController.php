@@ -10,7 +10,7 @@ class CompanyContactController extends Controller {
         $company_contact->applyAndSave($request);
         $company_contact->projects;
         $company_contact->contact->load(['companyContacts' => fn ($q) => $q->whereHas('company')->with('company')]);
-        return $company_contact;
+        return $company_contact->appendMarketingSuppressions();
     }
     public function destroy(Request $request, CompanyContact $companyContact) {
         return response()->json($companyContact->delete());
@@ -18,7 +18,7 @@ class CompanyContactController extends Controller {
     public function show(CompanyContact $company_contact): CompanyContact {
         $company_contact->projects;
         $company_contact->contact->load(['companyContacts' => fn ($q) => $q->whereHas('company')->with('company')]);
-        return $company_contact;
+        return $company_contact->appendMarketingSuppressions();
     }
     public function store(Request $request) {
         $request->validate([

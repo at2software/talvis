@@ -23,11 +23,14 @@ export class GitlabAuditProject extends Serializable {
     last_run_at?: string;
     last_pipeline_id?: number;
     last_status?: 'retried' | 'no-deployment' | 'no-jobs' | 'foreign-gitlab';
+    last_result?: 'pending' | 'passed' | 'failed';
+    last_failed_jobs?: { id: number; name: string; status: string }[];
     linked_projects: { id: number; name: string; has_chat: boolean }[] = [];
 
     @Type(() => Company) company?: Company;
 
     protected override buildActions(): NxAction[] { return GitlabAuditProjectActions(this) }
 
+    jobUrl = (jobId: number) => `${this.gitlab_url}${this.namespace_with_path}/-/jobs/${jobId}`;
     lastPipelineUrl = () => (this.last_pipeline_id ? `${this.gitlab_url}${this.namespace_with_path}/-/pipelines/${this.last_pipeline_id}` : undefined);
 }

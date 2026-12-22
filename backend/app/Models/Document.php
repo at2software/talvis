@@ -3,7 +3,10 @@
 namespace App\Models;
 
 use App\Services\ZugferdInvoiceBuilder;
+use App\Support\CountryName;
 use App\Support\Letterhead;
+use App\Support\Salutation;
+use App\Support\ServicePeriod;
 use Barryvdh\DomPDF\Facade\Pdf;
 use horstoeko\zugferd\codelists\ZugferdInvoiceType;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -37,15 +40,20 @@ class Document extends BaseModel {
         return $template;
     }
     public static function pdfBlockRow($key, $value) {
+        if (trim(html_entity_decode(strip_tags((string)$value)), " \n\r\t\u{00A0}") === '') {
+            return '';
+        }
         return '<table style="width:100%;border-collapse:collapse;margin:0;padding:0;"><tr>'
             .'<td style="font-weight:bold;white-space:nowrap;vertical-align:top;padding:0 4px 0 0;">'.$key.'</td>'
             .'<td style="text-align:right;vertical-align:top;padding:0;">'.$value.'</td>'
             .'</tr></table>';
     }
-    public static function personalized($template, CompanyContact|Company|null $contact, $headers = [], $withContactInfo = true, ?Project $project = null) {
+    public static function personalized($template, CompanyContact|Company|null $contact, $headers = [], $withContactInfo = true, ?Project $project = null, ?CompanyContact $correspondent = null) {
         $company      = $contact instanceof Company ? $contact : ($contact?->company ?? null);
         $lang         = $company?->getLanguage() ?? 'de';
-        $replacements = self::personalizationArray($contact, $project);
+        $correspondent ??= $contact instanceof CompanyContact ? $contact : $company?->correspondent($project);
+        $template     = Salutation::apply($template, $correspondent, $lang, $company?->getFormality() ?? 'formal');
+        $replacements = self::personalizationArray($contact, $project, $correspondent);
         foreach ($replacements as $k => $v) {
             if (is_string($v)) {
                 $template = str_replace("[$k]", $v, $template);
@@ -62,7 +70,7 @@ class Document extends BaseModel {
         if ($contact) {
             $headers[] = self::pdfBlockRow(__('pdf.customer_number', [], $lang), $company->customer_number);
         }
-        $template = str_replace('[headerInfo]', implode('<br>', $headers), $template);
+        $template = str_replace('[headerInfo]', implode('<br>', array_filter($headers)), $template);
         $template = str_replace('[pageLabel]', __('pdf.page', [], $lang), $template);
         $template = str_replace('[pageOfLabel]', __('pdf.page_of', [], $lang), $template);
         return $template;
@@ -81,7 +89,7 @@ class Document extends BaseModel {
     private static function cascadingParam(string $key, ?Project $project, string $default): string {
         return $project ? $project->cascadingParam($key, $default) : (Param::get($key)->value ?? $default);
     }
-    public static function personalizationArray(CompanyContact|Company|null $contact = null, ?Project $project = null) {
+    public static function personalizationArray(CompanyContact|Company|null $contact = null, ?Project $project = null, ?CompanyContact $correspondent = null) {
         $replaces = [];
         // general - payment duration with cascading logic: project -> customer -> global default
         $INVOICE_PAYMENT_DURATION     = self::getPaymentDuration($project, $contact);
@@ -106,7 +114,11 @@ class Document extends BaseModel {
                 $replaces['address']        = implode('<br>', self::getDin5008Address($contact));
                 $replaces['address_array']  = $contact->vcard->getFirstAttr('ADR', []);
                 $replaces                   = array_merge($replaces, $contact->salutationReplacements());
+                $replaces['salutationLine'] = Salutation::line($contact, $contact->getLanguage(), $contact->getFormality());
             } else {
+                $correspondent ??= $contact->correspondent($project);
+                $replaces                   = [...$replaces, ...($correspondent?->salutationReplacements() ?? Salutation::emptyReplacements())];
+                $replaces['r']              = $correspondent?->is_male() ? 'r' : '';
                 $replaces['customerNumber'] = ''.$contact->customer_number;
                 $replaces['companyName']    = ''.$contact->name;
                 $replaces['address']        = implode('<br>', self::getDin5008Address($contact));
@@ -140,7 +152,7 @@ class Document extends BaseModel {
         $contact = $_ instanceof CompanyContact ? $_ : null;
         $adr     = $company->vcard->getFirstAttr('ADR');
         if ($adr) {
-            $lines = array_filter(self::getAddressFormat($adr, $company, $contact), fn ($_) => $_ != null);
+            $lines = array_filter(self::getAddressFormat($adr, $company, $contact, $company->getLanguage()), fn ($_) => $_ != null);
             while ($prepend && count($lines) < 8) {
                 array_unshift($lines, '');
             }
@@ -148,7 +160,7 @@ class Document extends BaseModel {
         }
         return [];
     }
-    private static function getAddressFormat($ADR, ?Company $company = null, ?CompanyContact $contact = null) {
+    private static function getAddressFormat($ADR, ?Company $company = null, ?CompanyContact $contact = null, string $lang = 'de') {
         $_  = $ADR;
         $cs = fn () => $contact?->salutationReplacements()['fullSalutation'];
         $cn = fn () => $company?->vcard->getFirstValue('ORG');
@@ -163,27 +175,29 @@ class Document extends BaseModel {
         //   4 the region (e.g., state or province);
         //   5 the postal code;
         //   6 the country name
+        $country = CountryName::forAddress((string)$_[6], $lang);
         switch (strtoupper($_[6])) {
-            case 'SG': return [$cn(), $cs(), $_[0], $_[2], $_[1], $_[3].' '.$_[5], 'SINGAPUR']; // https://www.lingonomad.com/blogs/singapore/address-format            case 'DE': return [$cn(), $cs(), $_[0], $_[2], $_[1], $_[5].' '.$_[3]];
-            case 'US': return [$cn(), $cs(), $_[0], $_[1], $_[2], $_[3].', '.$_[4].' '.$_[5], 'USA'];
-            case 'FR': return [$cn(), $cs(), $_[0], $_[1], $_[2], $_[5].' '.$_[3], 'FRANKREICH'];
-            case 'IT': return [$cn(), $cs(), $_[0], $_[1], $_[2], $_[5].' '.$_[3].' ('.$_[4].')', 'ITALIEN'];
-            case 'ES': return [$cn(), $cs(), $_[0], $_[1], $_[2], $_[5].' '.$_[3].' ('.$_[4].')', 'SPANIEN'];
-            case 'NL': return [$cn(), $cs(), $_[0], $_[1], $_[2], $_[5].' '.$_[3], 'NIEDERLANDE'];
-            case 'BE': return [$cn(), $cs(), $_[0], $_[1], $_[2], $_[5].' '.$_[3], 'BELGIEN'];
-            case 'AT': return [$cn(), $cs(), $_[0], $_[1], $_[2], $_[5].' '.$_[3], 'ÖSTERREICH'];
-            case 'CH': return [$cn(), $cs(), $_[0], $_[1], $_[2], $_[5].' '.$_[3], 'SCHWEIZ'];
-            case 'SE': return [$cn(), $cs(), $_[0], $_[1], $_[2], $_[5].' '.$_[3], 'SCHWEDEN'];
-            case 'DK': return [$cn(), $cs(), $_[0], $_[1], $_[2], $_[5].' '.$_[3], 'DÄNEMARK'];
-            case 'NO': return [$cn(), $cs(), $_[0], $_[1], $_[2], $_[5].' '.$_[3], 'NORWEGEN'];
-            case 'FI': return [$cn(), $cs(), $_[0], $_[1], $_[2], $_[5].' '.$_[3], 'FINNLAND'];
-            case 'PL': return [$cn(), $cs(), $_[0], $_[1], $_[2], $_[5].' '.$_[3], 'POLEN'];
-            case 'CZ': return [$cn(), $cs(), $_[0], $_[1], $_[2], $_[5].' '.$_[3], 'TSCHECHIEN'];
-            case 'HU': return [$cn(), $cs(), $_[0], $_[1], $_[2], $_[5].' '.$_[3], 'UNGARN'];
-            case 'GB': return [$cn(), $cs(), $_[0], $_[1], $_[2], $_[3], $_[5], 'GROSSBRITANNIEN'];
+            case 'SG': return [$cn(), $cs(), $_[0], $_[2], $_[1], $_[3].' '.$_[5], $country]; // https://www.lingonomad.com/blogs/singapore/address-format
+            case 'DE': return [$cn(), $cs(), $_[0], $_[2], $_[1], $_[5].' '.$_[3]];
+            case 'US': return [$cn(), $cs(), $_[0], $_[1], $_[2], $_[3].', '.$_[4].' '.$_[5], $country];
+            case 'FR':
+            case 'NL':
+            case 'BE':
+            case 'AT':
+            case 'CH':
+            case 'SE':
+            case 'DK':
+            case 'NO':
+            case 'FI':
+            case 'PL':
+            case 'CZ':
+            case 'HU':
+                return [$cn(), $cs(), $_[0], $_[1], $_[2], $_[5].' '.$_[3], $country];
+            case 'IT':
+            case 'ES':
+                return [$cn(), $cs(), $_[0], $_[1], $_[2], $_[5].' '.$_[3].' ('.$_[4].')', $country];
+            case 'GB': return [$cn(), $cs(), $_[0], $_[1], $_[2], $_[3], $_[5], $country];
             default:
-                $countryCodes = config('country-codes');
-                $country      = strtoupper($countryCodes[$_[6]] ?? '--'.$_[6].'--');
                 return [$cn(), $cs(), $_[0], $_[2], $_[1], $_[5].' '.$_[3], $country];
         }
         return [];
@@ -197,8 +211,8 @@ class Document extends BaseModel {
         return [$_[2], $_[1], $_[0], $_[5], $_[3], $_[6], $_[4]];
     }
 
-    public static function makeZUGFeRD($pdf, $items, $company, $id = 0, string $documentTypeCode = ZugferdInvoiceType::INVOICE, ?Project $project = null) {
-        return ZugferdInvoiceBuilder::build($pdf, $items, $company, $id, $documentTypeCode, $project);
+    public static function makeZUGFeRD($pdf, $items, $company, $id = 0, string $documentTypeCode = ZugferdInvoiceType::INVOICE, ?Project $project = null, ?string $vatCategory = null, ?ServicePeriod $servicePeriod = null, ?Invoice $cancelledInvoice = null) {
+        return ZugferdInvoiceBuilder::build($pdf, $items, $company, $id, $documentTypeCode, $project, $vatCategory, $servicePeriod, $cancelledInvoice);
     }
     public static function mergePdfs($relativePath, $uploadedFiles) {
         $finalPdf    = new Fpdi;

@@ -1,0 +1,23 @@
+@let _suppressions = suppressions() ?? [];
+@if (_suppressions.length) {
+    <div class="alert alert-danger py-2 px-3 mb-3 small" role="alert">
+        <div class="hstack gap-2 fw-bold mb-1">
+            <i>block</i>
+            <span i18n="@@i18n.suppression.bannerTitle">marketing suppression – do not contact for marketing</span>
+            <a class="ms-auto fw-normal" routerLink="/customers/suppressions" i18n="@@i18n.suppression.toList">suppression list</a>
+        </div>
+        @for (s of _suppressions; track s.id) {
+            <div>
+                <span class="fw-bold">{{ s.subject() }}</span>
+                · {{ s.reasonLabel() }} · {{ s.scopeLabel() }}
+                · <ng-container i18n="@@i18n.suppression.since">since</ng-container> {{ s.effective_at | date: 'mediumDate' }}
+                @if (s.reference) {
+                    · {{ s.reference }}
+                }
+                @if (s.file) {
+                    · <a class="cursor-pointer" tabindex="0" (click)="download(s)" (keyup.enter)="download(s)"><i class="small align-middle">attach_file</i> {{ s.file.name }}</a>
+                }
+            </div>
+        }
+    </div>
+}

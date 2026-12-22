@@ -23,6 +23,7 @@ export interface SetupOwner {
 
 export interface SetupCompany {
     name: string;
+    trade_name: string;
     legal_form: string;
     owners: string;
     street: string;
@@ -39,6 +40,7 @@ export interface SetupCompany {
 }
 
 export interface SetupInvoicing {
+    INVOICE_SMALL_BUSINESS: number | boolean;
     INVOICE_DEFAULT_VAT: number;
     INVOICE_PAYMENT_DURATION: number;
     INVOICE_HOURLY_WAGE: number | null;

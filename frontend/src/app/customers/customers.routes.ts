@@ -16,22 +16,22 @@ export const CUSTOMERS_ROUTES: Routes = [
                 },
             },
             {
-                path: 'knownseq',
-                loadComponent: () => import('./-/customers-known-sequitur-search/customers-known-sequitur-search.component').then((m) => m.CustomersKnownSequiturSearchComponent),
+                path: 'conversation',
+                loadComponent: () => import('./-/customers-conversation-search/customers-conversation-search.component').then((m) => m.CustomersConversationSearchComponent),
                 data: {
                     nav: {
-                        title: 'KnownSeq',
+                        title: $localize`:@@i18n.customers.conversation:conversation`,
                         roles: 'user',
                     },
                 },
             },
             {
-                path: 'knownseq/draft/:number',
-                loadComponent: () => import('./-/customers-known-sequitur/knownseq-draft.component').then((m) => m.KnownSequiturDraftComponent),
+                path: 'conversation/draft/:number',
+                loadComponent: () => import('./-/customers-conversation/conversation-draft.component').then((m) => m.ConversationDraftComponent),
             },
             {
-                path: 'knownseq/:id',
-                loadComponent: () => import('./-/customers-known-sequitur-search/customers-known-sequitur-search.component').then((m) => m.CustomersKnownSequiturSearchComponent),
+                path: 'conversation/:id',
+                loadComponent: () => import('./-/customers-conversation-search/customers-conversation-search.component').then((m) => m.CustomersConversationSearchComponent),
             },
             {
                 path: 'map',
@@ -52,6 +52,31 @@ export const CUSTOMERS_ROUTES: Routes = [
                         roles: 'user',
                     },
                 },
+            },
+            {
+                path: 'lists',
+                loadComponent: () => import('./-/customers-lists/customers-lists.component').then((m) => m.CustomersListsComponent),
+                data: {
+                    nav: {
+                        title: $localize`:@@i18n.contactLists.navTitle:lists`,
+                        roles: 'project_manager|marketing|financial',
+                        exact: false,
+                    },
+                },
+            },
+            {
+                path: 'suppressions',
+                loadComponent: () => import('./-/customers-suppressions/customers-suppressions.component').then((m) => m.CustomersSuppressionsComponent),
+                data: {
+                    nav: {
+                        title: $localize`:@@i18n.suppression.navTitle:suppressions`,
+                        roles: 'user',
+                    },
+                },
+            },
+            {
+                path: 'lists/:listId',
+                loadComponent: () => import('./-/customers-list-detail/customers-list-detail.component').then((m) => m.CustomersListDetailComponent),
             },
             {
                 path: 'stats',
@@ -81,6 +106,10 @@ export const CUSTOMERS_ROUTES: Routes = [
                     {
                         path: 'birthdays',
                         loadComponent: () => import('./-/customers-maintenance/customers-maintenance-birthdays/customers-maintenance-birthdays.component').then((m) => m.CustomersMaintenanceBirthdaysComponent),
+                    },
+                    {
+                        path: 'phone_numbers',
+                        loadComponent: () => import('./-/customers-maintenance/customers-maintenance-phone-numbers/customers-maintenance-phone-numbers.component').then((m) => m.CustomersMaintenancePhoneNumbersComponent),
                     },
                     { path: '**', redirectTo: 'commercial_register' },
                 ],
@@ -195,11 +224,11 @@ export const CUSTOMERS_ROUTES: Routes = [
                 children: [{ path: ':cid', loadComponent: () => import('./_shards/edit-vcard.ts/edit-vcard.ts.component').then((m) => m.EditVcardTsComponent) }],
             },
             {
-                path: 'knownseq',
-                loadComponent: () => import('./-/customers-known-sequitur/knownseq-resolved.component').then((m) => m.KnownSequiturResolvedComponent),
+                path: 'conversation',
+                loadComponent: () => import('./-/customers-conversation/conversation-resolved.component').then((m) => m.ConversationResolvedComponent),
                 data: {
                     nav: {
-                        title: 'KnownSeq',
+                        title: $localize`:@@i18n.customers.conversation:conversation`,
                     },
                 },
             },

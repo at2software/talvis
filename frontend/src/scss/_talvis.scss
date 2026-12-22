@@ -6,7 +6,7 @@
     transition: background-color 0.05s linear;
     cursor: context-menu;
     &:hover { background-color: rgba(colors.$primary, 0.1) !important; }
-    &.active { background-color: rgba(colors.$primary, 0.2) !important; }
+    &.active { background-color: rgba(colors.$primary, 0.2) !important; color: var(--bs-body-color); }
     &.active:hover { background-color: rgba(colors.$primary, 0.3) !important; }
     li {
         cursor: pointer;

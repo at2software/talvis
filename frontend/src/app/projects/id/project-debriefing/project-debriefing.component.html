@@ -6,6 +6,9 @@
 @let _aiLoadingMap = aiLoadingMap();
 @let _aiSuggestionsMap = aiSuggestionsMap();
 @let _expandedProblemId = expandedProblemId();
+@let _facts = facts();
+@let _explainedHours = explainedHours();
+@let _projectUsers = projectUsers();
 
 <div>
 
@@ -28,10 +31,72 @@
     <div class="row">
         <div class="col-12 col-md-3">
             @if (_project) {
+                <debrief-lessons [projectId]="_project.id"></debrief-lessons>
                 <project-features-list [project]="_project" [includeInvoiced]="true"></project-features-list>
             }
         </div>
         <div class="col-12 col-md-9 d-flex flex-column gap-4">
+        @if (_facts) {
+            <div class="card">
+                <div class="card-header" i18n="@@i18n.debrief.factsCard">project in numbers</div>
+                <div class="card-body facts-grid">
+                    <div class="fact">
+                        <div class="fact-value">
+                            @if (_facts.is_time_based) {
+                                <span class="text-muted" i18n="@@i18n.debrief.timeBased">time-based</span>
+                            } @else {
+                                {{ _facts.hours_estimated | number: '1.0-0' }} h
+                            }
+                        </div>
+                        <div class="fact-label" i18n="@@i18n.debrief.quoted">quoted</div>
+                    </div>
+                    <div class="fact">
+                        <div class="fact-value">{{ _facts.hours_delivery | number: '1.0-0' }} h</div>
+                        <div class="fact-label" i18n="@@i18n.debrief.actualUntilDelivery">actual until delivery</div>
+                    </div>
+                    <div class="fact">
+                        <div class="fact-value"><debrief-deviation [ratio]="_facts.overrun_ratio"></debrief-deviation></div>
+                        <div class="fact-label" i18n="@@i18n.debrief.deviation">deviation</div>
+                    </div>
+                    <div class="fact">
+                        <div class="fact-value" [class.text-muted]="!_facts.hours_support">{{ _facts.hours_support | number: '1.0-0' }} h</div>
+                        <div class="fact-label" ngbTooltip="hours booked after delivery" i18n-ngbTooltip="@@i18n.debrief.supportHint" i18n="@@i18n.debrief.supportAfter">aftercare</div>
+                    </div>
+                    <div class="fact">
+                        <div class="fact-value">
+                            @if (_facts.duration_days === null) {
+                                <span class="text-muted">–</span>
+                            } @else {
+                                {{ _facts.duration_days }} d
+                            }
+                        </div>
+                        <div class="fact-label" i18n="@@i18n.debrief.duration">duration</div>
+                    </div>
+                    <div class="fact">
+                        <div class="fact-value">
+                            @if (_facts.delay_days === null) {
+                                <span class="text-muted" ngbTooltip="no deadline set" i18n-ngbTooltip="@@i18n.debrief.noDeadline">–</span>
+                            } @else {
+                                <span [class.text-red]="_facts.delay_days > 0" [class.text-green]="_facts.delay_days <= 0">{{ _facts.delay_days > 0 ? '+' : '' }}{{ _facts.delay_days }} d</span>
+                            }
+                        </div>
+                        <div class="fact-label" i18n="@@i18n.debrief.delay">delay</div>
+                    </div>
+                    @if (_facts.hourly_rate) {
+                        <div class="fact">
+                            <div class="fact-value">{{ _facts.hourly_rate | number: '1.0-0' }} €</div>
+                            <div class="fact-label" i18n="@@i18n.debrief.effectiveRate">effective hourly rate</div>
+                        </div>
+                    }
+                    @if ((_facts.overrun_hours ?? 0) > 0) {
+                        <div class="fact" ngbTooltip="Extra hours assigned to problems below. Several debriefs naming the same problem count once." i18n-ngbTooltip="@@i18n.debrief.explainedFactHint">
+                            <div class="fact-value" [class.text-orange]="_explainedHours < (_facts.overrun_hours ?? 0)">{{ _explainedHours | number: '1.0-0' }} / {{ _facts.overrun_hours | number: '1.0-0' }} h</div>
+                            <div class="fact-label" i18n="@@i18n.debrief.explainedLabel">extra hours explained</div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
         @if (!_debriefs.length) {
             <div class="card">
                 <empty-state [card]="false" class="debriefing" title="No debriefs yet. Create the first one." i18n-title="@@i18n.debrief.noDebriefs">
@@ -46,7 +111,6 @@
             @let _isCompleted = debrief.isCompleted();
             @let _isDraft = debrief.isDraft();
 
-            <!-- One debrief = one card -->
             <div class="card">
                 <div class="card-header">
                     <span class="badge bg-dark">#{{ _debriefs.length - num }}</span>
@@ -96,13 +160,8 @@
                 </div>
 
                 <div class="card-body d-flex flex-column gap-4">
-                    <!-- Radar Chart + Summary Notes -->
                     <div class="row">
-                        <div class="col-12 col-md-3 border-end">
-                            <div class="text-muted small mb-2" i18n="@@i18n.debrief.problemDistribution">problem distribution</div>
-                            <debrief-radar-chart [categories]="getCategoryBreakdown(debrief)" height="200px" [hideLegend]="true"></debrief-radar-chart>
-                        </div>
-                        <div class="col-12 col-md-9">
+                        <div class="col-12">
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <span class="text-muted small" i18n="@@i18n.debrief.summaryNotes">summary notes</span>
                                 <div class="star-rating">
@@ -115,7 +174,6 @@
                             </div>
                             <textarea class="form-control" rows="4" [(ngModel)]="debrief.summary_notes" [autosave]="debrief" autosaveKey="summary_notes" [readonly]="_isCompleted" placeholder="Add any additional notes about this debrief..." i18n-placeholder="@@i18n.debrief.summaryPlaceholder"></textarea>
 
-                            <!-- Local AI Section -->
                             @if (_isDraft && localAiPlugin) {
                                 <div class="d-flex align-items-start gap-2 flex-wrap mt-2">
                                     <button class="btn btn-sm btn-plain text-primary" (click)="runLocalAI(debrief)" [disabled]="_aiLoadingMap[debrief.id]">
@@ -142,9 +200,7 @@
 
                     <hr class="opacity-25 m-0" />
 
-                    <!-- Problems + What Went Well -->
                     <div class="row">
-                        <!-- Problems Column -->
                         <div class="col-12 col-md-6 border-end">
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <span class="text-muted small" i18n="@@i18n.debrief.problems">problems</span>
@@ -180,16 +236,11 @@
                                             <div class="d-flex p-2 align-items-center gap-2 cursor-pointer" [nx]="problem" tabindex="0" (click)="toggleProblem(problem)" (keydown.enter)="toggleProblem(problem)" (keydown.space)="toggleProblem(problem)">
                                                 <div class="flex-grow-1">{{ problem.title }}</div>
                                                 @if (_isDraft) {
-                                                    <div ngbDropdown tabindex="0" (click)="$event.stopPropagation()" (keydown.enter)="$event.stopPropagation()" (keydown.space)="$event.stopPropagation()">
-                                                        <span ngbDropdownToggle class="badge bg-dark cursor-pointer" tabindex="0">
-                                                            {{ getCategoryName(problem.debrief_problem_category_id) }}
-                                                        </span>
-                                                        <div ngbDropdownMenu>
-                                                            @for (cat of _categories; track cat.id) {
-                                                                <button ngbDropdownItem (click)="updateProblemCategory(debrief, problem, cat.id)">{{ cat.name }}</button>
-                                                            }
-                                                        </div>
+                                                    <div class="input-group input-group-sm impact-input" tabindex="-1" (click)="$event.stopPropagation()" (keydown.enter)="$event.stopPropagation()" (keydown.space)="$event.stopPropagation()" ngbTooltip="extra hours caused by this problem" i18n-ngbTooltip="@@i18n.debrief.impactHint">
+                                                        <input type="text" inputmode="decimal" class="form-control text-end" [value]="problem.impactHours() ?? ''" (change)="updateImpact(debrief, problem, $event)" placeholder="+h" />
+                                                        <span class="input-group-text">h</span>
                                                     </div>
+                                                    <debrief-topic-badge [item]="problem" [editable]="true"></debrief-topic-badge>
                                                     <div ngbDropdown tabindex="0" (click)="$event.stopPropagation()" (keydown.enter)="$event.stopPropagation()" (keydown.space)="$event.stopPropagation()">
                                                         <span ngbDropdownToggle class="badge cursor-pointer" [class]="getSeverityClass(problem.severity || 'medium')" tabindex="0">
                                                             {{ problem.severity || 'medium' }}
@@ -202,20 +253,22 @@
                                                         </div>
                                                     </div>
                                                 } @else {
-                                                    <span class="badge bg-dark">{{ getCategoryName(problem.debrief_problem_category_id) }}</span>
+                                                    @if (problem.impactHours()) {
+                                                        <span class="small text-nowrap">+{{ problem.impactHours() }} h</span>
+                                                    }
+                                                    <debrief-topic-badge [item]="problem"></debrief-topic-badge>
                                                     <span class="badge" [class]="getSeverityClass(problem.severity || 'medium')">{{ problem.severity || 'medium' }}</span>
                                                 }
                                             </div>
                                             @if (_expandedProblemId === problem.id) {
-                                                <div class="ps-4 pe-2">
+                                                <div class="ps-4 pe-2 pb-2 d-flex flex-column gap-2">
                                                     @if (problem.description) {
-                                                        <p class="text-muted small mb-2 form-label">{{ problem.description }}</p>
+                                                        <p class="text-muted small mb-0">{{ problem.description }}</p>
                                                     }
-                                                    <div class="d-flex align-items-center gap-2">
-                                                        <span class="form-label mb-0 me-2" i18n="@@i18n.debrief.solutions">solutions</span>
-                                                        <div class="flex-fill">
-                                                            <debrief-solution-inline [problem]="problem" [debriefId]="debrief.id" [readonly]="_isCompleted" (solutionLinked)="reloadDebrief(debrief.id)" (solutionRated)="reloadDebrief(debrief.id)"> </debrief-solution-inline>
-                                                        </div>
+                                                    <textarea class="form-control form-control-sm" rows="2" [value]="problem.context_notes()" [readonly]="_isCompleted" (blur)="updateContextNotes(debrief, problem, $event)" placeholder="What exactly happened in this project?" i18n-placeholder="@@i18n.debrief.contextPlaceholder"></textarea>
+                                                    <div>
+                                                        <div class="form-label small mb-1" i18n="@@i18n.debrief.actions">actions</div>
+                                                        <debrief-action-list [debrief]="debrief" [problem]="problem" [users]="_projectUsers" [readonly]="_isCompleted"></debrief-action-list>
                                                     </div>
                                                 </div>
                                             }
@@ -225,7 +278,6 @@
                             }
                         </div>
 
-                        <!-- What Went Well Column -->
                         <div class="col-12 col-md-6">
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <span class="text-muted small" i18n="@@i18n.debrief.whatWentWell">what went well</span>
@@ -246,15 +298,21 @@
                                     @for (positive of debrief.positives; track positive.id) {
                                         <li class="list-group-item d-flex align-items-center gap-2" [nx]="positive">
                                             <span class="flex-grow-1">{{ positive.title }}</span>
-                                            @if (positive.category) {
-                                                <span class="badge bg-dark">{{ positive.category.name }}</span>
-                                            }
+                                            <debrief-topic-badge [item]="positive" [editable]="_isDraft"></debrief-topic-badge>
                                         </li>
                                     }
                                 </ul>
                             }
                         </div>
                     </div>
+
+                    @if (_isDraft || debrief.debrief_actions.length) {
+                        <hr class="opacity-25 m-0" />
+                        <div>
+                            <div class="text-muted small mb-2" i18n="@@i18n.debrief.generalActions">further actions</div>
+                            <debrief-action-list [debrief]="debrief" [users]="_projectUsers" [readonly]="_isCompleted"></debrief-action-list>
+                        </div>
+                    }
                 </div>
             </div>
         }

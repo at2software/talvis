@@ -33,6 +33,26 @@ import { GuidedTourComponent } from '@shards/guided-tour/guided-tour.component';
 import { Dictionary } from '@constants/constants';
 import { StackedTableDirective } from '@directives/stacked-table.directive';
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
+import { storageGet, storageSet } from '@constants/storage';
+
+const STORAGE_KEY = 'customers-dashboard-filters';
+const DAY = 'YYYY-MM-DD';
+
+interface StoredDashboardFilters {
+    onlyWithActiveProjects?: boolean;
+    dateRangeFilterActive?: boolean;
+    updatedAtFilterActive?: boolean;
+    revenueFilterActive?: boolean;
+    productFilterActive?: boolean;
+    dateRange?: [string, string];
+    updatedAtRange?: [string, string];
+    revenue_min?: number;
+    product?: { id: string; name: string };
+    sortData?: SortData;
+}
+
+const storedRange = (range?: { startDate: Dayjs; endDate: Dayjs }): [string, string] | undefined => (range?.startDate && range?.endDate ? [range.startDate.format(DAY), range.endDate.format(DAY)] : undefined);
+const restoredRange = (range?: [string, string]) => (range ? { startDate: dayjs(range[0]), endDate: dayjs(range[1]) } : undefined);
 
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -101,10 +121,41 @@ export class CustomersDashboardComponent extends TableSearchSortBase<Company> im
             'Before 5 Years': [dayjs('1900-01-01'), dayjs().subtract(5, 'years')],
             'Before 10 Years': [dayjs('1900-01-01'), dayjs().subtract(10, 'years')],
         };
+        this.#restoreFilters();
+    }
+
+    #restoreFilters() {
+        const stored = storageGet<StoredDashboardFilters>(STORAGE_KEY, {});
+        this.onlyWithActiveProjects.set(!!stored.onlyWithActiveProjects);
+        this.dateRangeFilterActive.set(!!stored.dateRangeFilterActive);
+        this.updatedAtFilterActive.set(!!stored.updatedAtFilterActive);
+        this.revenueFilterActive.set(!!stored.revenueFilterActive);
+        this.productFilterActive.set(!!stored.productFilterActive);
+        this.dateRange = restoredRange(stored.dateRange);
+        this.updatedAtRange = restoredRange(stored.updatedAtRange);
+        this.revenue_min = stored.revenue_min;
+        this.selectedProduct = stored.product ? Product.fromJson(stored.product) : undefined;
+        if (stored.sortData) this.sortData = stored.sortData;
+    }
+
+    #storeFilters() {
+        storageSet(STORAGE_KEY, {
+            onlyWithActiveProjects: this.onlyWithActiveProjects(),
+            dateRangeFilterActive: this.dateRangeFilterActive(),
+            updatedAtFilterActive: this.updatedAtFilterActive(),
+            revenueFilterActive: this.revenueFilterActive(),
+            productFilterActive: this.productFilterActive(),
+            dateRange: storedRange(this.dateRange),
+            updatedAtRange: storedRange(this.updatedAtRange),
+            revenue_min: this.revenue_min,
+            product: this.selectedProduct ? { id: this.selectedProduct.id, name: this.selectedProduct.name } : undefined,
+            sortData: this.sortData,
+        } satisfies StoredDashboardFilters);
     }
 
     filtersUpdated = (_e?: unknown) => {
         const filters = Object.assign({}, this.filters());
+        this.#storeFilters();
         const nextFilter = JSON.stringify(filters);
         if (nextFilter === this.currentFilter) return;
         this.currentFilter = nextFilter;
